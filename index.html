@@ -952,8 +952,8 @@
   </div>
 
   <!-- ป๊อบอัพแจ้งเตือนทุจริตแบบจำกัดบริเวณเมาส์ (Pointer Lock ถูกตรึงไว้ภายในกรอบป๊อบอัพ + ห้ามออกจาก Fullscreen Lock) -->
-  <div id="cheat-modal" onmousedown="handleCheatModalBackdropClick(event)" onclick="handleCheatModalBackdropClick(event)" class="is-hidden fixed inset-0 z-[10020] bg-black flex items-center justify-center p-4" hidden style="display:none">
-    <div id="cheat-modal-card" class="popup-pointer-trapped w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border-2 border-rose-500 space-y-4 text-center relative">
+  <div id="cheat-modal" onmousedown="handleCheatModalBackdropClick(event)" onclick="handleCheatModalBackdropClick(event)" class="is-hidden fixed inset-0 z-[10075] bg-black flex items-center justify-center p-4" hidden style="display:none">
+    <div id="cheat-modal-card" class="popup-pointer-trapped w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border-2 border-rose-500 space-y-4 text-center relative transition-shadow duration-150">
       <div class="flex flex-col items-center gap-1.5">
         <span id="cheat-lock-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
           🔒 Fullscreen Lock + จำกัดเมาส์ภายในป๊อบอัพนี้เท่านั้น
@@ -961,6 +961,7 @@
         <div class="flex items-center justify-center gap-1.5 flex-wrap text-[11px] font-bold">
           <span id="cheat-fs-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Fullscreen: ล็อกอยู่</span>
           <span id="cheat-pl-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Pointer Lock: จำกัดในป๊อบอัพ</span>
+          <span id="cheat-kb-pill" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Windows Lock: พร้อมทำงาน</span>
         </div>
       </div>
 
@@ -1555,6 +1556,9 @@
     /* =========================================================================
        4. ระบบ Fullscreen, Keyboard Lock, Pointer Lock, เคอร์เซอร์จำลอง & Wake Lock
        ========================================================================= */
+    let keyboardLockState = 'idle'; // 'idle' | 'locked' | 'iframe-blocked' | 'unsupported'
+    let popupBoundaryFlashTimer = null;
+
     function isFullscreenActive() {
       return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
     }
@@ -1565,7 +1569,12 @@
         const el = document.documentElement;
         const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
         if (typeof fn === 'function') {
-          const res = fn.call(el);
+          let res;
+          try {
+            res = fn.call(el, { navigationUI: 'hide' });
+          } catch (_) {
+            res = fn.call(el);
+          }
           if (res && typeof res.then === 'function') {
             return res.catch(() => {});
           }
@@ -1587,21 +1596,65 @@
       return Promise.resolve();
     }
 
-    function requestKeyboardEscapeLock() {
+    function requestKeyboardEscapeLock(force = false) {
       try {
-        if (!navigator.keyboard || typeof navigator.keyboard.lock !== 'function') return;
-        // เรียก lock() แบบไม่ระบุอาร์กิวเมนต์ก่อนเพื่อล็อกปุ่มระบบทั้งหมดที่เบราว์เซอร์รองรับ (รวมปุ่ม Windows: MetaLeft/MetaRight และ Escape)
-        navigator.keyboard.lock().catch(() => {
-          navigator.keyboard.lock(['MetaLeft', 'MetaRight', 'Escape', 'AltLeft', 'AltRight', 'Tab', 'F11', 'F5']).catch(() => {
-            navigator.keyboard.lock(['MetaLeft', 'MetaRight', 'Escape']).catch(() => {
-              navigator.keyboard.lock(['Escape']).catch(() => {});
-            });
-          });
-        });
-      } catch (_) {}
+        if (isInIframe()) {
+          keyboardLockState = 'iframe-blocked';
+          updateLockStatusBadge();
+          return Promise.resolve(false);
+        }
+        if (!navigator.keyboard || typeof navigator.keyboard.lock !== 'function') {
+          keyboardLockState = 'unsupported';
+          updateLockStatusBadge();
+          return Promise.resolve(false);
+        }
+        if (!force && keyboardLockState === 'locked' && isFullscreenActive()) {
+          return Promise.resolve(true);
+        }
+        // ล็อกปุ่มระบบทั้งหมดที่เบราว์เซอร์รองรับ (รวม MetaLeft/MetaRight = ปุ่ม Windows และ Escape)
+        return navigator.keyboard.lock()
+          .then(() => {
+            keyboardLockState = 'locked';
+            updateLockStatusBadge();
+            return true;
+          })
+          .catch(() =>
+            navigator.keyboard.lock(['MetaLeft', 'MetaRight', 'Escape', 'AltLeft', 'AltRight', 'Tab', 'F11', 'F5'])
+              .then(() => {
+                keyboardLockState = 'locked';
+                updateLockStatusBadge();
+                return true;
+              })
+              .catch(() =>
+                navigator.keyboard.lock(['MetaLeft', 'MetaRight', 'Escape'])
+                  .then(() => {
+                    keyboardLockState = 'locked';
+                    updateLockStatusBadge();
+                    return true;
+                  })
+                  .catch(() =>
+                    navigator.keyboard.lock(['Escape'])
+                      .then(() => {
+                        keyboardLockState = 'locked';
+                        updateLockStatusBadge();
+                        return true;
+                      })
+                      .catch(() => {
+                        keyboardLockState = 'unsupported';
+                        updateLockStatusBadge();
+                        return false;
+                      })
+                  )
+              )
+          );
+      } catch (_) {
+        keyboardLockState = 'unsupported';
+        return Promise.resolve(false);
+      }
     }
 
     function releaseKeyboardEscapeLock() {
+      keyboardLockState = 'idle';
       try {
         if (navigator.keyboard && typeof navigator.keyboard.unlock === 'function') {
           navigator.keyboard.unlock();
@@ -1651,7 +1704,8 @@
       if (isMobileDevice()) return;
       try {
         if (isPointerLocked()) return;
-        const target = document.body;
+        // ใช้ documentElement เดียวกับ Fullscreen เพื่อลดโอกาสเบราว์เซอร์ปลด Pointer Lock ตอนเปลี่ยนสถานะ
+        const target = document.documentElement || document.body;
         const fn = target.requestPointerLock || target.mozRequestPointerLock || target.webkitRequestPointerLock;
         if (typeof fn === 'function') {
           document.body.classList.add('pointer-lock-pending');
@@ -1669,6 +1723,48 @@
       } catch (_) {
         document.body.classList.remove('pointer-lock-pending');
       }
+    }
+
+    // จัดลำดับ Fullscreen -> Keyboard Lock (ล็อกปุ่ม Windows) -> Pointer Lock ไม่ให้ชนกัน
+    function ensureFullscreenAndPointerLock(opts = {}) {
+      if (isMobileDevice()) return Promise.resolve();
+      const applyLocks = () => {
+        requestKeyboardEscapeLock(true);
+        if (!isPointerLocked()) requestExamPointerLock();
+        if (opts.centerCard && isCheatModalOpen()) {
+          requestAnimationFrame(() => centerCursorInElement($('cheat-modal-card')));
+        }
+        updateLockStatusBadge();
+      };
+      if (isFullscreenActive()) {
+        applyLocks();
+        return Promise.resolve();
+      }
+      return requestExamFullscreen().then(() => {
+        applyLocks();
+        setTimeout(() => {
+          if (isFullscreenActive()) {
+            requestKeyboardEscapeLock(true);
+            if (!isPointerLocked() && (examSession.active || preExamLockActive)) {
+              requestExamPointerLock();
+            }
+            if (opts.centerCard && isCheatModalOpen()) {
+              centerCursorInElement($('cheat-modal-card'));
+            }
+            updateLockStatusBadge();
+          }
+        }, 120);
+      });
+    }
+
+    function flashPopupBoundary() {
+      const card = $('cheat-modal-card');
+      if (!card) return;
+      card.classList.add('ring-4', 'ring-rose-500');
+      clearTimeout(popupBoundaryFlashTimer);
+      popupBoundaryFlashTimer = setTimeout(() => {
+        card.classList.remove('ring-4', 'ring-rose-500');
+      }, 220);
     }
 
     function releaseExamPointerLock() {
@@ -1721,7 +1817,12 @@
     }
 
     function updateVirtualCursorPosition() {
-      const pos = clampCursorToBounds(virtualCursorState.x, virtualCursorState.y);
+      const rawX = virtualCursorState.x;
+      const rawY = virtualCursorState.y;
+      const pos = clampCursorToBounds(rawX, rawY);
+      if (isCheatModalOpen() && (pos.x !== rawX || pos.y !== rawY)) {
+        flashPopupBoundary();
+      }
       virtualCursorState.x = pos.x;
       virtualCursorState.y = pos.y;
       const vc = $('virtual-cursor');
@@ -1876,6 +1977,7 @@
 
       const fsPill = $('cheat-fs-pill');
       const plPill = $('cheat-pl-pill');
+      const kbPill = $('cheat-kb-pill');
       const relockBanner = $('cheat-relock-banner');
       if (fsPill) {
         fsPill.textContent = fs ? 'Fullscreen: ล็อกอยู่' : 'Fullscreen: หลุดล็อก';
@@ -1888,6 +1990,18 @@
         plPill.className = pl
           ? 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200'
           : 'px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+      }
+      if (kbPill) {
+        if (keyboardLockState === 'locked' && fs) {
+          kbPill.textContent = 'Windows Lock: ล็อกอยู่';
+          kbPill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else if (iframe) {
+          kbPill.textContent = 'Windows Lock: เปิดแท็บเดี่ยวเพื่อล็อกเต็มสิทธิ์';
+          kbPill.className = 'px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+        } else {
+          kbPill.textContent = 'Windows Lock: รอเปิดเต็มจอ (Chrome/Edge)';
+          kbPill.className = 'px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+        }
       }
       if (relockBanner) {
         const needRelock = !mobile && (!fs || !pl) && !iframe;
@@ -1907,28 +2021,14 @@
 
     function reenterPreExamLock() {
       setElVisible($('rules-fs-shield'), false);
-      requestExamFullscreen().then(() => {
-        requestKeyboardEscapeLock();
-        if (!isMobileDevice()) requestExamPointerLock();
-        updateLockStatusBadge();
-      });
-      if (!isMobileDevice()) requestExamPointerLock();
+      ensureFullscreenAndPointerLock();
     }
 
     function reenterModalLock() {
       if (examSession.active && isCheatModalOpen()) {
-        examSession.winKeyGraceUntil = Date.now() + 1800;
+        examSession.winKeyGraceUntil = Date.now() + 2500;
       }
-      requestExamFullscreen().then(() => {
-        requestKeyboardEscapeLock();
-        if (!isMobileDevice()) requestExamPointerLock();
-        requestAnimationFrame(() => {
-          centerCursorInElement($('cheat-modal-card'));
-          updateLockStatusBadge();
-        });
-      });
-      if (!isMobileDevice()) requestExamPointerLock();
-      requestKeyboardEscapeLock();
+      ensureFullscreenAndPointerLock({ centerCard: true });
     }
 
     function handleCheatModalBackdropClick(e) {
@@ -1940,6 +2040,7 @@
       if (!$('cheat-modal-card').contains(e.target)) {
         e.preventDefault();
         e.stopPropagation();
+        flashPopupBoundary();
         centerCursorInElement($('cheat-modal-card'));
         if (!isMobileDevice() && !isPointerLocked()) requestExamPointerLock();
       }
@@ -2028,12 +2129,7 @@
     function reenterAfterEscCancel() {
       setElVisible($('esc-relock-shield'), false);
       escHoldState.protectedUntil = Date.now() + 1400;
-      requestExamFullscreen().then(() => {
-        requestKeyboardEscapeLock();
-        if (!isMobileDevice()) requestExamPointerLock();
-        updateLockStatusBadge();
-      });
-      if (!isMobileDevice()) requestExamPointerLock();
+      ensureFullscreenAndPointerLock();
     }
 
     function isLockEnforcementArmed() {
@@ -2045,24 +2141,49 @@
       return !!(examSession.winKeyModalActive || Date.now() < (examSession.winKeyGraceUntil || 0));
     }
 
+    function isWindowsKeyEvent(e) {
+      const key = e.key || '';
+      const code = e.code || '';
+      const kc = e.keyCode || e.which || 0;
+      return (
+        key === 'Meta' || key === 'OS' ||
+        code === 'MetaLeft' || code === 'MetaRight' ||
+        code === 'OSLeft' || code === 'OSRight' ||
+        kc === 91 || kc === 92 || kc === 93 ||
+        !!e.metaKey
+      );
+    }
+
     function handleWindowsKeyIntercept(e, phase) {
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
-      requestKeyboardEscapeLock();
+
+      // กรณีอยู่หน้าตรวจความพร้อม/คำชี้แจง ให้บล็อกปุ่ม Windows และคง Fullscreen + Pointer Lock ไว้
+      if (!examSession.active) {
+        if (phase === 'keydown' && !e.repeat) {
+          showToast('ไม่อนุญาตให้กดปุ่ม Windows ระหว่างล็อกหน้าจอเตรียมสอบ', 'warn');
+        }
+        return;
+      }
 
       if (phase === 'keyup' || e.repeat) {
-        if (isCheatModalOpen()) centerCursorInElement($('cheat-modal-card'));
+        if (isCheatModalOpen()) {
+          centerCursorInElement($('cheat-modal-card'));
+          flashPopupBoundary();
+        }
         return;
       }
 
       const now = Date.now();
       examSession.winKeyModalActive = true;
-      examSession.winKeyGraceUntil = now + 2500;
+      examSession.winKeyGraceUntil = now + 3000;
 
-      // ป้องกันการนับซ้ำขณะป๊อบอัพล็อกปุ่ม Windows เปิดอยู่แล้ว
-      if (isCheatModalOpen() && now - (examSession.lastWinKeyAt || 0) < 800) {
+      // หากป๊อบอัพเปิดล็อกเมาส์อยู่แล้ว ห้ามหลุด Fullscreen/Pointer Lock และให้ตรึงเคอร์เซอร์ไว้ในป๊อบอัพต่อไป
+      if (isCheatModalOpen()) {
+        examSession.lastWinKeyAt = now;
         centerCursorInElement($('cheat-modal-card'));
+        flashPopupBoundary();
         updateLockStatusBadge();
         return;
       }
@@ -2116,8 +2237,13 @@
       const maxV = Math.max(1, parseInt(quiz?.maxViolations || 3, 10));
       if (opts.fromWinKey) {
         examSession.winKeyModalActive = true;
-        examSession.winKeyGraceUntil = Date.now() + 2500;
+        examSession.winKeyGraceUntil = Date.now() + 3000;
       }
+      // ปิดหน้าต่างย่อยอื่นเพื่อไม่ให้บังป๊อบอัพล็อกเมาส์ (โดยไม่ปลด Fullscreen หรือ Pointer Lock)
+      setElVisible($('math-kb-modal'), false);
+      setElVisible($('lightbox-modal'), false);
+      setElVisible($('submit-confirm-modal'), false);
+
       if (document.activeElement && $('view-exam')?.contains(document.activeElement)) {
         try { document.activeElement.blur(); } catch (_) {}
       }
@@ -2130,7 +2256,7 @@
       $('cheat-counter').textContent = `บันทึกการเตือนแล้ว ${examSession.violations} / ${maxV} ครั้ง (ห้ามออกจาก Fullscreen / Pointer Lock)`;
       setElVisible($('cheat-modal'), true);
       setElVisible($('privacy-curtain'), false);
-      requestKeyboardEscapeLock();
+      if (keyboardLockState !== 'locked') requestKeyboardEscapeLock();
       centerCursorInElement($('cheat-modal-card'));
       requestAnimationFrame(() => {
         if (isCheatModalOpen()) centerCursorInElement($('cheat-modal-card'));
@@ -2270,14 +2396,22 @@
     function onFullscreenChange() {
       const fs = isFullscreenActive();
       if (fs) {
-        requestKeyboardEscapeLock();
+        // หลังเข้า Fullscreen สำเร็จต้องเรียก Keyboard Lock ทันทีเพื่อให้ปุ่ม Windows (Meta) ถูกล็อกระดับเบราว์เซอร์
+        requestKeyboardEscapeLock(true);
+        if (!isMobileDevice() && !isPointerLocked() && (examSession.active || preExamLockActive)) {
+          requestExamPointerLock();
+        }
         if (examSession.active) {
           examSession.fsEstablished = true;
           examSession.baselineW = window.innerWidth;
           examSession.baselineH = window.innerHeight;
           examSession.baselineDpr = window.devicePixelRatio || 1;
         }
+        if (isCheatModalOpen()) {
+          requestAnimationFrame(() => centerCursorInElement($('cheat-modal-card')));
+        }
       } else {
+        keyboardLockState = 'idle';
         if (examSession.active && isLockEnforcementArmed() && examSession.fsEstablished && !isEscHoldProtected()) {
           if (isWinKeyPopupProtected() && !document.hidden) {
             if (!isCheatModalOpen()) {
@@ -2299,12 +2433,28 @@
     document.addEventListener('fullscreenchange', onFullscreenChange);
     document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 
-    // บล็อกคีย์บอร์ดต้องห้ามทั้งหมดระหว่างทำแบบทดสอบ
+    // บล็อกคีย์บอร์ดต้องห้ามทั้งหมดระหว่างทำแบบทดสอบ (และบล็อกปุ่ม Windows ตั้งแต่ช่วงล็อกก่อนเข้าสอบ)
     function handleExamKeyIntercept(e, phase) {
-      if (!examSession.active || examSession.submitting) return;
+      // ดักจับปุ่ม Windows ตั้งแต่ช่วงตรวจความพร้อมและคำชี้แจงที่เปิด Fullscreen + Pointer Lock อยู่
+      if (!examSession.active) {
+        if (preExamLockActive && (currentView === 'precheck' || currentView === 'rules') && isWindowsKeyEvent(e)) {
+          handleWindowsKeyIntercept(e, phase);
+        }
+        return;
+      }
+      if (examSession.submitting) return;
       const key = e.key || '';
       const code = e.code || '';
       const low = key.toLowerCase();
+
+      // 0) กันการกด Tab หนีโฟกัสออกนอกป๊อบอัพแจ้งเตือน
+      if (isCheatModalOpen() && (key === 'Tab' || code === 'Tab')) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        flashPopupBoundary();
+        return;
+      }
 
       // 1) PrintScreen / แคปหน้าจอ (มักยิงตอน keyup บน Windows)
       const isPrintScreen =
@@ -2334,7 +2484,7 @@
       }
 
       // 3) ปุ่ม Windows / Meta / OS — ดักจับทั้ง keydown และ keyup เพื่อไม่ให้ออกจาก Fullscreen + Pointer Lock และตรึงเมาส์ไว้ในป๊อบอัพ
-      if (key === 'Meta' || key === 'OS' || code === 'MetaLeft' || code === 'MetaRight' || e.metaKey) {
+      if (isWindowsKeyEvent(e)) {
         handleWindowsKeyIntercept(e, phase);
         return;
       }
@@ -2418,7 +2568,7 @@
 
     window.addEventListener('focus', () => {
       if (!examSession.active || examSession.submitting) return;
-      if (isFullscreenActive()) requestKeyboardEscapeLock();
+      if (isFullscreenActive()) requestKeyboardEscapeLock(true);
       if (isCheatModalOpen()) {
         centerCursorInElement($('cheat-modal-card'));
         updateLockStatusBadge();
@@ -2592,12 +2742,7 @@
       // เริ่มล็อก Fullscreen + Pointer Lock + Keyboard Lock ทันทีตั้งแต่กดปุ่ม "ตรวจสอบสิทธิ์และเตรียมเข้าสอบ"
       preExamLockActive = true;
       if (!isMobileDevice()) {
-        requestExamFullscreen().then(() => {
-          requestKeyboardEscapeLock();
-          requestExamPointerLock();
-          updateLockStatusBadge();
-        });
-        requestExamPointerLock();
+        ensureFullscreenAndPointerLock();
       }
 
       renderPrecheck();
@@ -2663,12 +2808,7 @@
       if (!pendingStudentContext) return openStudentLogin();
       const { quiz, student } = pendingStudentContext;
       if (!isMobileDevice()) {
-        requestExamFullscreen().then(() => {
-          requestKeyboardEscapeLock();
-          requestExamPointerLock();
-          updateLockStatusBadge();
-        });
-        requestExamPointerLock();
+        ensureFullscreenAndPointerLock();
       }
 
       $('rules-subtitle').textContent = `${quiz.code} — ${quiz.title} • ${student.fullName}`;
@@ -2729,15 +2869,9 @@
 
     function confirmAndStartExam() {
       if (!pendingStudentContext || !$('rules-consent-check')?.checked) return;
-      // เรียก Fullscreen + Pointer Lock แบบ synchronous ภายใน User Gesture เดียวกันทันที
+      // เรียก Fullscreen -> Keyboard Lock -> Pointer Lock ตามลำดับภายใน User Gesture เดียวกัน
       if (!isMobileDevice()) {
-        requestExamFullscreen().then(() => {
-          requestKeyboardEscapeLock();
-          requestExamPointerLock();
-          updateLockStatusBadge();
-        });
-        requestExamPointerLock();
-        requestKeyboardEscapeLock();
+        ensureFullscreenAndPointerLock();
       }
       startExam();
     }
