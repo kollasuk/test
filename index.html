@@ -65,6 +65,9 @@
       filter: drop-shadow(0 2px 4px rgba(0,0,0,.55));
     }
     .v-hover { outline: 2px solid #4f46e5 !important; outline-offset: 2px; }
+    .popup-pointer-trapped {
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, .35), 0 25px 50px -12px rgba(0, 0, 0, .65) !important;
+    }
 
     /* การแสดงผลสมการคณิตศาสตร์และแป้นพิมพ์ในแอป (โทนสะอาดสไตล์ GeoGebra — ไม่หดกรอบปุ่มขณะคลิกเพื่อกันกดไม่ติด) */
     .math-key-btn { min-height: 40px; transition: background-color .08s ease; }
@@ -421,481 +424,56 @@
     </div>
   </section>
 
-  <!-- ==================== 3. ตรวจความพร้อมก่อนเข้าสอบ (ตัดคำชี้แจงไปไว้หน้าถัดไป) ==================== -->
-  <section id="view-precheck" class="is-hidden min-h-screen flex items-center justify-center p-4" hidden style="display:none">
-    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-5">
-      <div class="flex items-center justify-between gap-3 flex-wrap">
-        <button type="button" onclick="exitPreExamToLogin()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-colors">
-          <span>←</span> ย้อนกลับ
-        </button>
-        <div class="flex items-center gap-2 flex-wrap">
-          <span id="pre-fs-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-            🔒 เต็มจอ + ล็อกเมาส์แล้ว
-          </span>
-          <span id="pre-quiz-code-badge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200"></span>
-        </div>
-      </div>
-
-      <div>
-        <h2 id="pre-quiz-title" class="text-2xl font-bold text-slate-900"></h2>
-        <p id="pre-student-info" class="text-sm text-slate-500 mt-1"></p>
-      </div>
-
-      <div class="grid grid-cols-3 gap-3 text-center">
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
-          <div class="text-xs text-slate-500">จำนวนคำถาม</div>
-          <div id="pre-q-count" class="text-lg font-bold text-slate-900 mt-0.5">-</div>
-        </div>
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
-          <div class="text-xs text-slate-500">เวลาทำข้อสอบ</div>
-          <div id="pre-time-limit" class="text-lg font-bold text-indigo-700 mt-0.5">-</div>
-        </div>
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
-          <div class="text-xs text-slate-500">สิทธิ์เข้าสอบ</div>
-          <div id="pre-attempts" class="text-lg font-bold text-emerald-700 mt-0.5">-</div>
-        </div>
-      </div>
-
-      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs sm:text-sm">
-        <div class="font-bold text-slate-800">ตรวจสอบอุปกรณ์และสภาพแวดล้อม</div>
-        <div id="pre-device-checks" class="space-y-1.5"></div>
-      </div>
-
-      <div id="pre-ai-guard-box" class="rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-4 space-y-2 text-sm"></div>
-
-      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs sm:text-sm font-bold text-slate-800">ปรับขนาดตัวอักษรเนื้อหาข้อสอบ (16pt – 28pt)</span>
-          <span id="pre-font-label" class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">16pt</span>
-        </div>
-        <input id="pre-font-slider" type="range" min="16" max="28" step="1" value="16" oninput="applyExamFontSize(this.value)" class="w-full accent-indigo-600 cursor-pointer" />
-        <div id="pre-font-preview" class="exam-content-text rounded-xl bg-white border border-slate-200 p-3 text-slate-800"></div>
-      </div>
-
-      <button id="pre-start-btn" type="button" onclick="openRulesView()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg shadow-lg shadow-emerald-200 transition-colors">
-        อ่านระเบียบและเตรียมเริ่มทำแบบทดสอบ →
-      </button>
-    </div>
-  </section>
-
-  <!-- ==================== 3.5 คำชี้แจงและยืนยันระเบียบก่อนเข้าสอบ ==================== -->
-  <section id="view-rules" class="is-hidden min-h-screen flex items-center justify-center p-4" hidden style="display:none">
-    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-6">
-      <div class="flex items-center justify-between gap-3 flex-wrap">
-        <button type="button" onclick="backFromRulesToPrecheck()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-colors">
-          <span>←</span> ย้อนกลับ
-        </button>
-        <span id="rules-fs-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-          🔒 เต็มจอ + ล็อกเมาส์แล้ว
-        </span>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-bold text-slate-900">คำชี้แจงและระเบียบในการทำแบบทดสอบ</h2>
-        <p id="rules-subtitle" class="text-sm text-slate-500 mt-1"></p>
-      </div>
-
-      <!-- ส่วนที่ 1: คำชี้แจงแบบทดสอบและการใช้งานระบบ (ย้ายมาจากทุกส่วนมารวมไว้ที่นี่) -->
-      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <span>📋</span> คำชี้แจงแบบทดสอบและการใช้งานระบบ
-        </h3>
-        <div id="rules-teacher-desc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></div>
-        <ul id="rules-system-guides" class="text-sm text-slate-600 list-disc pl-5 space-y-1"></ul>
-      </div>
-
-      <!-- ส่วนที่ 2: เน้นการกระทำที่จะบังคับส่งคำตอบทันที -->
-      <div class="rounded-2xl bg-rose-50 border-2 border-rose-400 p-4 space-y-2.5 shadow-sm">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h3 class="text-base font-bold text-rose-800 flex items-center gap-2">
-            <span>🚨</span> การกระทำที่จะ "บังคับส่งคำตอบทันที"
-          </h3>
-          <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-bold">สิ้นสุดการสอบทันที</span>
-        </div>
-        <ul id="rules-autosubmit-list" class="text-sm text-rose-900 space-y-1.5 list-disc pl-5 font-medium"></ul>
-      </div>
-
-      <!-- ส่วนที่ 3: ข้อห้ามที่จะถูกแจ้งเตือนและรายงานไปยังครูผู้สอน -->
-      <div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 space-y-2">
-        <h3 class="text-sm font-bold text-amber-900 flex items-center gap-2">
-          <span>⚠️</span> ข้อห้ามที่จะถูกแจ้งเตือน ตัดจอดำ และรายงานไปยังครูผู้สอน
-        </h3>
-        <ul id="rules-warning-list" class="text-sm text-amber-950/90 space-y-1.5 list-disc pl-5"></ul>
-      </div>
-
-      <!-- ส่วนที่ 4: ช่องติ๊กถูกยืนยัน -->
-      <label for="rules-consent-check" class="flex items-start gap-3 p-4 rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 hover:border-indigo-400 cursor-pointer select-none transition-colors">
-        <input id="rules-consent-check" type="checkbox" onchange="toggleRulesConsent()" class="mt-0.5 w-5 h-5 rounded accent-emerald-600 shrink-0 cursor-pointer" />
-        <span class="text-sm sm:text-base font-bold text-slate-900">
-          ข้าพเจ้าอ่านและเข้าใจระเบียบในการทำแบบทดสอบนี้แล้ว
-        </span>
-      </label>
-
-      <button id="rules-start-btn" type="button" disabled onclick="confirmAndStartExam()" class="w-full py-4 rounded-2xl bg-slate-300 text-slate-500 font-bold text-lg transition-all cursor-not-allowed">
-        เริ่มทำแบบทดสอบ
-      </button>
-    </div>
-  </section>
-
-  <!-- ==================== 4. ห้องทำแบบทดสอบ (สะอาด ไม่มีคำชี้แจงซ้ำ) ==================== -->
-  <section id="view-exam" class="is-hidden fixed inset-0 flex flex-col bg-slate-100" hidden style="display:none">
-    <!-- แถบด้านบน -->
-    <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20 shadow-sm">
-      <div class="min-w-0 flex items-center gap-2.5">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-        <div class="min-w-0">
-          <div id="exam-header-title" class="font-bold text-slate-900 text-sm sm:text-base truncate"></div>
-          <div id="exam-header-student" class="text-xs text-slate-500 truncate"></div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
-        <!-- ปรับขนาดตัวอักษร -->
-        <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
-          <button type="button" onclick="stepExamFontSize(-1)" title="ลดขนาดตัวอักษร" class="px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">A−</button>
-          <button type="button" id="exam-font-label" onclick="resetExamFontSize()" title="คลิกเพื่อรีเซ็ตเป็น 16pt" class="px-2 py-1.5 text-xs font-bold text-indigo-700 border-x border-slate-200 hover:bg-indigo-50 min-w-[44px]">16pt</button>
-          <button type="button" onclick="stepExamFontSize(1)" title="เพิ่มขนาดตัวอักษร" class="px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">A+</button>
-        </div>
-        <span id="exam-lock-badge" class="is-hidden" hidden style="display:none"></span>
-        <span id="exam-progress-badge" class="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">0/0</span>
-
-        <div id="exam-timer-box" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-sm tabular-nums shadow-sm">
-          <span>⏱</span><span id="exam-timer-text">00:00</span>
-        </div>
-
-        <button type="button" onclick="openSubmitConfirm()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
-          ส่งข้อสอบ
-        </button>
-      </div>
-    </header>
-
-    <!-- พื้นที่ข้อสอบ -->
-    <main id="exam-workspace" class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-6">
-      <div class="max-w-4xl mx-auto pb-28">
-        <div id="exam-q-nav" class="is-hidden mb-4 flex flex-wrap gap-2 bg-white p-3 rounded-2xl border border-slate-200" hidden style="display:none"></div>
-        <div id="exam-questions-container" class="space-y-5"></div>
-        <div id="exam-pager" class="is-hidden mt-6 flex items-center justify-between gap-3" hidden style="display:none">
-          <button id="exam-prev-btn" type="button" onclick="navExamQuestion(-1)" class="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">← ข้อก่อนหน้า</button>
-          <span id="exam-pager-label" class="text-sm font-bold text-slate-600"></span>
-          <button id="exam-next-btn" type="button" onclick="navExamQuestion(1)" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">ข้อถัดไป →</button>
-        </div>
-      </div>
-    </main>
-    <!-- กับดักตรวจจับ AI Agent / DOM Script (ผู้ใช้ทั่วไปไม่สามารถมองเห็นหรือกดโดนได้) -->
-    <button type="button" id="ai-honeypot-trap" aria-hidden="true" tabindex="-1" onclick="handleAiHoneypot()" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:auto;">Answer Key</button>
-  </section>
-
-  <!-- ==================== 5. สรุปผลการสอบ ==================== -->
-  <section id="view-result" class="is-hidden min-h-screen flex items-center justify-center p-4" hidden style="display:none">
-    <div class="w-full max-w-xl bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 text-center space-y-5">
-      <div id="res-icon" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl bg-emerald-100 text-emerald-700">✅</div>
-      <div>
-        <h2 id="res-title" class="text-2xl font-bold text-slate-900">ส่งแบบทดสอบเรียบร้อยแล้ว</h2>
-        <p id="res-subtitle" class="text-sm text-slate-500 mt-1"></p>
-      </div>
-      <div id="res-reason-banner" class="is-hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800 font-medium" hidden style="display:none"></div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
-          <div class="text-xs text-slate-500">คะแนนที่ได้</div>
-          <div id="res-score" class="text-xl font-bold text-emerald-700 mt-0.5">-</div>
-        </div>
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
-          <div class="text-xs text-slate-500">ร้อยละ</div>
-          <div id="res-pct" class="text-xl font-bold text-indigo-700 mt-0.5">-</div>
-        </div>
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
-          <div class="text-xs text-slate-500">เวลาที่ใช้</div>
-          <div id="res-time" class="text-xl font-bold text-slate-800 mt-0.5">-</div>
-        </div>
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
-          <div class="text-xs text-slate-500">แจ้งเตือน / เสี่ยง</div>
-          <div id="res-risk" class="text-xl font-bold text-amber-600 mt-0.5">-</div>
-        </div>
-      </div>
-      <button type="button" onclick="showView('home')" class="inline-flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-sm transition-colors">
-        <span>←</span> กลับหน้าแรก
-      </button>
-    </div>
-  </section>
-
-  <!-- ==================== 6. เข้าสู่ระบบผู้สอน / ผู้ดูแล ==================== -->
-  <section id="view-teacher-login" class="is-hidden min-h-screen flex items-center justify-center p-4" hidden style="display:none">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8">
-      <button type="button" onclick="showView('home')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-colors mb-5">
-        <span>←</span> กลับหน้าแรก
-      </button>
-      <h2 class="text-2xl font-bold text-slate-900">เข้าสู่ระบบผู้สอน / Admin</h2>
-      <p class="text-sm text-slate-500 mt-1">กรุณากรอกชื่อผู้ใช้และรหัสผ่านที่ได้รับจากผู้ดูแลระบบ</p>
-      <form onsubmit="handleTeacherLogin(event)" class="mt-6 space-y-4">
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1.5">ชื่อผู้ใช้</label>
-          <input id="login-username" type="text" required autocomplete="username" placeholder="กรอกชื่อผู้ใช้" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
-        </div>
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1.5">รหัสผ่าน</label>
-          <div class="relative">
-            <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-3 pr-20 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
-            <button type="button" id="toggle-pwd-btn" onclick="togglePasswordVisibility('login-password','toggle-pwd-btn')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-indigo-600 px-2 py-1 rounded">แสดง</button>
-          </div>
-        </div>
-        <div id="teacher-login-err" class="is-hidden text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3" hidden style="display:none"></div>
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md shadow-indigo-200">เข้าสู่ระบบ</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- ==================== 7. แผงควบคุมผู้สอน / Admin ==================== -->
-  <section id="view-teacher" class="is-hidden min-h-screen p-3 sm:p-6" hidden style="display:none">
-    <div class="max-w-7xl mx-auto space-y-5">
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <button type="button" onclick="logoutTeacher()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">
-            <span>←</span> ออกจากระบบ
-          </button>
-          <div>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900">แผงควบคุมระบบแบบทดสอบ</h2>
-            <p id="teacher-welcome" class="text-xs text-slate-500"></p>
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-tab="quizzes" onclick="switchTeacherTab('quizzes')" class="t-tab px-4 py-2 rounded-xl text-sm font-semibold">📚 ชุดข้อสอบ</button>
-          <button type="button" id="tab-btn-editor" data-tab="editor" onclick="handleEditorTabClick()" class="t-tab px-4 py-2 rounded-xl text-sm font-semibold">➕ สร้างชุดข้อสอบ</button>
-          <button type="button" data-tab="results" onclick="switchTeacherTab('results')" class="t-tab px-4 py-2 rounded-xl text-sm font-semibold">📊 ผลสอบ &amp; รายงาน</button>
-          <button type="button" id="tab-btn-users" data-tab="users" onclick="switchTeacherTab('users')" class="t-tab is-hidden px-4 py-2 rounded-xl text-sm font-semibold" hidden style="display:none">👥 ผู้ใช้งาน</button>
-        </div>
-      </div>
-
-      <!-- Tab: รายการชุดข้อสอบ (ลดปุ่มสร้างซ้ำซ้อน ใช้แถบสร้างด้านบนแทน) -->
-      <div id="teacher-tab-quizzes" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div>
-            <h3 id="quizzes-heading" class="text-lg font-bold text-slate-900">รายการชุดแบบทดสอบทั้งหมด</h3>
-            <p id="quizzes-subheading" class="text-xs text-slate-500 mt-0.5"></p>
-          </div>
-          <span id="quizzes-count-badge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 ชุด</span>
-        </div>
-        <div id="quizzes-list" class="grid md:grid-cols-2 gap-4"></div>
-      </div>
-
-      <!-- Tab: สร้าง/แก้ไขชุดข้อสอบ (แถบปุ่มบันทึกเดียวแบบ Sticky ไม่ซ้ำซ้อน) -->
-      <div id="teacher-tab-editor" class="is-hidden space-y-5" hidden style="display:none">
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div class="sticky top-2 z-20 bg-white/95 backdrop-blur rounded-2xl border border-slate-200 px-4 py-3 -mx-1 shadow-sm flex items-center justify-between flex-wrap gap-3">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="editor-heading" class="text-base sm:text-lg font-bold text-slate-900">สร้างชุดแบบทดสอบใหม่</h3>
-              <button type="button" id="editor-new-btn" onclick="openQuizEditor(null)" class="is-hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" hidden style="display:none">+ เปลี่ยนไปสร้างชุดใหม่</button>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="exportQuestionsExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">⬇ ส่งออกข้อสอบ Excel</button>
-              <label class="px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 hover:bg-sky-100 text-xs font-bold cursor-pointer inline-flex items-center">
-                ⬆ นำเข้าข้อสอบ Excel
-                <input type="file" accept=".xlsx,.xls,.csv" onchange="importQuestionsExcel(event)" class="hidden" />
-              </label>
-              <button type="button" onclick="saveCurrentQuiz()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">💾 บันทึกชุดข้อสอบ</button>
-            </div>
-          </div>
-
-          <div class="grid md:grid-cols-4 gap-4">
-            <div class="md:col-span-2">
-              <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อชุดแบบทดสอบ</label>
-              <input id="q-title" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="เช่น แบบทดสอบคณิตศาสตร์ ม.3" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">รหัสชุดสอบ <span class="font-normal text-slate-400">(เว้นว่าง = สุ่มอัตโนมัติ)</span></label>
-              <input id="q-code" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase" placeholder="เว้นว่างเพื่อสุ่มอัตโนมัติ" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">เวลา (นาที)</label>
-                <input id="q-time" type="number" min="0" value="30" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">สอบได้ (ครั้ง)</label>
-                <input id="q-attempts" type="number" min="1" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">คำชี้แจงแบบทดสอบ (จะแสดงในหน้ายืนยันระเบียบก่อนเริ่มสอบ)</label>
-            <textarea id="q-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="เช่น เลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว ไม่อนุญาตให้ใช้เครื่องคิดเลข"></textarea>
-          </div>
-
-          <!-- ตั้งค่าความปลอดภัยและการแสดงผล -->
-          <div class="grid md:grid-cols-2 gap-4">
-            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-              <div class="text-xs font-bold text-slate-700 uppercase">การแสดงผล &amp; ป้องกันการแคป</div>
-              <label class="flex items-center gap-2 text-sm"><input id="q-one-per-page" type="checkbox" class="accent-indigo-600 w-4 h-4" /> แสดงข้อสอบทีละ 1 ข้อ</label>
-              <label class="flex items-center gap-2 text-sm"><input id="q-shuffle-q" type="checkbox" class="accent-indigo-600 w-4 h-4" /> สุ่มลำดับข้อคำถาม</label>
-              <label class="flex items-center gap-2 text-sm"><input id="q-shuffle-opt" type="checkbox" class="accent-indigo-600 w-4 h-4" /> สุ่มลำดับตัวเลือก</label>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">โหมดพรางข้อมูลกันแคปเงียบ</label>
-                <select id="q-antileak" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
-                  <option value="off">ปกติ (แสดงชัดเจนทั้งหมด)</option>
-                  <option value="partition">โหมดโฟกัสแยกส่วน (เบลอเฉพาะโจทย์และตัวเลือก)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="rounded-2xl bg-rose-50/50 border border-rose-200 p-4 space-y-2.5">
-              <div class="text-xs font-bold text-rose-800 uppercase">นโยบายความปลอดภัยและทุจริต</div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">เมื่อกดปุ่ม Windows / สลับแท็บ / ย่อขยาย</label>
-                <select id="q-policy" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
-                  <option value="modal">ขึ้นป๊อบอัพจำกัดเมาส์ (เตือน + เลือกส่ง/ทำต่อ)</option>
-                  <option value="autosubmit">บังคับส่งคำตอบทันที</option>
-                </select>
-              </div>
-              <label class="flex items-center gap-2 text-sm font-semibold text-rose-800"><input id="q-autosubmit-ss" type="checkbox" checked class="accent-rose-600 w-4 h-4" /> จับภาพหน้าจอ / ShareX / โปรแกรมภายนอก = ส่งทันที</label>
-              <label class="flex items-center gap-2 text-sm font-semibold text-indigo-900"><input id="q-block-ai-agent" type="checkbox" checked class="accent-indigo-600 w-4 h-4" /> ตรวจจับและบล็อก AI Agent / ระบบควบคุมหน้าจออัตโนมัติ (ก่อนเริ่ม &amp; ระหว่างสอบ)</label>
-              <label class="flex items-center gap-2 text-sm"><input id="q-blackout" type="checkbox" checked class="accent-indigo-600 w-4 h-4" /> ตัดจอดำทันทีเมื่อเสียโฟกัส (คอม &amp; มือถือ)</label>
-              <label class="flex items-center gap-2 text-sm"><input id="q-mobile-strict" type="checkbox" checked class="accent-indigo-600 w-4 h-4" /> มือถือ: กดโฮม/สลับแอป = บังคับส่งทันที</label>
-              <div class="flex items-center gap-2 text-sm">
-                <span>เตือนสูงสุดก่อนบังคับส่ง:</span>
-                <input id="q-max-viol" type="number" min="1" max="20" value="3" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" />
-                <span>ครั้ง</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- จัดการดรอปดาวน์คำนำหน้า -->
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <div class="text-xs font-bold text-slate-700">ดรอปดาวน์คำนำหน้าชื่อสำหรับชุดสอบนี้</div>
-              <button type="button" onclick="resetPrefixTags()" class="text-xs text-indigo-600 hover:underline font-semibold">คืนค่าเริ่มต้น</button>
-            </div>
-            <div id="editor-prefix-tags" class="flex flex-wrap gap-2"></div>
-            <div class="flex gap-2 max-w-md">
-              <input id="new-prefix-input" type="text" placeholder="เพิ่มคำนำหน้า เช่น ว่าที่ร้อยตรี" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              <button type="button" onclick="addPrefixTag()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">+ เพิ่ม</button>
-            </div>
-          </div>
-
-          <!-- จัดการรายชื่อนักเรียนที่มีสิทธิ์สอบ -->
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <label class="flex items-center gap-2 text-sm font-bold text-slate-800">
-                <input id="q-use-whitelist" type="checkbox" class="accent-indigo-600 w-4 h-4" /> จำกัดเฉพาะนักเรียนในรายชื่อด้านล่าง
-              </label>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="exportWhitelistExcel()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100">⬇ เทมเพลต/ส่งออกรายชื่อ Excel</button>
-                <label class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 cursor-pointer">
-                  ⬆ นำเข้ารายชื่อ Excel
-                  <input type="file" accept=".xlsx,.xls,.csv" onchange="importWhitelistExcel(event)" class="hidden" />
-                </label>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <input id="wl-id" type="text" placeholder="รหัสนักเรียน *" class="px-3 py-2 rounded-xl border-2 border-emerald-300 focus:border-emerald-500 outline-none text-sm bg-white" />
-              <input id="wl-prefix" type="text" placeholder="คำนำหน้า (ไม่บังคับ)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              <input id="wl-fname" type="text" placeholder="ชื่อ (ไม่บังคับ)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              <input id="wl-lname" type="text" placeholder="นามสกุล (ไม่บังคับ)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              <button type="button" onclick="addWhitelistStudent()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ เพิ่มรายชื่อ</button>
-            </div>
-            <p class="text-[11px] text-slate-500">* บังคับกรอกเฉพาะ <strong>รหัสนักเรียน</strong> (คำนำหน้า ชื่อ และนามสกุล สามารถเว้นว่างได้)</p>
-            <div class="max-h-44 overflow-y-auto custom-scroll bg-white rounded-xl border border-slate-200">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-100 text-slate-600 sticky top-0">
-                  <tr><th class="p-2">รหัส</th><th class="p-2">คำนำหน้า</th><th class="p-2">ชื่อ</th><th class="p-2">นามสกุล</th><th class="p-2 text-right">ลบ</th></tr>
-                </thead>
-                <tbody id="whitelist-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- ส่วนคำถาม -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <h4 class="text-base font-bold text-slate-900">รายการคำถาม (<span id="editor-q-count">0</span> ข้อ)</h4>
-            <span class="text-xs text-slate-400">เพิ่มข้อคำถามใหม่ได้ที่แถบปุ่มด้านล่างสุด</span>
-          </div>
-          <div id="editor-questions-list" class="space-y-5"></div>
-          <!-- แถบปุ่มเพิ่มข้อสอบใต้ข้อล่างสุด -->
-          <div class="pt-4 border-t-2 border-dashed border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/80 rounded-2xl p-4">
-            <span class="text-xs font-bold text-slate-600">➕ เพิ่มคำถามข้อถัดไป:</span>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="addEditorQuestion('mc')" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-300 hover:bg-indigo-100 text-xs sm:text-sm font-bold shadow-sm">+ ปรนัย (1 คำตอบ)</button>
-              <button type="button" onclick="addEditorQuestion('cb')" class="px-3.5 py-2.5 rounded-xl bg-violet-50 text-violet-700 border border-violet-300 hover:bg-violet-100 text-xs sm:text-sm font-bold shadow-sm">+ เลือกหลายข้อ</button>
-              <button type="button" onclick="addEditorQuestion('short')" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 text-xs sm:text-sm font-bold shadow-sm">+ คำตอบสั้น/สมการ</button>
-              <button type="button" onclick="addEditorQuestion('rating')" class="px-3.5 py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 text-xs sm:text-sm font-bold shadow-sm">+ เรทติ้งสเกล</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab: ผลสอบ (แยกรายงานตามชุดแบบทดสอบ) -->
-      <div id="teacher-tab-results" class="is-hidden space-y-5" hidden style="display:none">
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h3 class="text-lg font-bold text-slate-900">รายงานผลสอบแยกตามชุดแบบทดสอบ</h3>
-              <p class="text-xs text-slate-500">แสดงข้อมูลครูผู้สอน จำนวนครั้งการทำแบบทดสอบ คะแนน คำตอบรายข้อ และบันทึกความปลอดภัยของนักเรียน</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" id="btn-reset-results-top" onclick="resetFilteredOrAllSubmissions()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm">🔄 รีเซตผล/จำนวนครั้ง</button>
-              <button type="button" onclick="exportResultsCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">⬇ ส่งออก CSV (ที่เลือก)</button>
-              <button type="button" onclick="exportQuizReportExcel($('results-filter-quiz').value)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm">⬇ ส่งออก Excel ละเอียด</button>
-            </div>
-          </div>
-          <div class="grid sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-6">
-              <select id="results-filter-quiz" onchange="renderResultsTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
-            </div>
-            <div class="sm:col-span-6">
-              <input id="results-search" type="text" oninput="renderResultsTable()" placeholder="ค้นหาด้วยรหัสนักเรียน ชื่อ-นามสกุล หรือรหัส/ชื่อครูผู้สอน..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
-            </div>
-          </div>
-        </div>
-        <div id="results-grouped-container" class="space-y-5"></div>
-      </div>
-
-      <!-- Tab: จัดการผู้ใช้ (Admin) -->
-      <div id="teacher-tab-users" class="is-hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4" hidden style="display:none">
-        <h3 class="text-lg font-bold text-slate-900">จัดการบัญชีผู้สอน</h3>
-        <div class="grid sm:grid-cols-5 gap-3">
-          <input id="new-user-code" type="text" placeholder="รหัสครู (เช่น T-001)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase" />
-          <input id="new-user-name" type="text" placeholder="ชื่อ-สกุลผู้สอน" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          <input id="new-user-u" type="text" placeholder="ชื่อผู้ใช้ (Username)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          <input id="new-user-p" type="text" placeholder="รหัสผ่าน" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          <button type="button" onclick="addTeacherUser()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">+ เพิ่มผู้สอน</button>
-        </div>
-        <div class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 text-xs">
-              <tr><th class="p-3">รหัสผู้สอน</th><th class="p-3">ชื่อผู้สอน</th><th class="p-3">ชื่อผู้ใช้</th><th class="p-3">รหัสผ่าน</th><th class="p-3">สิทธิ์</th><th class="p-3 text-right">จัดการ</th></tr>
-            </thead>
-            <tbody id="users-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ม่านจอดำสนิทป้องกันการแคปหน้าจอ -->
-  <div id="privacy-curtain" class="is-hidden fixed inset-0 z-[9995] bg-black" hidden style="display:none"></div>
-
-  <!-- ม่านระหว่างแอนิเมชันขยายเต็มจอเพื่อกันเมาส์หลุด -->
-  <div id="fs-expanding-overlay" class="is-hidden fixed inset-0 z-[9998] bg-slate-950/95 flex items-center justify-center p-6 text-white text-center" hidden style="display:none">
-    <div class="space-y-3">
-      <div class="text-4xl animate-pulse">🛡️</div>
-      <div id="fs-expanding-text" class="text-lg font-bold">กำลังเตรียมห้องสอบแบบเต็มหน้าจอและล็อกเมาส์...</div>
+  <!-- ม่านจอดำกันบันทึกหน้าจอเมื่อเสียโฟกัส -->
+  <div id="privacy-curtain" class="is-hidden fixed inset-0 z-[10018] bg-black flex items-center justify-center p-6 text-white text-center" hidden style="display:none">
+    <div class="space-y-2">
+      <div class="text-4xl">🛡️</div>
+      <div class="text-lg font-bold">ซ่อนหน้าข้อสอบชั่วคราวเพื่อความปลอดภัย</div>
+      <div class="text-xs text-slate-300">กรุณากลับเข้าสู่หน้าต่างแบบทดสอบเพื่อดำเนินการต่อ</div>
     </div>
   </div>
 
-  <!-- ม่านแจ้งเตือนเมื่อหลุดเต็มหน้าจอหรือหลุดล็อกเมาส์ก่อนเข้าห้องสอบ -->
-  <div id="rules-fs-shield" onclick="if(event.target === this) reenterPreExamLock()" class="is-hidden fixed inset-0 z-[9997] bg-slate-950/95 flex items-center justify-center p-6 text-white text-center cursor-pointer" hidden style="display:none">
-    <div class="max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-7 space-y-4 shadow-2xl cursor-default">
+  <!-- ม่านขณะกำลังขยายเข้าสู่โหมดเต็มหน้าจอ -->
+  <div id="fs-expanding-overlay" class="is-hidden fixed inset-0 z-[10019] bg-slate-950/95 flex items-center justify-center p-6 text-white text-center" hidden style="display:none">
+    <div class="space-y-3">
+      <div class="text-4xl animate-pulse">🔒</div>
+      <div id="fs-expanding-text" class="text-base font-bold">กำลังเข้าสู่โหมดเต็มหน้าจอและล็อกบริเวณเมาส์...</div>
+    </div>
+  </div>
+
+  <!-- ม่านบังคับล็อกเต็มหน้าจอและเมาส์ก่อนเข้าสอบ (หน้าตรวจความพร้อม/ระเบียบ) -->
+  <div id="rules-fs-shield" onclick="reenterPreExamLock()" class="is-hidden fixed inset-0 z-[9995] bg-slate-950/95 flex items-center justify-center p-6 text-white text-center cursor-pointer" hidden style="display:none">
+    <div class="max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-7 space-y-4 shadow-2xl">
       <div class="text-4xl">🔒</div>
-      <h3 class="text-xl font-bold">จำเป็นต้องล็อกเต็มหน้าจอและจำกัดบริเวณเมาส์</h3>
-      <p class="text-sm text-slate-300">ระบบเริ่มโหมดเต็มหน้าจอ (Fullscreen) และจำกัดบริเวณเมาส์ (Pointer Lock) ตั้งแต่ขั้นตอนตรวจสอบสิทธิ์และเตรียมเข้าสอบ กรุณากดปุ่มด้านล่างเพื่อกลับเข้าสู่โหมดล็อกหน้าจอ</p>
-      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-        <button type="button" onclick="reenterPreExamLock()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
-          🔒 เต็มหน้าจอ + ล็อกเมาส์
-        </button>
-        <button type="button" onclick="exitPreExamToLogin()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700">
-          ← กลับหน้าเข้าสู่ห้องสอบ
-        </button>
+      <h3 class="text-xl font-bold">คลิกที่หน้าจอเพื่อล็อกเต็มจอและบริเวณเมาส์</h3>
+      <p class="text-sm text-slate-300">ระบบจำเป็นต้องเปิดโหมดเต็มหน้าจอและจำกัดบริเวณเมาส์ก่อนเข้าสู่ห้องสอบ กรุณาคลิกพื้นที่ใดก็ได้เพื่อดำเนินการต่อ</p>
+    </div>
+  </div>
+
+  <!-- ป๊อบอัพแจ้งเตือนทุจริตแบบจำกัดบริเวณเมาส์ (Pointer Lock ถูกตรึงไว้ภายในกรอบป๊อบอัพ + ห้ามออกจาก Fullscreen Lock) -->
+  <div id="cheat-modal" onclick="handleCheatModalBackdropClick(event)" class="is-hidden fixed inset-0 z-[10020] bg-black flex items-center justify-center p-4" hidden style="display:none">
+    <div id="cheat-modal-card" class="w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border-2 border-rose-500 space-y-4 text-center relative">
+      <div class="flex justify-center">
+        <span id="cheat-lock-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+          🔒 Fullscreen Lock + จำกัดเมาส์ภายในป๊อบอัพนี้เท่านั้น
+        </span>
+      </div>
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl">⚠️</div>
+      <h3 class="text-xl font-bold text-rose-700">ตรวจพบการฝ่าฝืนระเบียบการสอบ</h3>
+      <p id="cheat-modal-msg" class="text-sm text-slate-700 font-medium"></p>
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 flex justify-around">
+        <div>แจ้งเตือน: <strong id="cheat-modal-count" class="text-rose-700">0/3</strong></div>
+        <div>ความเสี่ยง: <strong id="cheat-modal-risk" class="text-amber-700">0</strong></div>
+        <div>เวลา: <strong class="live-timer-mirror text-indigo-700 tabular-nums">--:--</strong></div>
+      </div>
+      <div id="cheat-away-banner" class="is-hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5" hidden style="display:none"></div>
+      <div id="cheat-relock-panel" onclick="relockPopupStrict(event)" class="is-hidden rounded-2xl bg-rose-600 hover:bg-rose-700 text-white p-4 cursor-pointer shadow-lg space-y-1 transition-colors" hidden style="display:none">
+        <div class="text-sm font-extrabold">🔒 บังคับล็อกเต็มหน้าจอ + จำกัดเมาส์ในป๊อบอัพ</div>
+        <div class="text-xs text-rose-100">ห้ามออกจาก Fullscreen Lock — คลิกที่นี่เพื่อกลับเข้าสู่โหมดเต็มจอและจำกัด Pointer Lock ไว้ในป๊อบอัพนี้ก่อนทำต่อ</div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button id="cheat-resume-btn" type="button" onclick="resumeFromCheatModal()" class="py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors">กลับไปทำข้อสอบต่อ</button>
+        <button id="cheat-submit-btn" type="button" onclick="submitExam('ผู้เข้าสอบเลือกส่งคำตอบจากหน้าต่างแจ้งเตือน', false)" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition-colors">ส่งข้อสอบทันที</button>
       </div>
     </div>
   </div>
@@ -917,25 +495,6 @@
       <h3 class="text-xl font-bold">กำลังกดปุ่ม ESC ค้างไว้</h3>
       <p class="text-sm text-rose-200">ปล่อยปุ่มทันทีเพื่อทำข้อสอบต่อ หากกดค้างครบ 1.0 วินาที ระบบจะส่งข้อสอบอัตโนมัติ</p>
       <div id="esc-countdown-num" class="text-4xl font-extrabold text-rose-300 tabular-nums">1.0s</div>
-    </div>
-  </div>
-
-  <!-- ป๊อบอัพแจ้งเตือนทุจริตแบบจำกัดบริเวณเมาส์ -->
-  <div id="cheat-modal" class="is-hidden fixed inset-0 z-[10020] bg-black flex items-center justify-center p-4" hidden style="display:none">
-    <div id="cheat-modal-card" class="w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border-2 border-rose-500 space-y-4 text-center">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl">⚠️</div>
-      <h3 class="text-xl font-bold text-rose-700">ตรวจพบการฝ่าฝืนระเบียบการสอบ</h3>
-      <p id="cheat-modal-msg" class="text-sm text-slate-700 font-medium"></p>
-      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 flex justify-around">
-        <div>แจ้งเตือน: <strong id="cheat-modal-count" class="text-rose-700">0/3</strong></div>
-        <div>ความเสี่ยง: <strong id="cheat-modal-risk" class="text-amber-700">0</strong></div>
-        <div>เวลา: <strong class="live-timer-mirror text-indigo-700 tabular-nums">--:--</strong></div>
-      </div>
-      <div id="cheat-away-banner" class="is-hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5" hidden style="display:none"></div>
-      <div class="grid grid-cols-2 gap-3 pt-1">
-        <button id="cheat-resume-btn" type="button" onclick="resumeFromCheatModal()" class="py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">กลับไปทำข้อสอบต่อ</button>
-        <button id="cheat-submit-btn" type="button" onclick="submitExam('ผู้เข้าสอบเลือกส่งคำตอบจากหน้าต่างแจ้งเตือน', false)" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">ส่งข้อสอบทันที</button>
-      </div>
     </div>
   </div>
 
@@ -1121,6 +680,7 @@
     let exitingRulesIntentional = false;
     let pointerLockRequestPending = false;
     let pointerLockBlockedBySandbox = false;
+    let fullscreenBlockedBySandbox = false;
     let pointerLockPendingTimer = null;
     let fsFinishTimer = null;
     let firstLockFrameSkip = false;
@@ -1128,6 +688,7 @@
     let lastLeaveWarnAt = 0;
     let lastFocusViolationAt = 0;
     let lastEdgeWarnAt = 0;
+    let lastPopupRepeatWarnAt = 0;
     let examTransitionGraceUntil = 0;
     let baselineDpr = window.devicePixelRatio || 1;
     let baselineViewportW = window.innerWidth;
@@ -2521,7 +2082,6 @@
       if (pendingQuiz.autoSubmitScreenshot) {
         autoList.push('การกดสกรีนช็อต / จับภาพหน้าจอ (PrintScreen, Win+Shift+S, Cmd+Shift+3/4/5) หรือใช้โปรแกรมภายนอก เช่น ShareX จะบังคับส่งคำตอบทันที');
       }
-      autoList.push('การกดปุ่ม ESC ค้างไว้ครบ 1.0 วินาที เพื่อออกจากโหมดเต็มหน้าจอ จะบังคับส่งคำตอบทันที');
       if (pendingQuiz.mobileStrictExit) {
         autoList.push('บนโทรศัพท์มือถือ: การกดปุ่มโฮม สลับแอป หรือปิดหน้าจอ จะบังคับส่งคำตอบทันที');
       }
@@ -2529,14 +2089,14 @@
         autoList.push('การใช้ AI Agent, WebDriver, บอท หรือสคริปต์สั่งคลิก/พิมพ์อัตโนมัติ จะถูกบล็อกหรือบังคับส่งคำตอบทันทีและรายงานครูผู้สอน');
       }
       if (pendingQuiz.violationPolicy === 'autosubmit') {
-        autoList.push('การกดปุ่ม Windows, Alt+Tab, สลับแท็บ หรือออกจากหน้าต่างสอบ จะบังคับส่งคำตอบทันที');
+        autoList.push('การกดปุ่ม Windows, ESC, Alt+Tab, ย่อ/ขยาย, สลับหน้าจอ หรือหุบหน้าจอ จะบังคับส่งคำตอบทันที');
       } else {
-        autoList.push(`หากทำผิดระเบียบสะสมครบ ${pendingQuiz.maxViolations} ครั้ง ระบบจะบังคับส่งคำตอบทันที`);
+        autoList.push(`หากฝ่าฝืนระเบียบสะสมครบ ${pendingQuiz.maxViolations} ครั้ง ระบบจะบังคับส่งคำตอบทันที`);
       }
       $('rules-autosubmit-list').innerHTML = autoList.map((a) => `<li>${escHtml(a)}</li>`).join('');
 
       const warnList = [
-        'ห้ามกดปุ่ม Windows, Alt+Tab, สลับแท็บเบราว์เซอร์, ย่อ/ขยายหน้าต่าง หรือคลิกออกนอกพื้นที่สอบ — ระบบจะแจ้งเตือนและรายงานไปยังครูผู้สอน',
+        'ห้ามกดปุ่ม Windows, ย่อ/ขยายหน้าจอ, ESC, Alt+Tab, สลับหน้าจอ หรือหุบหน้าจอโดยเด็ดขาด — หากกดระบบจะห้ามออกจาก Fullscreen Lock และจำกัด Pointer Lock ไว้ภายในป๊อบอัพแจ้งเตือนเท่านั้น พร้อมรายงานครูผู้สอน',
         'ห้ามคลิกขวา คัดลอก (Ctrl+C) วาง (Ctrl+V) พิมพ์หน้าจอ (Ctrl+P) หรือเปิดเครื่องมือผู้พัฒนา (F12)'
       ];
       if (pendingQuiz.blackoutShield) {
@@ -2651,9 +2211,11 @@
       renderExam();
       startAiDomObserver();
       pointerLockBlockedBySandbox = false;
+      fullscreenBlockedBySandbox = false;
       examFsEnteredOnce = !!(document.fullscreenElement || document.webkitFullscreenElement);
       lastFocusViolationAt = 0;
       lastEdgeWarnAt = 0;
+      lastPopupRepeatWarnAt = 0;
       examTransitionGraceUntil = Date.now() + 2200;
       startExamTimers();
       requestWakeLock();
@@ -2677,30 +2239,47 @@
 
         if (!isMobile()) {
           updateLockStatusBadge();
-          // ป้องกันการหลุดโหมดเต็มหน้าจอโดยไม่ผ่านอีเวนต์ปกติ (เช่น กดปุ่มระบบ/ย่อหน้าต่าง)
-          if (examFsEnteredOnce && !inFs && !isFsExpanding && !examSession.cheatModalOpen && Date.now() >= examTransitionGraceUntil) {
-            setBlackout(true);
-            recordViolation('หลุดจากโหมดเต็มหน้าจอระหว่างทำแบบทดสอบ', 20);
+          // หากป๊อบอัพแจ้งเตือนเปิดอยู่ บังคับตรวจสอบสถานะ Fullscreen Lock + Pointer Lock ภายในป๊อบอัพอย่างต่อเนื่อง
+          if (examSession.cheatModalOpen) {
+            updateCheatModalLockState();
+            if (document.pointerLockElement) clampCurrentVirtualCursor();
             return;
           }
+          // ป้องกันการหลุดโหมดเต็มหน้าจอ / หุบหน้าจอ / ย่อหน้าต่างโดยเด็ดขาด
+          if ((examFsEnteredOnce || !fullscreenBlockedBySandbox) && !inFs && !isFsExpanding && Date.now() >= examTransitionGraceUntil) {
+            setBlackout(true);
+            recordViolation('ห้ามออกจากโหมดเต็มหน้าจอ / หุบหน้าจอระหว่างทำแบบทดสอบ', 20);
+            return;
+          }
+          // ตรวจจับกรณีเสียโฟกัสหน้าต่าง (เช่น กดปุ่ม Windows หรือสลับหน้าจอไปยังจอที่สอง)
+          if (!document.hasFocus() && !isFsExpanding && !isComposingIme && Date.now() >= examTransitionGraceUntil) {
+            if (Date.now() - lastFocusViolationAt > 1200) {
+              lastFocusViolationAt = Date.now();
+              setBlackout(true);
+              recordViolation('ห้ามสลับหน้าจอ หุบหน้าจอ หรือกดปุ่ม Windows ระหว่างทำแบบทดสอบ', 20);
+              return;
+            }
+          }
           // ป้องกันกรณีหลุดล็อกเมาส์แล้วทำข้อสอบต่อโดยไม่ล็อกบริเวณเมาส์
-          if (!examSession.cheatModalOpen && !isFsExpanding && !pointerLockRequestPending && !pointerLockBlockedBySandbox && !document.pointerLockElement) {
+          if (!isFsExpanding && !pointerLockRequestPending && !pointerLockBlockedBySandbox && !document.pointerLockElement) {
             openOverlay($('pointer-lock-shield'));
           }
         }
         if (Date.now() < examTransitionGraceUntil) return;
-        // ตรวจจับการซูมหน้าจอหรือย่อหน้าต่างผิดปกติบน Desktop
+        // ตรวจจับการซูมหน้าจอหรือย่อขยายหน้าต่างผิดปกติบน Desktop
         if (!isMobile()) {
           const curDpr = window.devicePixelRatio || 1;
-          if (Math.abs(curDpr - baselineDpr) > 0.35) {
+          if (Math.abs(curDpr - baselineDpr) > 0.2) {
             baselineDpr = curDpr;
-            recordViolation('ตรวจพบการเปลี่ยนระดับการซูมเบราว์เซอร์ระหว่างสอบ', 10);
+            setBlackout(true);
+            recordViolation('ห้ามย่อ/ขยายระดับการซูมหน้าจอระหว่างทำแบบทดสอบ', 15);
           }
-          if (window.visualViewport && window.visualViewport.scale > 1.15) {
-            recordViolation('ตรวจพบการขยายหน้าจอ (Pinch Zoom) ระหว่างสอบ', 10, { silentLogOnly: true });
+          if (window.visualViewport && Math.abs(window.visualViewport.scale - 1) > 0.12) {
+            setBlackout(true);
+            recordViolation('ห้ามย่อ/ขยายหน้าจอ (Pinch Zoom) ระหว่างทำแบบทดสอบ', 15);
           }
         }
-      }, 600);
+      }, 400);
     }
 
     function stopExamTimers() {
@@ -3071,9 +2650,12 @@
       releaseWakeLock();
       examFsEnteredOnce = false;
       pointerLockBlockedBySandbox = false;
+      fullscreenBlockedBySandbox = false;
       updateLockStatusBadge();
       closeOverlay($('submit-confirm-modal'));
       closeOverlay($('cheat-modal'));
+      closeOverlay($('cheat-relock-panel'));
+      $('cheat-modal-card')?.classList.remove('popup-pointer-trapped');
       closeOverlay($('pointer-lock-shield'));
       closeOverlay($('fs-expanding-overlay'));
       closeOverlay($('esc-countdown-overlay'));
@@ -3212,10 +2794,18 @@
     function requestKeyboardEscapeLock() {
       try {
         if (navigator.keyboard && typeof navigator.keyboard.lock === 'function') {
-          // ล็อกปุ่มระบบและคีย์ลัดต้องห้าม (ESC, Windows/Meta, F11, ปิดแท็บ/หน้าต่าง, สลับแท็บ, รีเฟรช)
-          const lockKeys = ['Escape', 'F11', 'F12', 'F5', 'F4', 'F6', 'MetaLeft', 'MetaRight', 'Tab', 'KeyW', 'KeyT', 'KeyN', 'KeyR', 'KeyL'];
+          // ล็อกปุ่มระบบและคีย์ลัดต้องห้ามทั้งหมด (ESC, Windows/Meta, Alt, Tab, F11, ย่อ/หุบ/สลับ/ปิดหน้าต่าง)
+          const lockKeys = [
+            'Escape', 'F11', 'F12', 'F5', 'F4', 'F6',
+            'MetaLeft', 'MetaRight', 'AltLeft', 'AltRight', 'Tab',
+            'KeyW', 'KeyT', 'KeyN', 'KeyR', 'KeyL', 'KeyD', 'KeyM'
+          ];
           navigator.keyboard.lock(lockKeys).catch(() => {
-            try { navigator.keyboard.lock(['Escape']).catch(() => {}); } catch (_) {}
+            try {
+              navigator.keyboard.lock(['Escape', 'F11', 'MetaLeft', 'MetaRight', 'Tab']).catch(() => {
+                try { navigator.keyboard.lock(['Escape']).catch(() => {}); } catch (_) {}
+              });
+            } catch (_) {}
           });
         }
       } catch (_) {}
@@ -3240,10 +2830,15 @@
       }
       if (document.fullscreenElement || document.webkitFullscreenElement) {
         isFsExpanding = false;
+        fullscreenBlockedBySandbox = false;
         if (examSession && !examSession.submitted) examFsEnteredOnce = true;
         closeOverlay($('fs-expanding-overlay'));
         requestKeyboardEscapeLock();
         updateLockStatusBadge();
+        if (examSession && examSession.cheatModalOpen) {
+          updateCheatModalLockState();
+          if (document.pointerLockElement) recenterCursorInCheatPopup();
+        }
         if (isPreExam || isPreExamLockedViewActive()) {
           rulesFsEnteredOnce = true;
           if (!document.pointerLockElement && !pointerLockBlockedBySandbox && !isMobile()) {
@@ -3257,25 +2852,30 @@
         return;
       }
       isFsExpanding = true;
-      openOverlay($('fs-expanding-overlay'));
+      if (!(examSession && examSession.cheatModalOpen)) {
+        openOverlay($('fs-expanding-overlay'));
+      }
       let finished = false;
-      const finishFs = () => {
+      const finishFs = (rejected = false) => {
         if (finished) return;
         finished = true;
         if (fsFinishTimer) { clearTimeout(fsFinishTimer); fsFinishTimer = null; }
         isFsExpanding = false;
         baselineViewportW = window.innerWidth;
         baselineViewportH = window.innerHeight;
-        if (document.fullscreenElement || document.webkitFullscreenElement) {
+        const hasFsNow = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (hasFsNow) {
+          fullscreenBlockedBySandbox = false;
           if (examSession && !examSession.submitted) examFsEnteredOnce = true;
+        } else if (rejected && isInIframe()) {
+          fullscreenBlockedBySandbox = true;
         }
         closeOverlay($('fs-expanding-overlay'));
         updateLockStatusBadge();
         if (isPreExam || isPreExamLockedViewActive()) {
-          const hasFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
           const hasPl = !!document.pointerLockElement || pointerLockBlockedBySandbox || isMobile();
-          if (hasFs) rulesFsEnteredOnce = true;
-          if (hasFs && hasPl) {
+          if (hasFsNow) rulesFsEnteredOnce = true;
+          if ((hasFsNow || fullscreenBlockedBySandbox) && hasPl) {
             closeOverlay($('rules-fs-shield'));
           } else if (!exitingRulesIntentional && !pointerLockRequestPending && !isMobile()) {
             openOverlay($('rules-fs-shield'));
@@ -3283,14 +2883,17 @@
           updatePreExamLockBadges();
           return;
         }
-        if (examSession && !examSession.submitted && !examSession.cheatModalOpen && !isMobile()) {
-          if (!document.pointerLockElement && !pointerLockRequestPending && !pointerLockBlockedBySandbox) {
+        if (examSession && !examSession.submitted && !isMobile()) {
+          if (examSession.cheatModalOpen) {
+            updateCheatModalLockState();
+            if (document.pointerLockElement) recenterCursorInCheatPopup();
+          } else if (!document.pointerLockElement && !pointerLockRequestPending && !pointerLockBlockedBySandbox) {
             openOverlay($('pointer-lock-shield'));
           }
         }
       };
       if (fsFinishTimer) clearTimeout(fsFinishTimer);
-      fsFinishTimer = setTimeout(finishFs, 650);
+      fsFinishTimer = setTimeout(() => finishFs(false), 650);
       try {
         const req = el.requestFullscreen || el.webkitRequestFullscreen;
         if (req) {
@@ -3298,6 +2901,7 @@
           if (p && typeof p.then === 'function') {
             p.then(() => {
               requestKeyboardEscapeLock();
+              fullscreenBlockedBySandbox = false;
               if (examSession && !examSession.submitted) examFsEnteredOnce = true;
               if (isPreExam || isPreExamLockedViewActive()) {
                 rulesFsEnteredOnce = true;
@@ -3305,23 +2909,23 @@
                   requestExamPointerLock({ preExam: true });
                 }
                 updatePreExamLockBadges();
-                setTimeout(finishFs, 220);
+                setTimeout(() => finishFs(false), 220);
                 return;
               }
-              // หากเมาส์ยังไม่ถูกล็อกหลังขยายเต็มจอเสร็จ ให้ลองขออีกครั้งทันทีขณะสิทธิ์คลิกยังทำงานอยู่
+              // หากเมาส์ยังไม่ถูกล็อกหลังขยายเต็มจอเสร็จ ให้ขอ Pointer Lock ทันทีขณะสิทธิ์คลิกยังทำงานอยู่
               if (examSession && !examSession.submitted && !document.pointerLockElement && !pointerLockBlockedBySandbox) {
                 requestExamPointerLock();
               }
-              setTimeout(finishFs, 260);
-            }).catch(() => finishFs());
+              setTimeout(() => finishFs(false), 260);
+            }).catch(() => finishFs(true));
           } else {
-            setTimeout(finishFs, 450);
+            setTimeout(() => finishFs(false), 450);
           }
         } else {
-          finishFs();
+          finishFs(true);
         }
       } catch (_) {
-        finishFs();
+        finishFs(true);
       }
     }
 
@@ -3347,9 +2951,10 @@
       if (isInIframe() && (msg || !document.pointerLockElement)) {
         pointerLockBlockedBySandbox = true;
         closeOverlay($('pointer-lock-shield'));
-        if (isPreExamLockedViewActive() && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        if (isPreExamLockedViewActive() && (document.fullscreenElement || document.webkitFullscreenElement || fullscreenBlockedBySandbox)) {
           closeOverlay($('rules-fs-shield'));
         }
+        if (examSession && examSession.cheatModalOpen) updateCheatModalLockState();
         showToast('โหมดพรีวิว/iframe จำกัดสิทธิ์ Pointer Lock — แนะนำเปิดไฟล์ในแท็บปกติเพื่อจำกัดบริเวณเมาส์เต็มรูปแบบ', 'warn');
         updateLockStatusBadge();
         updatePreExamLockBadges();
@@ -3357,8 +2962,12 @@
       }
       updateLockStatusBadge();
       updatePreExamLockBadges();
-      if (examSession && !examSession.submitted && !examSession.cheatModalOpen && !isFsExpanding && !isMobile()) {
-        openOverlay($('pointer-lock-shield'));
+      if (examSession && !examSession.submitted && !isMobile()) {
+        if (examSession.cheatModalOpen) {
+          updateCheatModalLockState();
+        } else if (!isFsExpanding) {
+          openOverlay($('pointer-lock-shield'));
+        }
       } else if (isPreExamLockedViewActive() && !exitingRulesIntentional && !isFsExpanding && !isMobile()) {
         openOverlay($('rules-fs-shield'));
       }
@@ -3424,77 +3033,117 @@
       try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
     }
 
+    function getActiveCursorBounds() {
+      // เมื่อป๊อบอัพแจ้งเตือนทุจริตเปิดอยู่ ให้จำกัด Pointer Lock ไว้ภายในกรอบ #cheat-modal-card เท่านั้น
+      if (examSession && !examSession.submitted && examSession.cheatModalOpen) {
+        const card = $('cheat-modal-card');
+        if (card) {
+          const rect = card.getBoundingClientRect();
+          if (rect.width > 40 && rect.height > 40) {
+            return {
+              left: rect.left + 8,
+              right: rect.right - 8,
+              top: rect.top + 8,
+              bottom: rect.bottom - 8,
+              trappedInPopup: true
+            };
+          }
+        }
+      }
+      return {
+        left: 8,
+        right: Math.max(16, window.innerWidth - 8),
+        top: 8,
+        bottom: Math.max(16, window.innerHeight - 8),
+        trappedInPopup: false
+      };
+    }
+
+    function recenterCursorInCheatPopup() {
+      const card = $('cheat-modal-card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      if (rect.width > 40 && rect.height > 40) {
+        updateVirtualCursor(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+    }
+
+    function clampCurrentVirtualCursor() {
+      updateVirtualCursor(vCursorX, vCursorY);
+    }
+
+    function clearVirtualHover() {
+      if (lastHoverEl) {
+        lastHoverEl.classList.remove('v-hover');
+        lastHoverEl = null;
+      }
+    }
+
+    function setRangeValueFromCursor(rangeEl, clientX) {
+      if (!rangeEl) return;
+      const rect = rangeEl.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const min = Number(rangeEl.min || 0);
+      const max = Number(rangeEl.max || 100);
+      const step = Number(rangeEl.step || 1) || 1;
+      const raw = min + ratio * (max - min);
+      const snapped = Math.round((raw - min) / step) * step + min;
+      const clamped = Math.max(min, Math.min(max, snapped));
+      if (String(rangeEl.value) !== String(clamped)) {
+        rangeEl.value = String(clamped);
+        rangeEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+
+    function findScrollableAncestor(el) {
+      let cur = el;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        const style = window.getComputedStyle(cur);
+        const canY = /(auto|scroll)/.test(style.overflowY) && cur.scrollHeight > cur.clientHeight;
+        const canX = /(auto|scroll)/.test(style.overflowX) && cur.scrollWidth > cur.clientWidth;
+        if (canY || canX) return { el: cur, canY, canX };
+        cur = cur.parentElement;
+      }
+      const ws = $('exam-workspace');
+      if (ws && ws.scrollHeight > ws.clientHeight) {
+        return { el: ws, canY: true, canX: false };
+      }
+      return { el: document.scrollingElement || document.documentElement, canY: true, canX: true };
+    }
+
     function handlePointerLockShieldClick() {
+      if (!examSession || examSession.submitted) {
+        closeOverlay($('pointer-lock-shield'));
+        return;
+      }
       closeOverlay($('pointer-lock-shield'));
       if (!isMobile()) {
         pointerLockBlockedBySandbox = false;
-        examTransitionGraceUntil = Date.now() + 1500;
         requestExamFullscreen();
         requestKeyboardEscapeLock();
         requestExamPointerLock();
       }
     }
 
-    function clearVirtualHover() {
-      if (lastHoverEl) { lastHoverEl.classList.remove('v-hover'); lastHoverEl = null; }
-    }
-
-    function findScrollableAncestor(el) {
-      let cur = el;
-      while (cur && cur !== document.body && cur !== document.documentElement) {
-        try {
-          const st = window.getComputedStyle(cur);
-          const canY = /(auto|scroll)/.test(st.overflowY) && cur.scrollHeight > cur.clientHeight + 2;
-          const canX = /(auto|scroll)/.test(st.overflowX) && cur.scrollWidth > cur.clientWidth + 2;
-          if (canY || canX) return { el: cur, canY, canX };
-        } catch (_) {}
-        cur = cur.parentElement;
-      }
-      if (examSession && !examSession.submitted) {
-        const ws = $('exam-workspace');
-        return ws ? { el: ws, canY: true, canX: false } : null;
-      }
-      const rootScroller = document.scrollingElement || document.documentElement;
-      return rootScroller ? { el: rootScroller, canY: true, canX: false } : null;
-    }
-
-    function setRangeValueFromCursor(rangeEl, clientX) {
-      if (!rangeEl) return;
-      const rect = rangeEl.getBoundingClientRect();
-      if (!rect.width) return;
-      const min = Number(rangeEl.min || 0);
-      const max = Number(rangeEl.max || 100);
-      const step = Number(rangeEl.step || 1);
-      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      let val = min + ratio * (max - min);
-      if (step > 0) val = Math.round((val - min) / step) * step + min;
-      val = Math.max(min, Math.min(max, val));
-      if (String(rangeEl.value) !== String(val)) {
-        rangeEl.value = String(val);
-        isInternalSyntheticInput = true;
-        try {
-          rangeEl.dispatchEvent(new Event('input', { bubbles: true }));
-          rangeEl.dispatchEvent(new Event('change', { bubbles: true }));
-        } finally {
-          isInternalSyntheticInput = false;
-        }
-      }
-    }
-
     function updateVirtualCursor(x, y) {
-      // จำกัดพิกัดเคอร์เซอร์จำลองให้อยู่ภายในพื้นที่สอบอย่างปลอดภัย ห่างจากขอบบน/ปุ่มปิดหน้าต่าง (X)
-      vCursorX = Math.max(8, Math.min(window.innerWidth - 8, x));
-      vCursorY = Math.max(8, Math.min(window.innerHeight - 8, y));
+      // จำกัดพิกัดเคอร์เซอร์จำลอง: หากเปิดป๊อบอัพแจ้งเตือนให้ตรึงไว้เฉพาะภายในกรอบป๊อบอัพ มิฉะนั้นจำกัดในพื้นที่สอบ
+      const bounds = getActiveCursorBounds();
+      vCursorX = Math.max(bounds.left, Math.min(bounds.right, x));
+      vCursorY = Math.max(bounds.top, Math.min(bounds.bottom, y));
       const vc = $('virtual-cursor');
       vc.style.transform = `translate3d(${vCursorX}px, ${vCursorY}px, 0)`;
 
       if (lastHoverEl && !document.contains(lastHoverEl)) lastHoverEl = null;
       const under = document.elementFromPoint(vCursorX, vCursorY);
-      if (under && examSession && examSession.quiz.antiLeakMode === 'partition') {
+      if (under && examSession && !examSession.cheatModalOpen && examSession.quiz.antiLeakMode === 'partition') {
         const fp = under.closest('.fp-zone');
         if (fp) revealFpZone(fp);
       }
-      const interactive = under ? under.closest('button, [role="button"], [role="radio"], [role="checkbox"], input, textarea, select, label, img.cursor-zoom-in') : null;
+      let interactive = under ? under.closest('button, [role="button"], [role="radio"], [role="checkbox"], input, textarea, select, label, img.cursor-zoom-in, #cheat-relock-panel') : null;
+      if (bounds.trappedInPopup && interactive && !interactive.closest('#cheat-modal-card')) {
+        interactive = null;
+      }
       if (interactive !== lastHoverEl) {
         clearVirtualHover();
         if (interactive) {
@@ -3507,7 +3156,11 @@
     function dispatchVirtualClick() {
       const rawTarget = document.elementFromPoint(vCursorX, vCursorY);
       if (!rawTarget) return;
-      const clickEl = rawTarget.closest('button, a, [role="button"], [role="radio"], [role="checkbox"], label, input, textarea, select, img.cursor-zoom-in') || rawTarget;
+      // หากอยู่ในโหมดป๊อบอัพแจ้งเตือน ห้ามสั่งคลิกองค์ประกอบใด ๆ นอกกรอบ #cheat-modal-card
+      if (examSession && !examSession.submitted && examSession.cheatModalOpen) {
+        if (!rawTarget.closest('#cheat-modal-card')) return;
+      }
+      const clickEl = rawTarget.closest('button, a, [role="button"], [role="radio"], [role="checkbox"], label, input, textarea, select, img.cursor-zoom-in, #cheat-relock-panel') || rawTarget;
       if (clickEl.disabled) return;
       isInternalVirtualClick = true;
       try {
@@ -3539,23 +3192,33 @@
         firstLockFrameSkip = true;
         document.body.classList.add('pointer-lock-active');
         closeOverlay($('pointer-lock-shield'));
-        if (isPreExamLockedViewActive() && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        if (isPreExamLockedViewActive() && (document.fullscreenElement || document.webkitFullscreenElement || fullscreenBlockedBySandbox)) {
           closeOverlay($('rules-fs-shield'));
         }
         openOverlay($('virtual-cursor'));
-        updateVirtualCursor(window.innerWidth / 2, window.innerHeight / 2);
+        if (examSession && !examSession.submitted && examSession.cheatModalOpen) {
+          updateCheatModalLockState();
+          recenterCursorInCheatPopup();
+        } else {
+          updateVirtualCursor(window.innerWidth / 2, window.innerHeight / 2);
+        }
       } else {
         vDraggingRangeEl = null;
         document.body.classList.remove('pointer-lock-active');
         closeOverlay($('virtual-cursor'));
         clearVirtualHover();
-        if (examSession && !examSession.submitted && !examSession.cheatModalOpen && !isFsExpanding && !pointerLockBlockedBySandbox && !isMobile()) {
-          openOverlay($('pointer-lock-shield'));
-          // ดักจับกรณีเบราว์เซอร์กลืนปุ่ม ESC ครั้งแรกเพื่อปลด Pointer Lock โดยไม่ยิง keydown
-          if (Date.now() >= examTransitionGraceUntil && Date.now() - lastFocusViolationAt > 1200) {
-            lastFocusViolationAt = Date.now();
-            setBlackout(true);
-            recordViolation('ตรวจพบการปลดล็อกบริเวณเมาส์ระหว่างทำแบบทดสอบ (เช่น กดปุ่ม ESC หรือพยายามออกจากพื้นที่สอบ)', 20);
+        if (examSession && !examSession.submitted && !isMobile()) {
+          if (examSession.cheatModalOpen) {
+            // หากป๊อบอัพเปิดอยู่และเมาส์หลุด Pointer Lock ให้คงป๊อบอัพไว้และบังคับคลิกเพื่อล็อกกลับในป๊อบอัพทันที
+            updateCheatModalLockState();
+          } else if (!isFsExpanding && !pointerLockBlockedBySandbox) {
+            if (Date.now() >= examTransitionGraceUntil && Date.now() - lastFocusViolationAt > 1000) {
+              lastFocusViolationAt = Date.now();
+              setBlackout(true);
+              recordViolation('ตรวจพบการปลดล็อกบริเวณเมาส์ (เช่น กดปุ่ม ESC หรือพยายามออกจากพื้นที่สอบ)', 20);
+            } else {
+              openOverlay($('pointer-lock-shield'));
+            }
           }
         } else if (isPreExamLockedViewActive() && !exitingRulesIntentional && !isFsExpanding && !pointerLockBlockedBySandbox && !isMobile()) {
           openOverlay($('rules-fs-shield'));
@@ -3617,14 +3280,25 @@
     });
 
     document.addEventListener('wheel', (e) => {
+      if (examSession && !examSession.submitted && e.ctrlKey) {
+        // บล็อกการย่อ/ขยายหน้าจอด้วย Ctrl + ล้อเมาส์
+        e.preventDefault();
+        if (Date.now() - lastFocusViolationAt > 1200) {
+          lastFocusViolationAt = Date.now();
+          setBlackout(true);
+          recordViolation('ห้ามย่อ/ขยายหน้าจอด้วย Ctrl + ลูกกลิ้งเมาส์ระหว่างทำแบบทดสอบ', 15);
+        }
+        return;
+      }
       if (!document.pointerLockElement || !isLockScopeActive()) return;
+      if (examSession && examSession.cheatModalOpen) return;
       const under = document.elementFromPoint(vCursorX, vCursorY);
       const target = findScrollableAncestor(under);
       if (target) {
         if (target.canY) target.el.scrollTop += e.deltaY;
         if (target.canX) target.el.scrollLeft += e.deltaX;
       }
-    }, { passive: true });
+    }, { passive: false });
 
     // สำรองตรวจจับเมื่อเมาส์หลุดออกนอกกรอบไปยังขอบหน้าต่าง/ปุ่มกากบาท (X) หาก Pointer Lock ไม่ทำงาน
     document.documentElement.addEventListener('mouseleave', () => {
@@ -3641,7 +3315,7 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (isPreExamLockedViewActive() && (e.key === 'Escape' || e.key === 'F11')) {
+      if (isPreExamLockedViewActive() && (e.key === 'Escape' || e.key === 'F11' || e.key === 'Meta' || e.key === 'OS')) {
         e.preventDefault();
         e.stopPropagation();
         return;
@@ -3662,53 +3336,88 @@
           setBlackout(true);
           recordViolation('ตรวจพบการกดสกรีนช็อต/จับภาพหน้าจอ', 40, { forceSubmit: true });
         } else {
-          // ไม่ส่งอัตโนมัติและไม่ดึงหลุดเต็มจอ/Pointer Lock
           recordViolation('ตรวจพบการกดปุ่มสกรีนช็อต (บันทึกประวัติแล้ว)', 25, { silentLogOnly: true });
         }
         return;
       }
 
-      // ESC ค้าง 1.0 วินาที (บล็อกการกดสั้นเพื่อไม่ให้หลุดเต็มจอ)
+      // 1) ห้ามกดปุ่ม ESC โดยเด็ดขาด — ห้ามออกจาก Fullscreen Lock และจำกัด Pointer Lock ไว้ในป๊อบอัพ
       if (key === 'Escape' || code === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        if (!e.repeat) startEscHold();
+        lastFocusViolationAt = Date.now();
+        setBlackout(true);
+        if (!e.repeat) {
+          recordViolation('ห้ามกดปุ่ม ESC เพื่อออกจากโหมดเต็มหน้าจอระหว่างทำแบบทดสอบ', 20);
+        }
         return;
       }
 
-      // ปุ่ม Windows / Command (เดี่ยวหรือคีย์ลัด Win+D / Win+Tab / Win+Arrow ย่อ-ขยาย)
+      // 2) ห้ามกดปุ่ม Windows / Command (รวมถึง Win+D, Win+M หุบหน้าจอ, Win+Tab สลับจอ, Win+Arrow ย่อขยาย)
       if (key === 'Meta' || key === 'OS' || code === 'MetaLeft' || code === 'MetaRight' || e.metaKey) {
         e.preventDefault();
         e.stopPropagation();
         lastFocusViolationAt = Date.now();
         setBlackout(true);
-        recordViolation('ตรวจพบการกดปุ่ม Windows / Command ระหว่างทำแบบทดสอบ', 20);
+        if (!e.repeat) {
+          recordViolation('ห้ามกดปุ่ม Windows / Command หรือคีย์ลัดหุบ/สลับหน้าจอระหว่างทำแบบทดสอบ', 20);
+        }
         return;
       }
 
-      // บล็อกปุ่ม F11 (ออกจากเต็มจอ), F5 (รีเฟรช), F6 (แถบที่อยู่), F1
+      // 3) ห้ามกด Alt+Tab, Alt+Esc, Alt+F4, Alt+Space (เมนูย่อขยาย/หุบหน้าต่าง), Alt+D, Alt+ลูกศร
+      if (e.altKey && (['Tab', 'F4', 'Escape', 'ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].includes(key) || code === 'Space' || lower === 'd')) {
+        e.preventDefault();
+        e.stopPropagation();
+        lastFocusViolationAt = Date.now();
+        setBlackout(true);
+        if (!e.repeat) {
+          const comboName = code === 'Space' || key === ' ' ? 'Alt+Space (เมนูย่อ/หุบหน้าต่าง)' : `Alt+${key}`;
+          recordViolation(`ห้ามใช้คีย์ลัด ${comboName} ระหว่างทำแบบทดสอบ`, 25);
+        }
+        return;
+      }
+
+      // 4) ห้ามกด F11 (ย่อ/ขยายออกจากเต็มจอ), F5, F6, F1
       if (['F11', 'F5', 'F6', 'F1'].includes(key)) {
         e.preventDefault();
         e.stopPropagation();
         const reasonMap = {
-          F11: 'พยายามกด F11 เพื่อออกจากโหมดเต็มหน้าจอ',
-          F5: 'พยายามกด F5 เพื่อรีเฟรชหน้าแบบทดสอบ',
-          F6: 'พยายามสลับโฟกัสไปยังแถบที่อยู่เบราว์เซอร์ (F6)',
-          F1: 'พยายามเปิดหน้าต่างช่วยเหลือ (F1)'
+          F11: 'ห้ามกด F11 เพื่อย่อ/ขยายหรือออกจากโหมดเต็มหน้าจอ',
+          F5: 'ห้ามกด F5 เพื่อรีเฟรชหน้าแบบทดสอบ',
+          F6: 'ห้ามกด F6 เพื่อสลับโฟกัสไปยังแถบที่อยู่เบราว์เซอร์',
+          F1: 'ห้ามเปิดหน้าต่างช่วยเหลือ (F1)'
         };
-        recordViolation(reasonMap[key], 15);
+        if (!e.repeat) {
+          setBlackout(true);
+          recordViolation(reasonMap[key], 20);
+        }
         return;
       }
 
-      // บล็อก DevTools (F12 / Ctrl+Shift+I/J/C)
+      // 5) ห้ามย่อ/ขยายหน้าจอด้วย Ctrl + (+ / - / = / 0)
+      if (e.ctrlKey && (['+', '-', '=', '0'].includes(key) || ['Equal', 'Minus', 'Digit0', 'NumpadAdd', 'NumpadSubtract', 'Numpad0'].includes(code))) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.repeat) {
+          setBlackout(true);
+          recordViolation('ห้ามย่อ/ขยายหน้าจอด้วยคีย์ลัดเบราว์เซอร์ (Ctrl + / - / 0)', 15);
+        }
+        return;
+      }
+
+      // 6) บล็อก DevTools (F12 / Ctrl+Shift+I/J/C)
       if (key === 'F12' || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(lower))) {
         e.preventDefault();
         e.stopPropagation();
-        recordViolation('พยายามเปิดเครื่องมือผู้พัฒนา (DevTools)', 25);
+        if (!e.repeat) {
+          setBlackout(true);
+          recordViolation('พยายามเปิดเครื่องมือผู้พัฒนา (DevTools)', 25);
+        }
         return;
       }
 
-      // บล็อกการสลับแท็บ ปิดแท็บ/ปิดหน้าต่าง เปิดหน้าต่างใหม่ รีเฟรช และแถบที่อยู่ (Ctrl+W/T/N/R/L/Tab/1-9/PageUp/PageDown/F4)
+      // 7) ห้ามสลับแท็บ ปิดแท็บ/หน้าต่าง เปิดหน้าต่างใหม่ รีเฟรช และแถบที่อยู่
       if (e.ctrlKey && (
         key === 'Tab' || key === 'PageUp' || key === 'PageDown' || key === 'F4' ||
         ['w', 't', 'n', 'r', 'l', 'h', 'j'].includes(lower) ||
@@ -3718,30 +3427,35 @@
         e.stopPropagation();
         lastFocusViolationAt = Date.now();
         setBlackout(true);
-        recordViolation(`พยายามใช้คีย์ลัดสลับแท็บหรือออกจากหน้าสอบ (Ctrl+${String(key).toUpperCase()})`, 25);
+        if (!e.repeat) {
+          recordViolation(`ห้ามสลับแท็บหรือออกจากหน้าสอบด้วย Ctrl+${String(key).toUpperCase()}`, 25);
+        }
         return;
       }
 
-      // คีย์ลัดคัดลอก/วาง/พิมพ์/บันทึก/ดูโค้ด
+      // 8) คีย์ลัดคัดลอก/วาง/พิมพ์/บันทึก/ดูโค้ด
       if (e.ctrlKey && ['c', 'v', 'x', 'p', 's', 'u'].includes(lower)) {
         e.preventDefault();
         e.stopPropagation();
-        recordViolation(`พยายามใช้คีย์ลัดต้องห้าม (Ctrl+${lower.toUpperCase()})`, 15);
+        if (!e.repeat) {
+          recordViolation(`พยายามใช้คีย์ลัดต้องห้าม (Ctrl+${lower.toUpperCase()})`, 15);
+        }
         return;
       }
 
-      // บล็อก Alt+Tab / Alt+F4 / Alt+Esc / Alt+D / Alt+ลูกศรย้อนกลับ
-      if (e.altKey && (['Tab', 'F4', 'Escape', 'ArrowLeft', 'ArrowRight'].includes(key) || lower === 'd')) {
+      // 9) ขณะป๊อบอัพแจ้งเตือนเปิดอยู่ บล็อกการกด Tab / Enter / Space เพื่อป้องกันการหลบหลีกออกจากป๊อบอัพด้วยคีย์บอร์ด
+      if (examSession.cheatModalOpen && ['Tab', 'Enter', ' ', 'Spacebar'].includes(key)) {
         e.preventDefault();
         e.stopPropagation();
-        lastFocusViolationAt = Date.now();
-        setBlackout(true);
-        recordViolation(`พยายามสลับหรือปิดหน้าต่างด้วย Alt+${key}`, 25);
       }
     }, true);
 
     document.addEventListener('keyup', (e) => {
-      if (e.key === 'Escape') cancelEscHold();
+      if (examSession && !examSession.submitted && (e.key === 'Escape' || e.code === 'Escape')) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       if (examSession && !examSession.submitted && (e.key === 'PrintScreen' || e.code === 'PrintScreen')) {
         if (examSession.quiz.autoSubmitScreenshot) {
           setBlackout(true);
@@ -3770,8 +3484,10 @@
           recordViolation('มือถือ: ออกจากหน้าสอบหรือสลับแอปพลิเคชัน', 40, { forceSubmit: true });
         } else {
           examSession.awayStartedAt = Date.now();
-          recordViolation('สลับแท็บหรือออกจากหน้าต่างแบบทดสอบ', 25);
+          recordViolation('ห้ามสลับหน้าจอ สลับแท็บ หรือหุบหน้าจอระหว่างทำแบบทดสอบ', 25);
         }
+      } else if (examSession.cheatModalOpen) {
+        updateCheatModalLockState();
       }
     });
 
@@ -3780,18 +3496,31 @@
       if (Date.now() < examTransitionGraceUntil || isFsExpanding || isComposingIme) return;
       if (Date.now() - lastInputActivityAt < 400 && isTypingElementActive()) return;
       setBlackout(true);
+      if (examSession.cheatModalOpen) {
+        updateCheatModalLockState();
+        return;
+      }
       // กันการนับซ้ำใน 1.2 วินาทีเมื่อเพิ่งบันทึกจากปุ่ม Windows / Alt+Tab / สลับแท็บ
-      if (examSession.cheatModalOpen || Date.now() - lastFocusViolationAt < 1200) return;
+      if (Date.now() - lastFocusViolationAt < 1200) return;
       lastFocusViolationAt = Date.now();
-      recordViolation('หน้าต่างแบบทดสอบเสียโฟกัส (อาจกดปุ่ม Windows, สลับหน้าต่าง หรือเปิดโปรแกรมภายนอก)', 20);
+      recordViolation('หน้าต่างสอบเสียโฟกัส (ห้ามกดปุ่ม Windows, Alt+Tab, สลับหน้าจอ หรือหุบหน้าจอ)', 20);
     });
 
     window.addEventListener('focus', () => {
       if (!examSession || examSession.submitted) return;
-      if (!examSession.cheatModalOpen) {
+      if (examSession.cheatModalOpen) {
+        updateCheatModalLockState();
+        if (document.pointerLockElement) recenterCursorInCheatPopup();
+      } else {
         setBlackout(false);
-        if (!isMobile() && !document.pointerLockElement && !isFsExpanding && !pointerLockBlockedBySandbox) {
-          openOverlay($('pointer-lock-shield'));
+        if (!isMobile()) {
+          const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          if (!inFs && !fullscreenBlockedBySandbox && !isFsExpanding) {
+            setBlackout(true);
+            recordViolation('ห้ามออกจากโหมดเต็มหน้าจอ / หุบหน้าจอระหว่างทำแบบทดสอบ', 20);
+          } else if (!document.pointerLockElement && !isFsExpanding && !pointerLockBlockedBySandbox) {
+            openOverlay($('pointer-lock-shield'));
+          }
         }
       }
     });
@@ -3802,6 +3531,7 @@
         updatePreExamLockBadges();
         if (inFs) {
           rulesFsEnteredOnce = true;
+          fullscreenBlockedBySandbox = false;
           requestKeyboardEscapeLock();
           if (document.pointerLockElement || pointerLockBlockedBySandbox || isMobile()) {
             closeOverlay($('rules-fs-shield'));
@@ -3816,16 +3546,24 @@
       if (!examSession || examSession.submitted || isMobile()) return;
       if (inFs) {
         examFsEnteredOnce = true;
+        fullscreenBlockedBySandbox = false;
         requestKeyboardEscapeLock();
+        if (examSession.cheatModalOpen) {
+          updateCheatModalLockState();
+          if (document.pointerLockElement) requestAnimationFrame(recenterCursorInCheatPopup);
+        }
         return;
       }
       if (Date.now() < examTransitionGraceUntil || isFsExpanding) return;
-      if (examFsEnteredOnce || !isInIframe()) {
-        setBlackout(true);
-        if (!examSession.cheatModalOpen && Date.now() - lastFocusViolationAt > 1200) {
-          lastFocusViolationAt = Date.now();
-          recordViolation('ออกจากโหมดเต็มหน้าจอระหว่างทำแบบทดสอบ', 20);
-        }
+      // ห้ามออกจาก Fullscreen Lock โดยเด็ดขาด — ตัดจอดำและบังคับล็อกในป๊อบอัพทันที
+      setBlackout(true);
+      if (examSession.cheatModalOpen) {
+        updateCheatModalLockState();
+      } else if (Date.now() - lastFocusViolationAt > 1000) {
+        lastFocusViolationAt = Date.now();
+        recordViolation('ห้ามออกจากโหมดเต็มหน้าจอ (Fullscreen Lock) ระหว่างทำแบบทดสอบ', 20);
+      } else {
+        updateCheatModalLockState();
       }
     }
     document.addEventListener('fullscreenchange', handleFullscreenChange);
@@ -3833,72 +3571,28 @@
 
     window.addEventListener('resize', () => {
       if (!examSession || examSession.submitted) return;
+      if (examSession.cheatModalOpen) {
+        updateCheatModalLockState();
+        if (document.pointerLockElement) recenterCursorInCheatPopup();
+      }
       if (Date.now() < examTransitionGraceUntil || isFsExpanding) return;
       if (isMobile() && isTypingElementActive()) return;
       const dw = Math.abs(window.innerWidth - baselineViewportW);
       const dh = Math.abs(window.innerHeight - baselineViewportH);
-      const threshold = isMobile() ? 140 : 60;
+      const threshold = isMobile() ? 140 : 40;
       if (dw > threshold || dh > threshold) {
         baselineViewportW = window.innerWidth;
         baselineViewportH = window.innerHeight;
         setBlackout(true);
         if (Date.now() - lastFocusViolationAt > 1200) {
           lastFocusViolationAt = Date.now();
-          recordViolation('ตรวจพบการย่อ/ขยายหรือแบ่งหน้าจอระหว่างสอบ', 20);
+          recordViolation('ห้ามย่อ/ขยาย หุบ หรือแบ่งหน้าจอระหว่างทำแบบทดสอบ', 20);
         }
       }
     });
 
-    // ป้องกันการกดปุ่มย้อนกลับ (Back Button / Swipe Back) ระหว่างทำแบบทดสอบ
-    window.addEventListener('popstate', () => {
-      if (!examSession || examSession.submitted) return;
-      try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
-      recordViolation('พยายามกดปุ่มย้อนกลับเพื่อออกจากหน้าแบบทดสอบ', 20);
-    });
-
-    // ป้องกันการกดปุ่มกากบาท (X) เพื่อปิดหน้าต่าง/แท็บหรือรีเฟรชก่อนส่งแบบทดสอบ
-    window.addEventListener('beforeunload', (e) => {
-      if (!examSession || examSession.submitted) return;
-      e.preventDefault();
-      e.returnValue = 'คุณยังไม่ได้ส่งแบบทดสอบ หากออกจากหน้านี้ระบบจะบันทึกและส่งคำตอบทันที';
-      return e.returnValue;
-    });
-
-    // หากมีการบังคับปิดแท็บ/หน้าต่างจริงก่อนส่ง ให้ส่งคำตอบและบันทึกประวัติอัตโนมัติ
-    window.addEventListener('pagehide', () => {
-      if (!examSession || examSession.submitted) return;
-      submitExam('ปิดหน้าต่างหรือออกจากหน้าแบบทดสอบก่อนส่งคำตอบ', true);
-    });
-
-    // ตรวจจับเหตุการณ์สั่งคลิก/พิมพ์อัตโนมัติ (Untrusted Events จาก AI Agent หรือสคริปต์ควบคุมหน้าจอ)
-    ['click', 'pointerdown', 'keydown'].forEach((evtType) => {
-      document.addEventListener(evtType, (e) => {
-        if (!examSession || examSession.submitted) return;
-        if (e.isTrusted || isInternalVirtualClick || isInternalSyntheticInput) return;
-        aiAgentMonitor.untrustedCount++;
-        const forceNow = !!(examSession.quiz.blockAiAgent && aiAgentMonitor.untrustedCount >= 2);
-        recordViolation(`ตรวจพบการสั่งงานหน้าจออัตโนมัติ (${evtType} จากสคริปต์/AI Agent)`, 35, { forceSubmit: forceNow });
-      }, true);
-    });
-
-    /* ==================== VIOLATION HANDLER, ESC HOLD & LIGHTBOX ==================== */
-    function startEscHold() {
-      if (!examSession || examSession.submitted || escHoldTimer) return;
-      escHoldStart = Date.now();
-      const numEl = $('esc-countdown-num');
-      if (numEl) numEl.textContent = '1.0s';
-      openOverlay($('esc-countdown-overlay'));
-      escHoldTimer = setInterval(() => {
-        if (!examSession || examSession.submitted) { cancelEscHold(); return; }
-        const elapsed = Date.now() - escHoldStart;
-        const remain = Math.max(0, 1 - elapsed / 1000);
-        if (numEl) numEl.textContent = remain.toFixed(1) + 's';
-        if (elapsed >= 1000) {
-          cancelEscHold();
-          submitExam('กดปุ่ม ESC ค้างครบ 1.0 วินาที เพื่อออกจากห้องสอบ', true);
-        }
-      }, 50);
-    }
+    /* ==================== VIOLATION HANDLER, POPUP POINTER LOCK & LIGHTBOX ==================== */
+    function startEscHold() { /* ยกเลิกการอนุญาตออกด้วย ESC — บล็อกทันทีใน keydown */ }
 
     function cancelEscHold() {
       if (escHoldTimer) {
@@ -3908,11 +3602,97 @@
       closeOverlay($('esc-countdown-overlay'));
     }
 
+    function needsPopupRelock() {
+      if (isMobile() || !examSession || examSession.submitted) return false;
+      const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const hasPl = !!document.pointerLockElement;
+      const fsMissing = !inFs && !fullscreenBlockedBySandbox;
+      const plMissing = !hasPl && !pointerLockBlockedBySandbox;
+      return fsMissing || plMissing;
+    }
+
+    function updateCheatModalLockState() {
+      if (!examSession || examSession.submitted || !examSession.cheatModalOpen) return;
+      const card = $('cheat-modal-card');
+      const statusEl = $('cheat-lock-status');
+      const relockPanel = $('cheat-relock-panel');
+      const resumeBtn = $('cheat-resume-btn');
+      const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const hasPl = !!document.pointerLockElement;
+      const mustRelock = needsPopupRelock();
+
+      if (card) {
+        card.classList.toggle('popup-pointer-trapped', hasPl);
+      }
+
+      if (mustRelock) {
+        openOverlay(relockPanel);
+        if (statusEl) {
+          statusEl.textContent = !inFs
+            ? '⚠️ หลุด Fullscreen Lock — คลิกป๊อบอัพเพื่อล็อกเต็มจอและเมาส์ทันที'
+            : '⚠️ หลุด Pointer Lock — คลิกป๊อบอัพเพื่อจำกัดเมาส์ในป๊อบอัพทันที';
+          statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 animate-pulse';
+        }
+        if (resumeBtn) {
+          resumeBtn.disabled = true;
+          resumeBtn.className = 'py-3 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm cursor-not-allowed';
+        }
+      } else {
+        closeOverlay(relockPanel);
+        if (statusEl) {
+          statusEl.textContent = isMobile()
+            ? '🔒 ล็อกหน้าต่างแจ้งเตือน'
+            : (hasPl
+              ? '🔒 Fullscreen Lock + จำกัด Pointer Lock ภายในป๊อบอัพนี้เท่านั้น'
+              : '🔒 Fullscreen Lock ทำงานอยู่ (โหมดพรีวิว)');
+          statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+        if (resumeBtn) {
+          resumeBtn.disabled = false;
+          resumeBtn.className = 'py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors';
+        }
+      }
+    }
+
+    function relockPopupStrict(ev) {
+      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+      if (!examSession || examSession.submitted || isMobile()) return;
+      pointerLockBlockedBySandbox = false;
+      fullscreenBlockedBySandbox = false;
+      examTransitionGraceUntil = Date.now() + 1400;
+      requestExamFullscreen();
+      requestKeyboardEscapeLock();
+      requestExamPointerLock();
+      setTimeout(() => {
+        updateCheatModalLockState();
+        if (document.pointerLockElement && examSession && examSession.cheatModalOpen) {
+          recenterCursorInCheatPopup();
+        }
+      }, 200);
+    }
+
+    function handleCheatModalBackdropClick(ev) {
+      if (!examSession || examSession.submitted || !examSession.cheatModalOpen) return;
+      if (needsPopupRelock()) {
+        relockPopupStrict(ev);
+      }
+    }
+
     function recordViolation(message, weight = 15, options = {}) {
       if (!examSession || examSession.submitted) return;
       const opts = options || {};
       const timeStr = new Date().toLocaleTimeString('th-TH');
       const w = Math.max(0, Number(weight) || 0);
+
+      // หากป๊อบอัพแจ้งเตือนเปิดอยู่แล้วและกดปุ่มต้องห้ามซ้ำ ให้กรองไม่ให้นับถี่เกินไปแต่ยังบันทึกและบังคับล็อกต่อเนื่อง
+      if (examSession.cheatModalOpen && !opts.forceSubmit && !opts.silentLogOnly) {
+        const now = Date.now();
+        if (now - lastPopupRepeatWarnAt < 1200) {
+          updateCheatModalLockState();
+          return;
+        }
+        lastPopupRepeatWarnAt = now;
+      }
 
       examSession.riskScore += w;
       examSession.violations.push({ time: timeStr, message, weight: w });
@@ -3957,20 +3737,39 @@
       }
 
       openOverlay($('cheat-modal'));
+      // คง Fullscreen Lock + จำกัด Pointer Lock ไว้ภายในกรอบ #cheat-modal-card ทันที
+      if (!isMobile()) {
+        requestKeyboardEscapeLock();
+        updateCheatModalLockState();
+        if (document.pointerLockElement) {
+          recenterCursorInCheatPopup();
+          requestAnimationFrame(recenterCursorInCheatPopup);
+        }
+      } else {
+        updateCheatModalLockState();
+      }
     }
 
     function resumeFromCheatModal() {
       if (!examSession || examSession.submitted) return;
+      // ห้ามกลับไปทำข้อสอบต่อหากยังหลุดจาก Fullscreen Lock หรือ Pointer Lock
+      if (needsPopupRelock()) {
+        relockPopupStrict();
+        return;
+      }
       examSession.cheatModalOpen = false;
       examSession.awayStartedAt = null;
       if (awayTimer) { clearInterval(awayTimer); awayTimer = null; }
       closeOverlay($('cheat-away-banner'));
+      closeOverlay($('cheat-relock-panel'));
+      $('cheat-modal-card')?.classList.remove('popup-pointer-trapped');
       closeOverlay($('cheat-modal'));
       document.body.classList.remove('cheat-modal-open');
       setBlackout(false);
       examTransitionGraceUntil = Date.now() + 2000;
       if (!isMobile()) {
         pointerLockBlockedBySandbox = false;
+        fullscreenBlockedBySandbox = false;
         requestExamFullscreen();
         requestKeyboardEscapeLock();
         requestExamPointerLock();
