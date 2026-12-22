@@ -22,6 +22,10 @@
   <style>
     :root { --exam-font-size: 16pt; }
     html, body { font-family: 'Prompt', 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+    button, [role="button"], [role="radio"], [role="checkbox"], label.cursor-pointer {
+      user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer;
+    }
+    button:disabled { cursor: not-allowed; }
     .is-hidden, [hidden] { display: none !important; }
     .app-bg {
       background:
@@ -54,6 +58,7 @@
     body.pointer-lock-pending #exam-workspace { pointer-events: none !important; }
     #virtual-cursor {
       position: fixed; top: 0; left: 0; width: 26px; height: 26px;
+      margin: -1px 0 0 -1px;
       pointer-events: none; z-index: 10090;
       transform: translate3d(-100px, -100px, 0);
       will-change: transform;
@@ -61,9 +66,9 @@
     }
     .v-hover { outline: 2px solid #4f46e5 !important; outline-offset: 2px; }
 
-    /* การแสดงผลสมการคณิตศาสตร์และแป้นพิมพ์ในแอป (โทนสะอาดสไตล์ GeoGebra) */
-    .math-key-btn { min-height: 40px; transition: transform .08s ease; }
-    .math-key-btn:active { transform: scale(.96); }
+    /* การแสดงผลสมการคณิตศาสตร์และแป้นพิมพ์ในแอป (โทนสะอาดสไตล์ GeoGebra — ไม่หดกรอบปุ่มขณะคลิกเพื่อกันกดไม่ติด) */
+    .math-key-btn { min-height: 40px; transition: background-color .08s ease; }
+    .math-key-btn:active { background-color: #e0e7ff; }
     .kb-surface { background: #f1f5f9; border-radius: 16px; padding: 8px; border: 1px solid #e2e8f0; }
     .kb-math-split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 10px; width: 100%; }
     .kb-math-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
@@ -74,15 +79,16 @@
       color: #0f172a; font-weight: 500; font-size: 16px;
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
-      transition: transform .06s ease, background-color .1s ease, border-color .1s ease;
+      transition: background-color .08s ease, border-color .08s ease;
       padding: 0 4px; user-select: none; line-height: 1.1;
     }
     .kb-mkey:hover { background: #eef2ff; border-color: #a5b4fc; }
-    .kb-mkey:active { transform: translateY(1px) scale(.97); }
+    .kb-mkey:active { background: #c7d2fe; border-color: #6366f1; box-shadow: inset 0 1px 2px rgba(15, 23, 42, .15); }
     .kb-mkey-fn {
       background: #cbd5e1; border-color: #cbd5e1; color: #0f172a; font-weight: 700; font-size: 15px;
     }
     .kb-mkey-fn:hover { background: #94a3b8; border-color: #94a3b8; color: #ffffff; }
+    .kb-mkey-fn:active { background: #64748b; border-color: #64748b; color: #ffffff; }
     .kb-mkey-var { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 17px; }
     .kb-mkey-sm { font-size: 13px; font-weight: 600; }
     .kb-slot-box {
@@ -104,11 +110,11 @@
       color: #0f172a; font-weight: 600; font-size: 14px;
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
-      transition: transform .06s ease, background-color .1s ease;
+      transition: background-color .08s ease, border-color .08s ease;
       padding: 0 2px; user-select: none;
     }
     .kb-key:hover { background: #eef2ff; border-color: #818cf8; }
-    .kb-key:active { transform: translateY(1px) scale(.97); }
+    .kb-key:active { background: #c7d2fe; border-color: #6366f1; box-shadow: inset 0 1px 2px rgba(15, 23, 42, .15); }
     .kb-key-alt {
       position: absolute; top: 2px; right: 3px;
       font-size: 9px; line-height: 1; color: #94a3b8; font-weight: 500;
@@ -119,11 +125,11 @@
       border-radius: 9px; border: 1px solid #cbd5e1; background: #cbd5e1;
       color: #0f172a; font-weight: 700; font-size: 12px;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 1px 1px rgba(15, 23, 42, .1); transition: transform .06s ease;
+      box-shadow: 0 1px 1px rgba(15, 23, 42, .1); transition: background-color .08s ease;
       padding: 0 6px; white-space: nowrap;
     }
     .kb-key-fn:hover { background: #94a3b8; color: #ffffff; }
-    .kb-key-fn:active { transform: translateY(1px) scale(.97); }
+    .kb-key-fn:active { background: #64748b; color: #ffffff; }
     .kb-key-fn.kb-shift-on { background: #6366f1; border-color: #4f46e5; color: #ffffff; }
     .kb-key-space { flex: 4.5 1 0%; max-width: 340px; }
     .kb-numpad-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -135,10 +141,10 @@
       box-shadow: 0 1px 1px rgba(15, 23, 42, .08); user-select: none;
     }
     .kb-nkey:hover { background: #eef2ff; border-color: #818cf8; }
-    .kb-nkey:active { transform: translateY(1px) scale(.97); }
+    .kb-nkey:active { background: #c7d2fe; border-color: #6366f1; }
     .kb-nkey-fn { background: #cbd5e1; border-color: #cbd5e1; font-weight: 700; }
     .kb-nkey-fn:hover { background: #94a3b8; color: #ffffff; }
-
+    .kb-nkey-fn:active { background: #64748b; color: #ffffff; }
     @media (max-width: 768px) {
       .kb-full-layout { flex-direction: column; gap: 8px; }
       .kb-side-cluster { width: 100%; flex-direction: row; align-items: stretch; }
@@ -521,29 +527,35 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" data-tab="quizzes" onclick="switchTeacherTab('quizzes')" class="t-tab px-4 py-2 rounded-xl text-sm font-semibold">📚 ชุดข้อสอบ</button>
-          <button type="button" data-tab="editor" onclick="switchTeacherTab('editor')" class="t-tab px-4 py-2 rounded-xl text-sm font-semibold">✏️ สร้าง/แก้ไข</button>
+          <button type="button" id="tab-btn-editor" data-tab="editor" onclick="handleEditorTabClick()" class="t-tab px-4 py-2 rounded-xl text-sm font-semibold">➕ สร้างชุดข้อสอบ</button>
           <button type="button" data-tab="results" onclick="switchTeacherTab('results')" class="t-tab px-4 py-2 rounded-xl text-sm font-semibold">📊 ผลสอบ &amp; รายงาน</button>
           <button type="button" id="tab-btn-users" data-tab="users" onclick="switchTeacherTab('users')" class="t-tab is-hidden px-4 py-2 rounded-xl text-sm font-semibold" hidden style="display:none">👥 ผู้ใช้งาน</button>
         </div>
       </div>
 
-      <!-- Tab: รายการชุดข้อสอบ -->
+      <!-- Tab: รายการชุดข้อสอบ (ลดปุ่มสร้างซ้ำซ้อน ใช้แถบสร้างด้านบนแทน) -->
       <div id="teacher-tab-quizzes" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between gap-3 flex-wrap">
-          <h3 class="text-lg font-bold text-slate-900">รายการชุดแบบทดสอบทั้งหมด</h3>
-          <button type="button" onclick="openQuizEditor(null)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">+ สร้างชุดแบบทดสอบใหม่</button>
+          <div>
+            <h3 id="quizzes-heading" class="text-lg font-bold text-slate-900">รายการชุดแบบทดสอบทั้งหมด</h3>
+            <p id="quizzes-subheading" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <span id="quizzes-count-badge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 ชุด</span>
         </div>
         <div id="quizzes-list" class="grid md:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- Tab: สร้าง/แก้ไขชุดข้อสอบ -->
+      <!-- Tab: สร้าง/แก้ไขชุดข้อสอบ (แถบปุ่มบันทึกเดียวแบบ Sticky ไม่ซ้ำซ้อน) -->
       <div id="teacher-tab-editor" class="is-hidden space-y-5" hidden style="display:none">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <h3 id="editor-heading" class="text-lg font-bold text-slate-900">สร้าง / แก้ไขชุดแบบทดสอบ</h3>
+          <div class="sticky top-2 z-20 bg-white/95 backdrop-blur rounded-2xl border border-slate-200 px-4 py-3 -mx-1 shadow-sm flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="editor-heading" class="text-base sm:text-lg font-bold text-slate-900">สร้างชุดแบบทดสอบใหม่</h3>
+              <button type="button" id="editor-new-btn" onclick="openQuizEditor(null)" class="is-hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" hidden style="display:none">+ เปลี่ยนไปสร้างชุดใหม่</button>
+            </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="exportQuestionsExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">⬇ ส่งออกข้อสอบ Excel</button>
-              <label class="px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 hover:bg-sky-100 text-xs font-bold cursor-pointer">
+              <label class="px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 hover:bg-sky-100 text-xs font-bold cursor-pointer inline-flex items-center">
                 ⬆ นำเข้าข้อสอบ Excel
                 <input type="file" accept=".xlsx,.xls,.csv" onchange="importQuestionsExcel(event)" class="hidden" />
               </label>
@@ -670,9 +682,6 @@
             </div>
           </div>
           <div id="editor-questions-list" class="space-y-4"></div>
-          <div class="pt-2 flex justify-end">
-            <button type="button" onclick="saveCurrentQuiz()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md">💾 บันทึกชุดแบบทดสอบ</button>
-          </div>
         </div>
       </div>
 
@@ -714,7 +723,7 @@
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-slate-600 text-xs">
-              <tr><th class="p-3">รหัสผู้สอน</th><th class="p-3">ชื่อผู้สอน</th><th class="p-3">ชื่อผู้ใช้</th><th class="p-3">สิทธิ์</th><th class="p-3 text-right">จัดการ</th></tr>
+              <tr><th class="p-3">รหัสผู้สอน</th><th class="p-3">ชื่อผู้สอน</th><th class="p-3">ชื่อผู้ใช้</th><th class="p-3">รหัสผ่าน</th><th class="p-3">สิทธิ์</th><th class="p-3 text-right">จัดการ</th></tr>
             </thead>
             <tbody id="users-tbody" class="divide-y divide-slate-100"></tbody>
           </table>
@@ -864,13 +873,50 @@
     </div>
   </div>
 
+  <!-- หน้าต่างแก้ไขข้อมูล/รหัสผู้ใช้งาน (เฉพาะ Admin) -->
+  <div id="edit-user-modal" class="is-hidden fixed inset-0 z-[10045] bg-slate-950/60 flex items-center justify-center p-4" hidden style="display:none">
+    <div class="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-lg font-bold text-slate-900">แก้ไขข้อมูลและรหัสผู้ใช้งาน</h3>
+        <button type="button" onclick="closeOverlay($('edit-user-modal'))" class="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">ปิด</button>
+      </div>
+      <form onsubmit="saveEditedUser(event)" class="space-y-3">
+        <input id="edit-user-orig-u" type="hidden" />
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">รหัสผู้สอน</label>
+          <input id="edit-user-code" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อ-สกุลผู้สอน</label>
+          <input id="edit-user-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อผู้ใช้ (Username)</label>
+          <input id="edit-user-u" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <p id="edit-user-u-note" class="is-hidden text-[11px] text-slate-400 mt-1" hidden style="display:none">บัญชีผู้ดูแลหลักไม่สามารถเปลี่ยนชื่อผู้ใช้ได้ แต่สามารถเปลี่ยนรหัสผู้สอน ชื่อ และรหัสผ่านได้</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">รหัสผ่าน</label>
+          <div class="relative">
+            <input id="edit-user-p" type="password" required class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-slate-300 text-sm" />
+            <button type="button" id="toggle-edit-user-pwd" onclick="togglePasswordVisibility('edit-user-p','toggle-edit-user-pwd')" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-indigo-600 px-2 py-1 rounded">แสดง</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <button type="button" onclick="closeOverlay($('edit-user-modal'))" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">ยกเลิก</button>
+          <button type="submit" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">💾 บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast-box" class="fixed top-4 right-4 z-[10080] space-y-2 pointer-events-none"></div>
 
-  <!-- เคอร์เซอร์จำลอง (ขอบขาว + พื้นเข้ม มองเห็นชัดแม้บนจอดำ) -->
+  <!-- เคอร์เซอร์จำลอง (ปลายลูกศรตรงพิกัด 1:1 ขอบขาว+พื้นเข้ม มองเห็นชัดแม้บนจอดำ) -->
   <div id="virtual-cursor" class="is-hidden" hidden style="display:none">
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
-      <path d="M4 2.5L20 11.5L12.5 13.8L9.6 21L4 2.5Z" fill="#1e293b" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M1 1L17 10L9.5 12.3L6.6 19.5L1 1Z" fill="#1e293b" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
     </svg>
   </div>
 
@@ -2111,15 +2157,15 @@
               ? `<div class="mt-2"><button type="button" onclick="openLightbox('${escHtml(opt.image)}', event)" class="exam-img-btn relative inline-block rounded-xl overflow-hidden border border-slate-200"><img src="${escHtml(opt.image)}" class="max-h-36 object-contain" alt="ภาพตัวเลือก"/><span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-slate-900/80 text-white text-[11px] font-semibold">🔍 ดูเต็มจอ</span></button></div>`
               : '';
             const fpCls = isPartition ? `fp-zone` : '';
-            return `<label onclick="selectExamMc('${q.id}', ${opt.origIdx}, event)" class="${fpCls} flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${checked ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            return `<div role="radio" aria-checked="${checked}" tabindex="0" onclick="selectExamMc('${q.id}', ${opt.origIdx}, event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectExamMc('${q.id}', ${opt.origIdx}, event);}" class="${fpCls} exam-choice-item flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${checked ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}">
               <div class="fp-inner flex items-start gap-3 w-full">
-                <input type="radio" name="ans_${q.id}" ${checked ? 'checked' : ''} class="exam-choice-control mt-1 accent-indigo-600 pointer-events-none" />
+                <input type="radio" tabindex="-1" name="ans_${q.id}" ${checked ? 'checked' : ''} class="exam-choice-control mt-1 accent-indigo-600 pointer-events-none" />
                 <div class="flex-1 min-w-0">
                   <div class="exam-content-text text-slate-800">${formatMathHtml(opt.text)}</div>
                   ${oImg}
                 </div>
               </div>
-            </label>`;
+            </div>`;
           }).join('') + `</div>`;
         } else if (q.type === 'cb') {
           const arr = Array.isArray(ans) ? ans : [];
@@ -2129,15 +2175,15 @@
               ? `<div class="mt-2"><button type="button" onclick="openLightbox('${escHtml(opt.image)}', event)" class="exam-img-btn relative inline-block rounded-xl overflow-hidden border border-slate-200"><img src="${escHtml(opt.image)}" class="max-h-36 object-contain" alt="ภาพตัวเลือก"/><span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-slate-900/80 text-white text-[11px] font-semibold">🔍 ดูเต็มจอ</span></button></div>`
               : '';
             const fpCls = isPartition ? `fp-zone` : '';
-            return `<label onclick="toggleExamCb('${q.id}', ${opt.origIdx}, event)" class="${fpCls} flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${checked ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            return `<div role="checkbox" aria-checked="${checked}" tabindex="0" onclick="toggleExamCb('${q.id}', ${opt.origIdx}, event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleExamCb('${q.id}', ${opt.origIdx}, event);}" class="${fpCls} exam-choice-item flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${checked ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}">
               <div class="fp-inner flex items-start gap-3 w-full">
-                <input type="checkbox" ${checked ? 'checked' : ''} class="exam-choice-control mt-1 accent-indigo-600 pointer-events-none" />
+                <input type="checkbox" tabindex="-1" ${checked ? 'checked' : ''} class="exam-choice-control mt-1 accent-indigo-600 pointer-events-none" />
                 <div class="flex-1 min-w-0">
                   <div class="exam-content-text text-slate-800">${formatMathHtml(opt.text)}</div>
                   ${oImg}
                 </div>
               </div>
-            </label>`;
+            </div>`;
           }).join('') + `</div>`;
         } else if (q.type === 'short') {
           const val = String(ans ?? '');
@@ -2541,7 +2587,7 @@
       vc.style.transform = `translate3d(${vCursorX}px, ${vCursorY}px, 0)`;
 
       const target = document.elementFromPoint(vCursorX, vCursorY);
-      const interactive = target ? target.closest('button, a, label, input, select, .exam-img-btn') : null;
+      const interactive = target ? target.closest('button, a, label, input, select, [role="radio"], [role="checkbox"], .exam-img-btn') : null;
       if (lastHoverEl && lastHoverEl !== interactive) lastHoverEl.classList.remove('v-hover');
       if (interactive) { interactive.classList.add('v-hover'); lastHoverEl = interactive; }
       else lastHoverEl = null;
@@ -2552,8 +2598,9 @@
     function virtualClickAt(x, y) {
       const target = document.elementFromPoint(x, y);
       if (!target) return;
-      const btn = target.closest('button, a, label, input, textarea, select');
+      const btn = target.closest('button, a, [role="radio"], [role="checkbox"], label, input, textarea, select');
       if (btn) {
+        if (btn.disabled) return;
         if (btn.tagName === 'INPUT' || btn.tagName === 'TEXTAREA') { btn.focus(); btn.click(); }
         else btn.click();
       } else {
@@ -2765,7 +2812,8 @@
 
     document.addEventListener('mousemove', (e) => {
       if (!examSession || examSession.submitted) return;
-      if (isPointerLocked) {
+      if (document.pointerLockElement) {
+        isPointerLocked = true;
         if (firstLockFrameSkip) { firstLockFrameSkip = false; return; }
         updateVirtualCursorPos(e.movementX || 0, e.movementY || 0);
       } else if (!isMobile()) {
@@ -2775,7 +2823,9 @@
 
     document.addEventListener('mousedown', (e) => {
       if (!examSession || examSession.submitted || !e.isTrusted) return;
-      if (isPointerLocked) {
+      if (e.button !== 0) return;
+      if (document.pointerLockElement) {
+        isPointerLocked = true;
         e.preventDefault();
         virtualClickAt(vCursorX, vCursorY);
       } else if (examSession.cheatModalOpen) {
@@ -2981,6 +3031,24 @@
     };
 
     /* ==================== TEACHER / ADMIN PANEL ==================== */
+    function isAdminUser() {
+      return !!(currentUser && currentUser.role === 'admin');
+    }
+    function canManageQuiz(q) {
+      if (!currentUser || !q) return false;
+      return isAdminUser() || q.createdBy === currentUser.username;
+    }
+    function getVisibleQuizzes() {
+      if (!currentUser) return [];
+      return isAdminUser() ? quizzes : quizzes.filter((q) => q.createdBy === currentUser.username);
+    }
+    function getVisibleSubmissions() {
+      if (!currentUser) return [];
+      if (isAdminUser()) return submissions;
+      const ownQuizIds = new Set(getVisibleQuizzes().map((q) => q.id));
+      return submissions.filter((s) => ownQuizIds.has(s.quizId) || s.teacherUsername === currentUser.username);
+    }
+
     function openTeacherLogin() {
       closeOverlay($('teacher-login-err'));
       $('login-username').value = '';
@@ -3001,6 +3069,7 @@
         return;
       }
       currentUser = found;
+      editingQuizId = null;
       $('teacher-welcome').textContent = `${found.name} (${found.teacherCode || '-'}) • สิทธิ์: ${found.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้สอน'}`;
       if (found.role === 'admin') openOverlay($('tab-btn-users'));
       else closeOverlay($('tab-btn-users'));
@@ -3010,14 +3079,31 @@
 
     function logoutTeacher() {
       currentUser = null;
+      editingQuizId = null;
       showView('home');
     }
 
+    function handleEditorTabClick() {
+      const editorPanel = $('teacher-tab-editor');
+      const alreadyOpen = editorPanel && !editorPanel.classList.contains('is-hidden');
+      if (!alreadyOpen) {
+        openQuizEditor(null);
+      }
+    }
+
     function switchTeacherTab(tab) {
+      if (tab === 'users' && !isAdminUser()) {
+        showToast('เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถจัดการผู้ใช้งานได้', 'error');
+        return;
+      }
       ['quizzes', 'editor', 'results', 'users'].forEach((t) => {
         const panel = $('teacher-tab-' + t);
         if (t === tab) openOverlay(panel); else closeOverlay(panel);
       });
+      const edTabBtn = $('tab-btn-editor');
+      if (edTabBtn) {
+        edTabBtn.textContent = (tab === 'editor' && editingQuizId) ? '✏️ แก้ไขชุดข้อสอบ' : '➕ สร้างชุดข้อสอบ';
+      }
       document.querySelectorAll('.t-tab').forEach((b) => {
         const active = b.dataset.tab === tab;
         b.className = active
@@ -3047,20 +3133,34 @@
 
     function renderQuizzesList() {
       const el = $('quizzes-list');
-      if (!quizzes.length) {
-        el.innerHTML = '<div class="col-span-2 text-center py-10 text-slate-400">ยังไม่มีชุดแบบทดสอบ กด "+ สร้างชุดแบบทดสอบใหม่" เพื่อเริ่มต้น</div>';
+      const visible = getVisibleQuizzes();
+      const admin = isAdminUser();
+      if ($('quizzes-heading')) $('quizzes-heading').textContent = admin ? 'รายการชุดแบบทดสอบทั้งหมด (ทุกผู้สอน)' : 'รายการชุดแบบทดสอบของฉัน';
+      if ($('quizzes-subheading')) $('quizzes-subheading').textContent = admin
+        ? 'สิทธิ์ผู้ดูแลระบบ: มองเห็น แก้ไข และลบชุดแบบทดสอบได้ทุกบัญชีผู้สอน'
+        : 'แสดงเฉพาะชุดแบบทดสอบที่คุณเป็นผู้สร้างเท่านั้น กดแถบ "➕ สร้างชุดข้อสอบ" ด้านบนเพื่อสร้างชุดใหม่';
+      if ($('quizzes-count-badge')) $('quizzes-count-badge').textContent = `${visible.length} ชุด`;
+
+      if (!visible.length) {
+        el.innerHTML = '<div class="col-span-2 text-center py-10 text-slate-400">ยังไม่มีชุดแบบทดสอบของคุณ กดแถบ "➕ สร้างชุดข้อสอบ" ด้านบนเพื่อเริ่มต้น</div>';
         return;
       }
-      el.innerHTML = quizzes.map((q) => {
+      el.innerHTML = visible.map((q) => {
         const subCount = submissions.filter((s) => s.quizId === q.id).length;
+        const ownerTag = admin
+          ? `<span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[11px] font-semibold">👤 ${escHtml(q.teacherName || '-')} (${escHtml(q.createdBy)})</span>`
+          : '';
         return `<div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/50 flex flex-col justify-between gap-3">
           <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">${escHtml(q.code)}</span>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">${escHtml(q.code)}</span>
+                ${ownerTag}
+              </div>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${q.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${q.active ? 'เปิดสอบ' : 'ปิดสอบ'}</span>
             </div>
             <h4 class="font-bold text-slate-900 mt-2">${escHtml(q.title)}</h4>
-            <div class="text-xs text-slate-500 mt-1">${q.questions.length} ข้อ • ${q.timeLimitMin > 0 ? q.timeLimitMin + ' นาที' : 'ไม่จำกัดเวลา'} • ผู้สอน: ${escHtml(q.teacherName || '-')} • ส่งแล้ว ${subCount} ครั้ง</div>
+            <div class="text-xs text-slate-500 mt-1">${q.questions.length} ข้อ • ${q.timeLimitMin > 0 ? q.timeLimitMin + ' นาที' : 'ไม่จำกัดเวลา'} • ผู้สอน: ${escHtml(q.teacherName || '-')} (${escHtml(q.teacherCode || '-')}) • ส่งแล้ว ${subCount} ครั้ง</div>
           </div>
           <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
             <button type="button" onclick="openQuizEditor('${q.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">✏️ แก้ไข</button>
@@ -3074,6 +3174,7 @@
     function toggleQuizActive(id) {
       const q = quizzes.find((x) => x.id === id);
       if (!q) return;
+      if (!canManageQuiz(q)) { showToast('คุณไม่มีสิทธิ์แก้ไขชุดแบบทดสอบของผู้สอนท่านอื่น', 'error'); return; }
       q.active = !q.active;
       saveState();
       renderQuizzesList();
@@ -3081,8 +3182,11 @@
 
     function deleteQuiz(id) {
       const q = quizzes.find((x) => x.id === id);
-      openAppConfirm(`ยืนยันการลบชุดแบบทดสอบ "${q?.title || id}" ใช่หรือไม่?`, () => {
+      if (!q) return;
+      if (!canManageQuiz(q)) { showToast('คุณไม่มีสิทธิ์ลบชุดแบบทดสอบของผู้สอนท่านอื่น', 'error'); return; }
+      openAppConfirm(`ยืนยันการลบชุดแบบทดสอบ "${q.title}" ใช่หรือไม่?`, () => {
         quizzes = quizzes.filter((x) => x.id !== id);
+        if (editingQuizId === id) editingQuizId = null;
         saveState();
         renderQuizzesList();
         showToast('ลบชุดแบบทดสอบแล้ว', 'info');
@@ -3090,10 +3194,19 @@
     }
 
     function openQuizEditor(id) {
+      if (id) {
+        const target = quizzes.find((x) => x.id === id);
+        if (!target) return;
+        if (!canManageQuiz(target)) {
+          showToast('คุณไม่มีสิทธิ์แก้ไขชุดแบบทดสอบของผู้สอนท่านอื่น', 'error');
+          return;
+        }
+      }
       editingQuizId = id;
       const q = id ? quizzes.find((x) => x.id === id) : normalizeQuiz({ code: 'EX-' + Math.random().toString(36).slice(2, 6).toUpperCase(), title: '' });
       $('editor-heading').textContent = id ? `แก้ไขชุดข้อสอบ: ${q.code}` : 'สร้างชุดแบบทดสอบใหม่';
-      $('q-title').value = q.title;
+      if (id) openOverlay($('editor-new-btn')); else closeOverlay($('editor-new-btn'));
+      $('q-title').value = id ? q.title : '';
       $('q-code').value = q.code;
       $('q-time').value = q.timeLimitMin;
       $('q-attempts').value = q.maxAttempts;
@@ -3128,6 +3241,10 @@
         return;
       }
       const existingQuiz = editingQuizId ? quizzes.find((x) => x.id === editingQuizId) : null;
+      if (existingQuiz && !canManageQuiz(existingQuiz)) {
+        showToast('คุณไม่มีสิทธิ์บันทึกทับชุดแบบทดสอบของผู้สอนท่านอื่น', 'error');
+        return;
+      }
       const data = normalizeQuiz({
         id: editingQuizId || ('quiz_' + Date.now()),
         code, title,
@@ -3158,8 +3275,8 @@
         if (idx >= 0) quizzes[idx] = data; else quizzes.unshift(data);
       } else {
         quizzes.unshift(data);
-        editingQuizId = data.id;
       }
+      editingQuizId = null;
       saveState();
       showToast('บันทึกชุดแบบทดสอบเรียบร้อยแล้ว', 'success');
       switchTeacherTab('quizzes');
@@ -3260,6 +3377,13 @@
     function addEditorQuestion(type) {
       editorQuestions.push(normalizeQuestion({ type, text: '', points: 1 }, editorQuestions.length));
       renderEditorQuestions();
+      const newIdx = editorQuestions.length - 1;
+      const newInp = $(`ed-q-inp-${newIdx}`);
+      if (newInp) {
+        newInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => newInp.focus({ preventScroll: true }), 180);
+      }
+      showToast(`เพิ่มคำถามข้อที่ ${editorQuestions.length} แล้ว`, 'info');
     }
     function removeEditorQuestion(idx) {
       editorQuestions.splice(idx, 1);
@@ -3525,19 +3649,23 @@
     function populateResultsFilter() {
       const sel = $('results-filter-quiz');
       const prev = sel.value;
-      const quizIdsInSubs = [...new Set(submissions.map((s) => s.quizId))];
-      const allIds = [...new Set([...quizzes.map((q) => q.id), ...quizIdsInSubs])];
+      const visQuizzes = getVisibleQuizzes();
+      const visSubs = getVisibleSubmissions();
+      const quizIdsInSubs = [...new Set(visSubs.map((s) => s.quizId))];
+      const allIds = [...new Set([...visQuizzes.map((q) => q.id), ...quizIdsInSubs])];
       sel.innerHTML = `<option value="all">แสดงแยกทุกชุดแบบทดสอบ (${allIds.length} ชุด)</option>` + allIds.map((qid) => {
-        const meta = resolveQuizReportMeta(qid, submissions.filter((s) => s.quizId === qid));
-        const cnt = submissions.filter((s) => s.quizId === qid).length;
-        return `<option value="${escHtml(qid)}">${escHtml(meta.quizCode)} - ${escHtml(meta.quizTitle)} (${cnt} ครั้ง)</option>`;
+        const subsOfQuiz = visSubs.filter((s) => s.quizId === qid);
+        const meta = resolveQuizReportMeta(qid, subsOfQuiz);
+        return `<option value="${escHtml(qid)}">${escHtml(meta.quizCode)} - ${escHtml(meta.quizTitle)} (${subsOfQuiz.length} ครั้ง)</option>`;
       }).join('');
       if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+      else sel.value = 'all';
     }
 
     function getFilteredSubmissionsByQuiz(quizIdFilter) {
       const kw = ($('results-search')?.value || '').trim().toLowerCase();
-      let list = quizIdFilter === 'all' ? [...submissions] : submissions.filter((s) => s.quizId === quizIdFilter);
+      const visSubs = getVisibleSubmissions();
+      let list = quizIdFilter === 'all' ? [...visSubs] : visSubs.filter((s) => s.quizId === quizIdFilter);
       if (kw) {
         list = list.filter((s) => {
           const meta = resolveQuizReportMeta(s.quizId, [s]);
@@ -3565,21 +3693,23 @@
     function renderResultsTable() {
       const qf = $('results-filter-quiz').value || 'all';
       const container = $('results-grouped-container');
+      const visQuizzes = getVisibleQuizzes();
+      const visSubs = getVisibleSubmissions();
       const filteredSubs = getFilteredSubmissionsByQuiz(qf);
 
-      // ระบุชุดแบบทดสอบที่จะแสดงแยกเป็นแต่ละการ์ด
+      // ระบุชุดแบบทดสอบที่จะแสดงแยกเป็นแต่ละการ์ด (เฉพาะที่มีสิทธิ์ดู)
       const groupIds = qf === 'all'
-        ? [...new Set([...quizzes.map((q) => q.id), ...filteredSubs.map((s) => s.quizId)])]
+        ? [...new Set([...visQuizzes.map((q) => q.id), ...filteredSubs.map((s) => s.quizId)])]
         : [qf];
 
       if (!groupIds.length) {
-        container.innerHTML = '<div class="bg-white rounded-3xl border border-slate-200 p-10 text-center text-slate-400">ยังไม่มีชุดแบบทดสอบและข้อมูลผลสอบ</div>';
+        container.innerHTML = '<div class="bg-white rounded-3xl border border-slate-200 p-10 text-center text-slate-400">ยังไม่มีชุดแบบทดสอบและข้อมูลผลสอบของคุณ</div>';
         return;
       }
 
       const kw = ($('results-search')?.value || '').trim();
       const cardsHtml = groupIds.map((qid) => {
-        const allSubsOfQuiz = submissions.filter((s) => s.quizId === qid);
+        const allSubsOfQuiz = visSubs.filter((s) => s.quizId === qid);
         const rows = filteredSubs.filter((s) => s.quizId === qid);
         if (kw && !rows.length && qf === 'all') return '';
 
@@ -3681,10 +3811,10 @@
     }
 
     function openResultDetail(id) {
-      const s = submissions.find((x) => x.id === id);
+      const s = getVisibleSubmissions().find((x) => x.id === id);
       if (!s) return;
       const meta = resolveQuizReportMeta(s.quizId, [s]);
-      const sameStuCount = submissions.filter((x) => x.quizId === s.quizId && x.studentId === s.studentId).length;
+      const sameStuCount = getVisibleSubmissions().filter((x) => x.quizId === s.quizId && x.studentId === s.studentId).length;
 
       const answersHtml = Array.isArray(s.answerDetails) && s.answerDetails.length
         ? `<div class="overflow-x-auto rounded-2xl border border-slate-200">
@@ -3743,7 +3873,8 @@
     }
 
     function exportQuizReportCsv(quizId) {
-      const rows = quizId === 'all' ? getFilteredSubmissionsByQuiz('all') : submissions.filter((s) => s.quizId === quizId);
+      const visSubs = getVisibleSubmissions();
+      const rows = quizId === 'all' ? getFilteredSubmissionsByQuiz('all') : visSubs.filter((s) => s.quizId === quizId);
       const header = [
         'รหัสชุดสอบ', 'ชื่อชุดสอบ', 'รหัสครูผู้สอน', 'ชื่อครูผู้สอน',
         'ครั้งที่ทำ', 'จำนวนครั้งที่นักเรียนทำทั้งหมด', 'สิทธิ์สูงสุด',
@@ -3754,7 +3885,7 @@
       const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const lines = [header.map(escCsv).join(',')].concat(rows.map((s) => {
         const meta = resolveQuizReportMeta(s.quizId, [s]);
-        const stuAttTotal = submissions.filter((x) => x.quizId === s.quizId && x.studentId === s.studentId).length;
+        const stuAttTotal = visSubs.filter((x) => x.quizId === s.quizId && x.studentId === s.studentId).length;
         const ansText = Array.isArray(s.answerDetails)
           ? s.answerDetails.map((a) => `ข้อ${a.qNo}:${a.studentAnswer}(${a.isCorrect ? 'ถูก' : 'ผิด'})`).join(' | ')
           : '';
@@ -3773,6 +3904,207 @@
       a.href = URL.createObjectURL(blob);
       a.download = fname;
       a.click();
+    }
+
+    function exportResultsCsv() {
+      exportQuizReportCsv($('results-filter-quiz').value || 'all');
+    }
+
+    function exportQuizReportExcel(quizId) {
+      if (typeof XLSX === 'undefined') { showToast('ไม่พบไลบรารี Excel', 'error'); return; }
+      const wb = XLSX.utils.book_new();
+      const visQuizzes = getVisibleQuizzes();
+      const visSubs = getVisibleSubmissions();
+      const targetIds = quizId === 'all'
+        ? [...new Set([...visQuizzes.map((q) => q.id), ...visSubs.map((s) => s.quizId)])]
+        : [quizId];
+
+      // Sheet 1: สรุปชุดแบบทดสอบและข้อมูลครูผู้สอน
+      const summaryRows = targetIds.map((qid) => {
+        const subs = visSubs.filter((s) => s.quizId === qid);
+        const meta = resolveQuizReportMeta(qid, subs);
+        const uniqueStu = new Set(subs.map((s) => s.studentId)).size;
+        const avgPct = subs.length ? Math.round(subs.reduce((a, b) => a + (b.pct || 0), 0) / subs.length) : 0;
+        return {
+          รหัสชุดสอบ: meta.quizCode,
+          ชื่อชุดแบบทดสอบ: meta.quizTitle,
+          รหัสครูผู้สอน: meta.teacherCode,
+          ชื่อครูผู้สอน: meta.teacherName,
+          จำนวนข้อสอบ: meta.questionCount,
+          สิทธิ์ทำสูงสุดต่อคน: meta.maxAttempts,
+          จำนวนครั้งทำแบบทดสอบทั้งหมด: subs.length,
+          จำนวนนักเรียนที่เข้าสอบ: uniqueStu,
+          คะแนนเฉลี่ย: avgPct + '%',
+          จำนวนบังคับส่ง: subs.filter((s) => s.forced).length
+        };
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows.length ? summaryRows : [{ หมายเหตุ: 'ยังไม่มีชุดข้อสอบ' }]), 'สรุปชุดสอบ_ครู');
+
+      // Sheet 2: รายงานคะแนนนักเรียน (แยกตามชุด)
+      const targetSubs = quizId === 'all' ? visSubs : visSubs.filter((s) => s.quizId === quizId);
+      const studentRows = targetSubs.map((s) => {
+        const meta = resolveQuizReportMeta(s.quizId, [s]);
+        const stuAttTotal = visSubs.filter((x) => x.quizId === s.quizId && x.studentId === s.studentId).length;
+        return {
+          รหัสชุดสอบ: meta.quizCode,
+          ชื่อชุดสอบ: meta.quizTitle,
+          รหัสครูผู้สอน: meta.teacherCode,
+          ชื่อครูผู้สอน: meta.teacherName,
+          ครั้งที่ทำ: s.attemptNo || 1,
+          ทำรวมทั้งหมด: stuAttTotal,
+          เวลาส่ง: new Date(s.submittedAt).toLocaleString('th-TH'),
+          รหัสนักเรียน: s.studentId,
+          คำนำหน้า: s.prefix || '',
+          ชื่อ: s.fname || '',
+          นามสกุล: s.lname || '',
+          คะแนนที่ได้: s.score,
+          คะแนนเต็ม: s.maxScore,
+          ร้อยละ: s.pct + '%',
+          เวลาที่ใช้: formatMs(s.elapsedMs),
+          อุปกรณ์: s.deviceType || '-',
+          จำนวนฝ่าฝืน: s.violationCount,
+          RiskScore: s.riskScore,
+          สถานะ: s.forced ? 'บังคับส่ง' : 'ปกติ',
+          สาเหตุ: s.reason
+        };
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(studentRows.length ? studentRows : [{ หมายเหตุ: 'ยังไม่มีผลสอบ' }]), 'ผลสอบนักเรียน');
+
+      // Sheet 3: คำตอบรายข้อของนักเรียน
+      const ansRows = [];
+      targetSubs.forEach((s) => {
+        const meta = resolveQuizReportMeta(s.quizId, [s]);
+        (s.answerDetails || []).forEach((a) => {
+          ansRows.push({
+            รหัสชุดสอบ: meta.quizCode,
+            รหัสครูผู้สอน: meta.teacherCode,
+            รหัสนักเรียน: s.studentId,
+            ชื่อนักเรียน: `${s.prefix || ''}${s.fname || ''} ${s.lname || ''}`.trim(),
+            ครั้งที่ทำ: s.attemptNo || 1,
+            ข้อที่: a.qNo,
+            คำถาม: a.text,
+            คำตอบของนักเรียน: a.studentAnswer,
+            เฉลย: a.correctAnswer,
+            ผลตรวจ: a.isCorrect ? 'ถูก' : 'ผิด',
+            คะแนนที่ได้: a.earned,
+            คะแนนเต็ม: a.points
+          });
+        });
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ansRows.length ? ansRows : [{ หมายเหตุ: 'ยังไม่มีรายละเอียดคำตอบรายข้อ' }]), 'คำตอบรายข้อ');
+
+      const fileName = quizId === 'all' ? 'exam_reports_by_quiz.xlsx' : `${resolveQuizReportMeta(quizId, targetSubs).quizCode}_full_report.xlsx`;
+      XLSX.writeFile(wb, fileName);
+    }
+
+    function renderUsersTable() {
+      if (!isAdminUser()) return;
+      $('users-tbody').innerHTML = users.map((u) => {
+        const isRootAdmin = u.role === 'admin' || u.username === 'npwadmin';
+        const delBtn = isRootAdmin
+          ? '<span class="px-2 py-1 text-xs text-slate-400">บัญชีหลัก</span>'
+          : `<button type="button" onclick="deleteTeacherUser('${escHtml(u.username)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-bold text-rose-700">ลบ</button>`;
+        return `<tr>
+          <td class="p-3 font-semibold text-indigo-700">${escHtml(u.teacherCode || '-')}</td>
+          <td class="p-3 font-semibold">${escHtml(u.name)}</td>
+          <td class="p-3">${escHtml(u.username)}</td>
+          <td class="p-3 text-slate-400 tracking-widest">••••••</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${isRootAdmin ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700'}">${isRootAdmin ? 'ผู้ดูแลระบบ' : 'ผู้สอน'}</span></td>
+          <td class="p-3 text-right whitespace-nowrap space-x-1.5">
+            <button type="button" onclick="openEditUserModal('${escHtml(u.username)}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-xs font-bold text-indigo-700">✏️ แก้ไขรหัส/ข้อมูล</button>
+            ${delBtn}
+          </td>
+        </tr>`;
+      }).join('');
+    }
+    function addTeacherUser() {
+      if (!isAdminUser()) return;
+      const teacherCode = ($('new-user-code')?.value || '').trim().toUpperCase() || ('T-' + String(users.length + 1).padStart(3, '0'));
+      const name = $('new-user-name').value.trim();
+      const username = $('new-user-u').value.trim();
+      const password = $('new-user-p').value.trim();
+      if (!name || !username || !password) { showToast('กรอกข้อมูลผู้สอนให้ครบถ้วน', 'warn'); return; }
+      if (users.some((u) => u.username === username)) { showToast('ชื่อผู้ใช้นี้มีอยู่แล้ว', 'error'); return; }
+      users.push({ teacherCode, name, username, password, role: 'teacher' });
+      saveState();
+      ['new-user-code', 'new-user-name', 'new-user-u', 'new-user-p'].forEach((k) => { if ($(k)) $(k).value = ''; });
+      renderUsersTable();
+      showToast('เพิ่มบัญชีผู้สอนสำเร็จ', 'success');
+    }
+    function openEditUserModal(username) {
+      if (!isAdminUser()) return;
+      const u = users.find((x) => x.username === username);
+      if (!u) return;
+      const isRoot = u.role === 'admin' || u.username === 'npwadmin';
+      $('edit-user-orig-u').value = u.username;
+      $('edit-user-code').value = u.teacherCode || '';
+      $('edit-user-name').value = u.name || '';
+      $('edit-user-u').value = u.username;
+      $('edit-user-u').readOnly = isRoot;
+      $('edit-user-u').className = isRoot
+        ? 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 text-sm'
+        : 'w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm';
+      if (isRoot) openOverlay($('edit-user-u-note')); else closeOverlay($('edit-user-u-note'));
+      $('edit-user-p').value = u.password || '';
+      $('edit-user-p').type = 'password';
+      $('toggle-edit-user-pwd').textContent = 'แสดง';
+      openOverlay($('edit-user-modal'));
+    }
+    function saveEditedUser(e) {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+      const origU = $('edit-user-orig-u').value;
+      const u = users.find((x) => x.username === origU);
+      if (!u) return;
+      const isRoot = u.role === 'admin' || u.username === 'npwadmin';
+      const newCode = $('edit-user-code').value.trim().toUpperCase();
+      const newName = $('edit-user-name').value.trim();
+      const newU = isRoot ? u.username : $('edit-user-u').value.trim();
+      const newP = $('edit-user-p').value.trim();
+      if (!newCode || !newName || !newU || !newP) { showToast('กรุณากรอกข้อมูลให้ครบทุกช่อง', 'warn'); return; }
+      if (newU !== origU && users.some((x) => x.username === newU)) {
+        showToast('ชื่อผู้ใช้นี้ซ้ำกับผู้ใช้งานอื่นแล้ว', 'error');
+        return;
+      }
+      u.teacherCode = newCode;
+      u.name = newName;
+      u.username = newU;
+      u.password = newP;
+
+      // ซิงค์ข้อมูลครูในชุดข้อสอบและผลสอบที่เกี่ยวข้องให้เป็นปัจจุบัน
+      quizzes.forEach((q) => {
+        if (q.createdBy === origU) {
+          q.createdBy = newU;
+          q.teacherCode = newCode;
+          q.teacherName = newName;
+        }
+      });
+      submissions.forEach((s) => {
+        if (s.teacherUsername === origU) {
+          s.teacherUsername = newU;
+          s.teacherCode = newCode;
+          s.teacherName = newName;
+        }
+      });
+      if (currentUser && currentUser.username === origU) {
+        currentUser = u;
+        $('teacher-welcome').textContent = `${u.name} (${u.teacherCode || '-'}) • สิทธิ์: ${u.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้สอน'}`;
+      }
+      saveState();
+      closeOverlay($('edit-user-modal'));
+      renderUsersTable();
+      showToast('บันทึกการแก้ไขข้อมูลและรหัสผู้ใช้งานแล้ว', 'success');
+    }
+    function deleteTeacherUser(username) {
+      if (!isAdminUser()) return;
+      const u = users.find((x) => x.username === username);
+      if (!u || u.role === 'admin' || u.username === 'npwadmin') return;
+      openAppConfirm(`ยืนยันการลบบัญชีผู้สอน "${u.name}" (${u.username}) ใช่หรือไม่?`, () => {
+        users = users.filter((x) => x.username !== username);
+        saveState();
+        renderUsersTable();
+        showToast('ลบบัญชีผู้สอนเรียบร้อยแล้ว', 'info');
+      });
     }
 
     function exportResultsCsv() {
