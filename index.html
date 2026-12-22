@@ -97,6 +97,49 @@
     .exam-img-trigger { cursor: zoom-in; transition: transform .15s ease, box-shadow .15s ease; }
     .exam-img-trigger:hover { box-shadow: 0 6px 18px rgba(79,70,229,.18); }
 
+    /* โหมดโฟกัสแยกส่วน (Focus-Partition Blur) ลดข้อมูลที่หลุดจากการแคปหน้าจอแบบเงียบ */
+    body.exam-focus-partition .focus-part {
+      position: relative;
+      overflow: hidden;
+      min-height: 48px;
+      transition: border-color .12s ease, box-shadow .12s ease, background-color .12s ease;
+    }
+    body.exam-focus-partition .focus-part:not(.is-focused) {
+      border-color: #e2e8f0 !important;
+      background-color: #f8fafc !important;
+    }
+    body.exam-focus-partition .focus-part > .focus-blur-target {
+      filter: blur(9px);
+      opacity: .34;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: filter .12s ease, opacity .12s ease;
+    }
+    body.exam-focus-partition .focus-part:not(.is-focused)::after {
+      content: "ชี้เมาส์หรือแตะเพื่ออ่านส่วนนี้";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      background: rgba(248,250,252,.22);
+      pointer-events: none;
+      text-align: center;
+    }
+    body.exam-focus-partition .focus-part.is-focused {
+      border-color: #6366f1 !important;
+      box-shadow: 0 0 0 2px rgba(99,102,241,.28), 0 8px 20px rgba(15,23,42,.08);
+      z-index: 2;
+    }
+    body.exam-focus-partition .focus-part.is-focused > .focus-blur-target {
+      filter: none;
+      opacity: 1;
+    }
+
     @keyframes slideInRight { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
     .toast-enter { animation: slideInRight .2s ease-out forwards; }
   </style>
@@ -251,6 +294,13 @@
               <div class="text-xs font-bold text-slate-700">รูปแบบการแสดงข้อสอบ</div>
               <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"><input id="quiz-shuffle" type="checkbox" class="w-4 h-4 accent-indigo-600" />สุ่มลำดับข้อและตัวเลือก</label>
               <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"><input id="quiz-one-by-one" type="checkbox" class="w-4 h-4 accent-indigo-600" />แสดงข้อสอบทีละ 1 ข้อ</label>
+              <div class="pt-1">
+                <label for="quiz-anti-leak-mode" class="block text-[11px] font-bold text-slate-600 mb-1">โหมดพรางข้อมูลกันแคปเงียบ</label>
+                <select id="quiz-anti-leak-mode" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold outline-none">
+                  <option value="focus-partition" selected>โฟกัสแยกส่วน (โจทย์ / ทีละตัวเลือก)</option>
+                  <option value="normal">ปกติ (แสดงชัดเจนทั้งหมด)</option>
+                </select>
+              </div>
             </div>
           </div>
           <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
@@ -461,6 +511,7 @@
           <li>เมื่อกดเริ่ม ระบบจะล็อกหน้าจอและเริ่มจับเวลาทันทีโดยนับต่อเนื่องตลอดเวลา</li>
           <li>ห้ามเปิดโปรแกรมภายนอก แอปจับภาพหน้าจอ (เช่น ShareX, Snipping Tool) สลับแท็บ ย่อหน้าจอ หรือกดปุ่ม Windows</li>
           <li>กด <strong>ESC ค้าง 1.0 วินาที</strong> เพื่อส่งข้อสอบและออกทันที</li>
+          <li id="precheck-focus-rule" class="is-hidden text-indigo-800 font-semibold" hidden style="display:none;">ชุดนี้เปิด <strong>โหมดโฟกัสแยกส่วน</strong>: ชี้เมาส์ (หรือแตะบนมือถือ) เพื่ออ่านทีละส่วน ส่วนอื่นจะเบลออัตโนมัติเพื่อกันแคปจอ</li>
         </ul>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -486,11 +537,15 @@
           </div>
           <span id="exam-timer-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums bg-indigo-600 text-white">⏱ 00:00</span>
           <span id="exam-lock-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">ล็อกปลอดภัย</span>
+          <span id="exam-focus-badge" class="is-hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-100 text-violet-700" hidden style="display:none;">โฟกัสแยกส่วน</span>
           <span id="exam-violation-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">ผิดปกติ: 0</span>
           <span id="exam-progress-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">ตอบแล้ว 0/0</span>
         </div>
       </header>
       <div id="exam-scroll-area" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-4 sm:px-6 py-5 space-y-5 bg-slate-50/50">
+        <div id="exam-focus-banner" class="is-hidden rounded-2xl border border-violet-200 bg-violet-50 px-4 py-2.5 text-xs font-medium text-violet-900" hidden style="display:none;" data-exam-internal="1">
+          <strong>โหมดโฟกัสแยกส่วนทำงานอยู่:</strong> เลื่อนเมาส์ชี้ (หรือแตะบนมือถือ) เฉพาะโจทย์ <em>หรือ</em> ตัวเลือกที่ต้องการอ่านทีละส่วน ส่วนอื่นจะถูกเบลออัตโนมัติ
+        </div>
         <p id="exam-desc-display" class="is-hidden exam-content-text text-slate-700 bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4" hidden style="display:none;"></p>
         <div id="exam-questions-container" class="space-y-5"></div>
       </div>
@@ -661,8 +716,9 @@
     const ESC_HOLD_SEC = 1.0;
     const MIN_EXAM_FONT_PT = 16;
     const MAX_EXAM_FONT_PT = 28;
-    const CURRENT_POLICY_VER = 5;
+    const CURRENT_POLICY_VER = 6;
     const EXTERNAL_ABSENCE_LIMIT_MS = 5000;
+    let activeFocusPartKey = null;
     let quizzes = [];
     let submissions = [];
     let users = [];
@@ -785,6 +841,7 @@
       okBtn.className = `px-5 py-2 rounded-xl text-white text-sm font-semibold ${isDanger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-600 hover:bg-indigo-700'}`;
       isExamActive ? showEl($('confirm-modal-timer'), 'inline-block') : hideEl($('confirm-modal-timer'));
       showEl($('confirm-modal'), 'flex');
+      if (isFocusPartitionActive()) setFocusedPart(null);
       if (isExamActive && isPointerLocked()) syncCursorToActiveBox(true);
     }
     function closeConfirmModal() {
@@ -809,6 +866,7 @@
       applyLightboxZoom();
       isExamActive ? showEl($('lightbox-timer'), 'inline-block') : hideEl($('lightbox-timer'));
       showEl($('image-lightbox-modal'), 'flex');
+      if (isFocusPartitionActive()) setFocusedPart(null);
       if (isExamActive && isPointerLocked()) syncCursorToActiveBox(true);
     }
     function closeImageLightbox() {
@@ -957,10 +1015,12 @@
       if ((Number(q.policyVersion) || 0) < CURRENT_POLICY_VER) {
         q.homeExitPolicy = q.homeExitPolicy || 'popup-choice';
         q.autoSubmitOnScreenshot = true;
+        q.antiLeakMode = (q.code === 'EX-DEMO01') ? 'focus-partition' : (q.antiLeakMode || 'normal');
         q.policyVersion = CURRENT_POLICY_VER;
       } else {
         q.homeExitPolicy = q.homeExitPolicy || 'popup-choice';
         q.autoSubmitOnScreenshot = q.autoSubmitOnScreenshot !== false;
+        q.antiLeakMode = q.antiLeakMode === 'focus-partition' ? 'focus-partition' : 'normal';
       }
       q.enableBlackoutShield = q.enableBlackoutShield !== false;
       q.shuffleQuestions = Boolean(q.shuffleQuestions);
@@ -996,11 +1056,12 @@
         autoSubmitOnScreenshot: true,
         shuffleQuestions: false,
         oneByOneMode: false,
+        antiLeakMode: 'focus-partition',
         questions: [
           { type: 'multiple_choice', text: 'ข้อใดคือค่าของ √(16) + 2x = 12 ?', image: '', options: [{ text: 'x = 2', image: '' }, { text: 'x = 4', image: '' }, { text: 'x = √(9)', image: '' }, { text: 'x = 8', image: '' }], correctIndex: 1 },
           { type: 'checkbox', text: 'ข้อใดต่อไปนี้เป็นจำนวนเฉพาะ (เลือกได้มากกว่า 1 ข้อ)', image: '', options: [{ text: '2', image: '' }, { text: '4', image: '' }, { text: '5', image: '' }, { text: '9', image: '' }], correctIndices: [0, 2] },
           { type: 'short_answer', text: 'จงเขียนคำตอบของ √(16) + ∛(8) (ลองใช้ปุ่ม ∑ แป้นคณิตศาสตร์)', image: '', acceptedAnswers: ['6', '4+2'], isScored: true },
-          { type: 'rating_scale', text: 'ระดับความพึงพอใจต่อระบบแบบทดสอบออนไลน์', image: '', min: 1, max: 5, minLabel: 'น้อยที่สุด', maxLabel: 'มากที่สุด', scaleStyle: 'star', isScored: false, correctValue: null }
+          { type: 'rating_scale', text: 'ระดับความเข้าใจหลังทำแบบทดสอบนี้', image: '', min: 1, max: 5, minLabel: 'น้อยที่สุด', maxLabel: 'มากที่สุด', scaleStyle: 'star', isScored: false, correctValue: null }
         ],
         createdAt: new Date().toISOString()
       };
@@ -1419,7 +1480,9 @@
         title, description: $('quiz-desc').value.trim(), namePrefixes, allowedStudents, timeLimitMinutes, maxAttempts,
         escHoldSeconds: ESC_HOLD_SEC, homeExitPolicy: $('quiz-home-policy').value, policyVersion: CURRENT_POLICY_VER,
         enableBlackoutShield: $('quiz-blackout-shield').checked, autoSubmitOnScreenshot: $('quiz-autosubmit-screenshot').checked,
-        shuffleQuestions: $('quiz-shuffle').checked, oneByOneMode: $('quiz-one-by-one').checked, questions: cleaned
+        shuffleQuestions: $('quiz-shuffle').checked, oneByOneMode: $('quiz-one-by-one').checked,
+        antiLeakMode: $('quiz-anti-leak-mode')?.value === 'focus-partition' ? 'focus-partition' : 'normal',
+        questions: cleaned
       };
 
       if (editingQuizId) {
@@ -1464,6 +1527,7 @@
       $('quiz-autosubmit-screenshot').checked = Boolean(q.autoSubmitOnScreenshot);
       $('quiz-shuffle').checked = Boolean(q.shuffleQuestions);
       $('quiz-one-by-one').checked = Boolean(q.oneByOneMode);
+      if ($('quiz-anti-leak-mode')) $('quiz-anti-leak-mode').value = q.antiLeakMode === 'focus-partition' ? 'focus-partition' : 'normal';
       editorPrefixes = normalizePrefixes(q.namePrefixes || savedPrefixes);
       renderPrefixEditor();
       initStudentGrid(q.allowedStudents || []);
@@ -1489,6 +1553,7 @@
       if ($('quiz-autosubmit-screenshot')) $('quiz-autosubmit-screenshot').checked = true;
       if ($('quiz-shuffle')) $('quiz-shuffle').checked = false;
       if ($('quiz-one-by-one')) $('quiz-one-by-one').checked = false;
+      if ($('quiz-anti-leak-mode')) $('quiz-anti-leak-mode').value = 'focus-partition';
       editorPrefixes = [...savedPrefixes];
       renderPrefixEditor();
       initStudentGrid([]);
@@ -1527,6 +1592,7 @@
                 <span class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-mono text-xs font-bold tracking-wider">${esc(q.code)}</span>
                 <button type="button" onclick="copyQuizCode('${esc(q.code)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">คัดลอกรหัส</button>
                 <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">${esc(pol[q.homeExitPolicy] || 'ป๊อบอัพจำกัดเมาส์')}</span>
+                ${q.antiLeakMode === 'focus-partition' ? '<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-semibold">โฟกัสแยกส่วน</span>' : ''}
                 <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[11px] font-semibold">ผู้สร้าง: ${esc(q.ownerName || 'Admin')}</span>
               </div>
               <h3 class="text-base font-bold text-slate-900">${esc(q.title)}</h3>
@@ -2042,6 +2108,7 @@
       renderMathKb();
       updateMathKbPreview();
       showEl($('math-keyboard-modal'), 'flex');
+      if (isFocusPartitionActive()) setFocusedPart(null);
       if (isExamActive && isPointerLocked()) syncCursorToActiveBox(true);
       else if (mathOsMode) setTimeout(() => inp.focus(), 40);
       markInputActivity();
@@ -2210,7 +2277,7 @@
       }
       const soft = [];
       if (outerWidth && screen.availWidth && outerWidth < screen.availWidth * 0.7) soft.push('หน้าต่างไม่ได้เปิดเต็มขนาด');
-      if (window.screen?.isExtended) soft.push('ตรวจพบการเชื่อมต่อมากกว่า 1 หน้าจอ (ควรปิดจอบเสริมก่อนสอบ)');
+      if (window.screen?.isExtended) soft.push('ตรวจพบการเชื่อมต่อมากกว่า 1 หน้าจอ (ควรปิดจอเสริมก่อนสอบ)');
       $('precheck-soft-badge').textContent = soft.length ? 'ข้อควรระวัง' : 'ปกติ';
       $('precheck-soft-badge').className = `px-2.5 py-1 rounded-full text-xs font-bold ${soft.length ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}`;
       $('precheck-soft-desc').textContent = soft.length ? soft.join(', ') : 'ขนาดหน้าต่างเหมาะสม';
@@ -2218,18 +2285,20 @@
       $('precheck-device-badge').textContent = mob ? 'มือถือ / แท็บเล็ต' : 'คอมพิวเตอร์';
       $('precheck-device-desc').textContent = mob ? 'เปิดโหมดป้องกันหน้าจอและแป้นพิมพ์ในแอป' : 'เปิดโหมดเต็มหน้าจอ + ล็อกเมาส์ + กันสลับแท็บ';
       $('precheck-start-btn').disabled = examPrecheckHard.blocked;
+      const focusRule = $('precheck-focus-rule');
+      if (focusRule) pendingQuiz.antiLeakMode === 'focus-partition' ? showEl(focusRule, 'list-item') : hideEl(focusRule);
       renderPrecheckFontPreview();
     }
     function simulateAIAgentTest() {
-      examPrecheckHard = { blocked: true, reasons: ['จำลองตรวจพบ AI Agent / Automation'] };
-      $('precheck-hard-badge').textContent = 'ไม่ผ่าน (จำลอง)';
-      $('precheck-hard-badge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
-      $('precheck-hard-desc').textContent = examPrecheckHard.reasons[0];
-      $('precheck-start-btn').disabled = true;
-      showToast('จำลองการบล็อก AI Agent สำเร็จ', 'warning');
+      examPrecheckHard = { blocked: true, reasons: ['จำลองตรวจพบระบบ AI Agent หรือตัวควบคุมอัตโนมัติ'] };
+      const hb = $('precheck-hard-badge'), hd = $('precheck-hard-desc');
+      if (hb) { hb.textContent = 'ไม่ผ่าน'; hb.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700'; }
+      if (hd) hd.textContent = examPrecheckHard.reasons.join(', ');
+      if ($('precheck-start-btn')) $('precheck-start-btn').disabled = true;
+      showToast('จำลองการตรวจพบ AI Agent แล้ว (ปิดสิทธิ์เริ่มสอบชั่วคราว)', 'warning');
     }
 
-    // ==================== 9. EXAM ROOM RENDERING & GRADING ====================
+    // ==================== 9. EXAM WORKSPACE & FOCUS-PARTITION ====================
     function shuffleArray(arr) {
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i--) {
@@ -2239,23 +2308,27 @@
       return a;
     }
     function prepareExamQuestions(quiz) {
-      let list = quiz.questions.map(q => normalizeQuestion(JSON.parse(JSON.stringify(q))));
+      let qs = (quiz.questions || []).map(q => normalizeQuestion(JSON.parse(JSON.stringify(q))));
       if (quiz.shuffleQuestions) {
-        list = shuffleArray(list).map(q => {
-          if (q.type === 'multiple_choice' || q.type === 'checkbox') {
-            const indexed = q.options.map((o, idx) => ({ o, idx }));
-            const mixed = shuffleArray(indexed);
-            q.options = mixed.map(x => x.o);
-            if (q.type === 'multiple_choice') q.correctIndex = mixed.findIndex(x => x.idx === q.correctIndex);
-            else q.correctIndices = mixed.map((x, ni) => (q.correctIndices || []).includes(x.idx) ? ni : -1).filter(n => n >= 0).sort((a, b) => a - b);
+        qs = shuffleArray(qs).map(q => {
+          if (q.type === 'multiple_choice') {
+            const indexed = q.options.map((o, i) => ({ o, isCorr: i === q.correctIndex }));
+            const sh = shuffleArray(indexed);
+            q.options = sh.map(x => x.o);
+            q.correctIndex = Math.max(0, sh.findIndex(x => x.isCorr));
+          } else if (q.type === 'checkbox') {
+            const cSet = new Set(q.correctIndices || []);
+            const indexed = q.options.map((o, i) => ({ o, isCorr: cSet.has(i) }));
+            const sh = shuffleArray(indexed);
+            q.options = sh.map(x => x.o);
+            q.correctIndices = sh.map((x, i) => (x.isCorr ? i : -1)).filter(i => i >= 0);
           }
           return q;
         });
       }
-      return list;
+      return qs;
     }
     function updateExamBadges() {
-      if (!activeExam) return;
       const total = examQuestions.length;
       let answered = 0;
       examQuestions.forEach((q, i) => {
@@ -2265,10 +2338,12 @@
         else if (q.type === 'short_answer') { if (String(a ?? '').trim() !== '') answered++; }
       });
       if ($('exam-progress-badge')) $('exam-progress-badge').textContent = `ตอบแล้ว ${answered}/${total}`;
-      if ($('exam-violation-badge')) {
-        $('exam-violation-badge').textContent = `ผิดปกติ: ${violationCount}`;
-        $('exam-violation-badge').className = `px-2.5 py-1 rounded-full text-[11px] font-bold ${violationCount > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}`;
+      const vb = $('exam-violation-badge');
+      if (vb) {
+        vb.textContent = `ผิดปกติ: ${violationCount}`;
+        vb.className = `px-2.5 py-1 rounded-full text-[11px] font-bold ${violationCount > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}`;
       }
+      updateLockBadge();
     }
     function selectExamMc(qi, oi) { examAnswers[qi] = oi; updateExamBadges(); renderExamQuestions(); }
     function toggleExamCb(qi, oi) {
@@ -2281,7 +2356,7 @@
     function setExamShort(qi, val) {
       examAnswers[qi] = val;
       const prev = $(`exam-short-prev-${qi}`);
-      if (prev) prev.innerHTML = val.trim() ? formatMathHtml(val) : '<span class="text-slate-400 text-xs">ตัวอย่างสมการ...</span>';
+      if (prev) prev.innerHTML = String(val ?? '').trim() ? formatMathHtml(val) : '<span class="text-slate-400 text-xs">ตัวอย่างสมการ...</span>';
       updateExamBadges();
     }
     function setExamRating(qi, val) { examAnswers[qi] = val; updateExamBadges(); renderExamQuestions(); }
@@ -2289,6 +2364,30 @@
       oneByOneIdx = Math.max(0, Math.min(examQuestions.length - 1, oneByOneIdx + delta));
       renderExamQuestions();
       if ($('exam-scroll-area')) $('exam-scroll-area').scrollTop = 0;
+    }
+
+    // ตัวควบคุมโหมดโฟกัสแยกส่วน (รองรับทั้ง Pointer Lock, เมาส์ปกติ และสัมผัสบนมือถือ)
+    const isFocusPartitionActive = () => Boolean(isExamActive && activeExam?.antiLeakMode === 'focus-partition');
+    function setFocusedPart(partEl) {
+      const nextKey = partEl?.dataset?.focusKey || null;
+      if (nextKey === activeFocusPartKey && (!partEl || partEl.classList.contains('is-focused'))) return;
+      document.querySelectorAll('#exam-scroll-area .focus-part.is-focused').forEach(el => el.classList.remove('is-focused'));
+      activeFocusPartKey = nextKey;
+      if (partEl) partEl.classList.add('is-focused');
+    }
+    function restoreFocusedPart() {
+      if (!activeFocusPartKey || !isFocusPartitionActive()) return;
+      const el = document.querySelector(`#exam-scroll-area .focus-part[data-focus-key="${activeFocusPartKey}"]`);
+      if (el) el.classList.add('is-focused');
+    }
+    function updateFocusFromPoint(x, y) {
+      if (!isFocusPartitionActive()) return;
+      if (isMathOpen || isConfirmOpen || isLightboxOpen || isCheatOpen || isShieldOpen || isFsExpanding || isHoldingEsc) {
+        setFocusedPart(null);
+        return;
+      }
+      const el = document.elementFromPoint(x, y);
+      setFocusedPart(el?.closest?.('#exam-scroll-area .focus-part') || null);
     }
 
     function renderExamQuestions() {
@@ -2314,41 +2413,50 @@
           inputHtml = `<div class="space-y-2.5">${q.options.map((opt, oi) => {
             const checked = isCb ? (Array.isArray(ans) && ans.includes(oi)) : ans === oi;
             const oImg = opt.image ? `<div class="mt-2"><img src="${opt.image}" alt="ภาพตัวเลือก" onclick="event.preventDefault(); event.stopPropagation(); openImageLightbox(this.src,'รูปภาพตัวเลือกข้อ ${qi + 1}.${oi + 1}')" class="exam-img-trigger max-h-40 rounded-xl border border-slate-200 bg-white" /><span class="inline-block text-[11px] text-indigo-600 font-semibold mt-0.5">🔍 ดูเต็มจอ</span></div>` : '';
-            return `<label class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${checked ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}">
-              <input type="${isCb ? 'checkbox' : 'radio'}" name="exam-q-${qi}" ${checked ? 'checked' : ''} onchange="${isCb ? `toggleExamCb(${qi},${oi})` : `selectExamMc(${qi},${oi})`}" class="exam-choice-input accent-indigo-600" />
-              <div class="flex-1 min-w-0 exam-content-text text-slate-800">${formatMathHtml(opt.text)}${oImg}</div>
+            return `<label data-focus-key="q-${qi}-opt-${oi}" class="focus-part flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${checked ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}">
+              <div class="focus-blur-target flex items-start gap-3 w-full">
+                <input type="${isCb ? 'checkbox' : 'radio'}" name="exam-q-${qi}" ${checked ? 'checked' : ''} onchange="${isCb ? `toggleExamCb(${qi},${oi})` : `selectExamMc(${qi},${oi})`}" class="exam-choice-input accent-indigo-600" />
+                <div class="flex-1 min-w-0 exam-content-text text-slate-800">${formatMathHtml(opt.text)}${oImg}</div>
+              </div>
             </label>`;
           }).join('')}</div>`;
         } else if (q.type === 'short_answer') {
           const val = String(ans ?? '');
-          inputHtml = `<div class="space-y-2">
-            <div class="flex flex-wrap gap-2">
-              <input id="exam-short-${qi}" type="text" value="${esc(val)}" ${isMobile() ? 'readonly' : ''} placeholder="พิมพ์คำตอบของคุณ..." oninput="setExamShort(${qi}, this.value)" onclick="if(isMobile()) openMathKeyboard(this, v=>setExamShort(${qi}, v))" class="exam-content-input flex-1 min-w-[180px] px-4 py-3 rounded-2xl border border-slate-300 bg-white outline-none focus:border-indigo-500" />
-              <button type="button" onclick="openMathKeyboard($('exam-short-${qi}'), v=>setExamShort(${qi}, v))" class="px-4 py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shrink-0">∑ แป้นพิมพ์ในแอป</button>
+          inputHtml = `<div data-focus-key="ans-${qi}" class="focus-part rounded-2xl border border-transparent p-2">
+            <div class="focus-blur-target space-y-2">
+              <div class="flex flex-wrap gap-2">
+                <input id="exam-short-${qi}" type="text" value="${esc(val)}" ${isMobile() ? 'readonly' : ''} placeholder="พิมพ์คำตอบของคุณ..." oninput="setExamShort(${qi}, this.value)" onclick="if(isMobile()) openMathKeyboard(this, v=>setExamShort(${qi}, v))" class="exam-content-input flex-1 min-w-[180px] px-4 py-3 rounded-2xl border border-slate-300 bg-white outline-none focus:border-indigo-500" />
+                <button type="button" onclick="openMathKeyboard($('exam-short-${qi}'), v=>setExamShort(${qi}, v))" class="px-4 py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shrink-0">∑ แป้นพิมพ์ในแอป</button>
+              </div>
+              <div id="exam-short-prev-${qi}" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 exam-content-text">${val.trim() ? formatMathHtml(val) : '<span class="text-slate-400 text-xs">ตัวอย่างสมการ...</span>'}</div>
             </div>
-            <div id="exam-short-prev-${qi}" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 exam-content-text">${val.trim() ? formatMathHtml(val) : '<span class="text-slate-400 text-xs">ตัวอย่างสมการ...</span>'}</div>
           </div>`;
         } else {
           const vals = [];
           for (let v = q.min; v <= q.max; v++) vals.push(v);
-          inputHtml = `<div class="space-y-2">
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              ${vals.map(v => {
-                const active = q.scaleStyle === 'star' ? (ans !== undefined && v <= Number(ans)) : ans === v;
-                return `<button type="button" onclick="setExamRating(${qi},${v})" class="min-w-[46px] px-3 py-2.5 rounded-2xl border font-bold transition exam-content-text ${active ? (q.scaleStyle === 'star' ? 'bg-amber-400 border-amber-500 text-white shadow' : 'bg-indigo-600 border-indigo-600 text-white shadow') : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400'}">${q.scaleStyle === 'star' ? `★ ${v}` : v}</button>`;
-              }).join('')}
+          inputHtml = `<div data-focus-key="ans-${qi}" class="focus-part rounded-2xl border border-transparent p-2">
+            <div class="focus-blur-target space-y-2">
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                ${vals.map(v => {
+                  const active = q.scaleStyle === 'star' ? (ans !== undefined && v <= Number(ans)) : ans === v;
+                  return `<button type="button" onclick="setExamRating(${qi},${v})" class="min-w-[46px] px-3 py-2.5 rounded-2xl border font-bold transition exam-content-text ${active ? (q.scaleStyle === 'star' ? 'bg-amber-400 border-amber-500 text-white shadow' : 'bg-indigo-600 border-indigo-600 text-white shadow') : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400'}">${q.scaleStyle === 'star' ? `★ ${v}` : v}</button>`;
+                }).join('')}
+              </div>
+              <div class="flex justify-between text-xs text-slate-500 px-1"><span>${esc(q.minLabel)}</span><span>${esc(q.maxLabel)}</span></div>
             </div>
-            <div class="flex justify-between text-xs text-slate-500 px-1"><span>${esc(q.minLabel)}</span><span>${esc(q.maxLabel)}</span></div>
           </div>`;
         }
         return `<article class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div class="flex items-start gap-3">
             <span class="shrink-0 px-2.5 py-1 rounded-xl bg-indigo-600 text-white text-xs font-bold mt-0.5">${qi + 1}</span>
-            <div class="flex-1 min-w-0 exam-content-text font-medium text-slate-900">${formatMathHtml(q.text)}${qImgHtml}</div>
+            <div data-focus-key="q-${qi}" class="focus-part flex-1 min-w-0 rounded-2xl border border-transparent bg-slate-50/40 p-2.5 -mt-1.5">
+              <div class="focus-blur-target exam-content-text font-medium text-slate-900">${formatMathHtml(q.text)}${qImgHtml}</div>
+            </div>
           </div>
           ${inputHtml}
         </article>`;
       }).join('');
+      restoreFocusedPart();
       updateExamBadges();
     }
 
@@ -2648,6 +2756,10 @@
       }
       c.style.transform = `translate3d(${Math.round(cursorX)}px, ${Math.round(cursorY)}px, 0)`;
       const el = document.elementFromPoint(cursorX, cursorY);
+      if (isFocusPartitionActive()) {
+        const anyModal = isMathOpen || isConfirmOpen || isLightboxOpen || isCheatOpen || isShieldOpen || isFsExpanding || isHoldingEsc;
+        setFocusedPart(anyModal ? null : (el?.closest?.('#exam-scroll-area .focus-part') || null));
+      }
       const hoverTarget = el?.closest?.('button, label, input, select, textarea, a') || null;
       if (lastHovered !== hoverTarget) {
         if (lastHovered) lastHovered.classList.remove('v-hover');
@@ -2679,6 +2791,11 @@
       unfocusedSince = 0;
       lastBlurAt = 0;
       sawFocusBack = false;
+      activeFocusPartKey = null;
+      const useFocus = activeExam.antiLeakMode === 'focus-partition';
+      document.body.classList.toggle('exam-focus-partition', useFocus);
+      useFocus ? showEl($('exam-focus-badge'), 'inline-block') : hideEl($('exam-focus-badge'));
+      useFocus ? showEl($('exam-focus-banner'), 'block') : hideEl($('exam-focus-banner'));
       if (window.screen?.isExtended) addSoftSignal('เชื่อมต่อมากกว่า 1 หน้าจอขณะเริ่มสอบ', 15);
       document.body.classList.add('exam-locked');
       setNativeSecure(activeExam.enableBlackoutShield !== false);
@@ -2693,15 +2810,31 @@
       $('exam-title-display').textContent = `${activeExam.code} — ${activeExam.title}`;
       $('exam-student-display').textContent = `${examStudent.name} (${examStudent.id})`;
       const desc = $('exam-desc-display');
-      if (activeExam.description) { desc.textContent = activeExam.description; showEl(desc, 'block'); }
-      else hideEl(desc);
+      if (activeExam.description) {
+        if (useFocus) {
+          desc.dataset.focusKey = 'desc';
+          desc.classList.add('focus-part');
+          desc.innerHTML = `<div class="focus-blur-target">${esc(activeExam.description)}</div>`;
+        } else {
+          desc.classList.remove('focus-part');
+          desc.removeAttribute('data-focus-key');
+          desc.textContent = activeExam.description;
+        }
+        showEl(desc, 'block');
+      } else {
+        desc.classList.remove('focus-part');
+        desc.removeAttribute('data-focus-key');
+        hideEl(desc);
+      }
+
+      baseW = innerWidth; baseH = innerHeight; baseOuterW = outerWidth; baseOuterH = outerHeight; baseDpr = devicePixelRatio || 1;
+      examGraceUntil = Date.now() + 900;
+      try { history.pushState({ examActive: true }, '', location.href); } catch {}
 
       renderExamQuestions();
       startExamClock();
-      startWatchdog();
       startDomObserver();
-      baseW = innerWidth; baseH = innerHeight; baseOuterW = outerWidth; baseOuterH = outerHeight; baseDpr = devicePixelRatio || 1;
-      try { history.pushState({ examActive: true }, '', location.href); } catch {}
+      startWatchdog();
       updateLockBadge();
     }
 
@@ -2888,6 +3021,7 @@
       isCheatOpen = true;
       lastCheatAt = now;
       sawFocusBack = false;
+      setFocusedPart(null);
       clearFsExpandTimers();
       isFsExpanding = false;
       hideFsExpandingOverlay();
@@ -2940,6 +3074,7 @@
       if (isHoldingEsc || !isExamActive || isSubmitting) return;
       isHoldingEsc = true;
       escStartAt = Date.now();
+      setFocusedPart(null);
       setBlackout(true);
       showEl($('esc-countdown-overlay'), 'flex');
       $('esc-countdown-number').textContent = ESC_HOLD_SEC.toFixed(1);
@@ -2993,7 +3128,12 @@
       if (watchdogTimer) { clearInterval(watchdogTimer); watchdogTimer = null; }
       if (domObserver) { domObserver.disconnect(); domObserver = null; }
       document.documentElement.classList.remove('exam-blackout');
-      document.body.classList.remove('exam-locked', 'pointer-lock-active', 'pointer-lock-pending', 'exam-blackout', 'cheat-modal-open');
+      document.body.classList.remove('exam-locked', 'pointer-lock-active', 'pointer-lock-pending', 'exam-blackout', 'cheat-modal-open', 'exam-focus-partition');
+      activeFocusPartKey = null;
+      hideEl($('exam-focus-badge'));
+      hideEl($('exam-focus-banner'));
+      const desc = $('exam-desc-display');
+      if (desc) { desc.classList.remove('focus-part'); desc.removeAttribute('data-focus-key'); }
       const themeMeta = $('meta-theme-color');
       if (themeMeta) themeMeta.setAttribute('content', '#f8fafc');
       unlockKeyboard();
@@ -3124,7 +3264,11 @@
       }
     });
     document.addEventListener('mousemove', e => {
-      if (!isExamActive || !isPointerLocked()) return;
+      if (!isExamActive) return;
+      if (!isPointerLocked()) {
+        if (isFocusPartitionActive() && !isMobile()) updateFocusFromPoint(e.clientX, e.clientY);
+        return;
+      }
       const vc = $('virtual-cursor');
       if (!isFsExpanding && vc && (vc.hidden || vc.classList.contains('is-hidden'))) {
         document.body.classList.add('pointer-lock-active');
@@ -3168,7 +3312,9 @@
       }
     });
     document.documentElement.addEventListener('mouseleave', () => {
-      if (!isExamActive || isSubmitting || isMobile() || Date.now() <= examGraceUntil || isCheatOpen || isShieldOpen) return;
+      if (!isExamActive || isSubmitting || isMobile()) return;
+      if (isFocusPartitionActive()) setFocusedPart(null);
+      if (Date.now() <= examGraceUntil || isCheatOpen || isShieldOpen) return;
       if (!isPointerLocked() && !plBypassed) {
         setBlackout(true);
         handleViolation('ตรวจพบการเลื่อนเมาส์ออกนอกหน้าต่างสอบ', 'normal');
@@ -3228,6 +3374,7 @@
     });
     window.addEventListener('blur', () => {
       if (!isExamActive || isSubmitting || Date.now() <= examGraceUntil) return;
+      if (isFocusPartitionActive()) setFocusedPart(null);
       if (isMobile() && !document.hidden && (isTypingElementActive() || isMathOpen || Date.now() < mobileKbGraceUntil)) {
         markInputActivity();
         return;
@@ -3245,25 +3392,29 @@
             externalTakeover ? 'external_app' : 'normal'
           );
         }
-      }, isMobile() ? 180 : 50);
+      }, 180);
     });
-    document.addEventListener('touchstart', e => {
-      if (!isExamActive || isSubmitting || !isMobile()) return;
-      if (e.touches && e.touches.length >= 3) {
+    document.addEventListener('click', e => {
+      if (!isExamActive || !isFocusPartitionActive() || !isMobile()) return;
+      if (isMathOpen || isConfirmOpen || isLightboxOpen || isCheatOpen || isShieldOpen) return;
+      const inScroll = e.target?.closest?.('#exam-scroll-area');
+      if (!inScroll) return;
+      const part = e.target?.closest?.('.focus-part');
+      if (!part) { setFocusedPart(null); return; }
+      if (part.dataset.focusKey !== activeFocusPartKey) {
         e.preventDefault();
-        triggerScreenshotBlock('ท่าทางแคปหน้าจอ 3 นิ้ว');
+        e.stopPropagation();
+        setFocusedPart(part);
       }
-    }, { passive: false, capture: true });
-    document.addEventListener('touchmove', e => {
-      if (!isExamActive || isSubmitting || !isMobile()) return;
-      if (e.touches && e.touches.length >= 3) {
-        e.preventDefault();
-        triggerScreenshotBlock('ท่าทางแคปหน้าจอ 3 นิ้ว');
-      } else if (e.touches && e.touches.length >= 2) {
-        e.preventDefault();
+    }, true);
+    document.addEventListener('focusin', e => {
+      if (!isExamActive) return;
+      if (['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)) markInputActivity();
+      if (isFocusPartitionActive()) {
+        const part = e.target?.closest?.('#exam-scroll-area .focus-part');
+        if (part) setFocusedPart(part);
       }
-    }, { passive: false, capture: true });
-    document.addEventListener('focusin', e => { if (isExamActive && ['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)) markInputActivity(); }, true);
+    }, true);
     document.addEventListener('focusout', e => { if (isExamActive && ['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)) markInputActivity(); }, true);
     window.visualViewport?.addEventListener('resize', () => {
       if (!isExamActive || !isMobile()) return;
