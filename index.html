@@ -29,6 +29,8 @@
     }
     :fullscreen, :-webkit-full-screen { background: #f8fafc; }
     body.pointer-lock-active, body.pointer-lock-active * { cursor: none !important; }
+    body.pointer-lock-pending, body.pointer-lock-pending * { cursor: none !important; }
+    body.pointer-lock-pending #exam-workspace { pointer-events: none !important; }
     #virtual-cursor { position: fixed; top: 0; left: 0; width: 24px; height: 24px; pointer-events: none; z-index: 10050; transform: translate3d(-100px, -100px, 0); will-change: transform; filter: drop-shadow(0 2px 4px rgba(15,23,42,.35)); }
     .v-hover { outline: 2px solid #4f46e5 !important; outline-offset: 2px; }
     .math-key-btn { min-height: 40px; transition: transform .08s ease; }
@@ -492,16 +494,26 @@
     <div class="text-neutral-600 text-xs tracking-widest uppercase">Protected Screen</div>
   </div>
 
-  <div id="pointer-lock-shield" class="is-hidden fixed inset-0 bg-slate-950 z-[9600] flex items-center justify-center p-4" hidden style="display:none;" data-exam-internal="1">
+  <!-- ม่านกันเมาส์หลุดระหว่างขยายเต็มจอและรอเบราว์เซอร์ยืนยัน Pointer Lock -->
+  <div id="fs-expanding-overlay" class="is-hidden fixed inset-0 bg-slate-950/95 z-[9550] flex items-center justify-center p-4 select-none" hidden style="display:none;" data-exam-internal="1">
+    <div class="bg-slate-900 border border-slate-700 text-white max-w-sm w-full rounded-3xl shadow-2xl p-6 text-center space-y-3">
+      <div class="w-9 h-9 mx-auto rounded-full border-2 border-indigo-400 border-t-transparent animate-spin"></div>
+      <div class="text-sm font-bold">กำลังขยายเต็มจอและล็อกเมาส์...</div>
+      <div id="fs-expanding-timer" class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums bg-slate-800 text-indigo-300">⏱ 00:00</div>
+      <p class="text-[11px] text-slate-400">กรุณารอสักครู่ ระบบกำลังตรึงพื้นที่หน้าจอ</p>
+    </div>
+  </div>
+
+  <div id="pointer-lock-shield" onclick="if(!event.target.closest('#pointer-lock-fallback-btn')) handlePointerLockShieldClick()" class="is-hidden fixed inset-0 bg-slate-950 z-[9600] flex items-center justify-center p-4 cursor-pointer" hidden style="display:none;" data-exam-internal="1">
     <div id="pointer-lock-shield-box" class="bg-white max-w-md w-full rounded-3xl shadow-2xl p-6 text-center space-y-4">
       <div class="flex justify-center gap-2">
         <span id="pointer-lock-env-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">โหมดปลอดภัย</span>
         <span id="pointer-lock-timer" class="px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums bg-indigo-50 text-indigo-700">⏱ 00:00</span>
       </div>
       <h3 class="text-lg font-bold text-slate-900">ล็อกพื้นที่หน้าจอเพื่อทำข้อสอบต่อ</h3>
-      <p id="pointer-lock-hint" class="text-xs text-slate-600">คลิกปุ่มด้านล่างเพื่อเข้าโหมดเต็มหน้าจอและล็อกเมาส์ในพื้นที่สอบ</p>
-      <button id="pointer-lock-retry-btn" type="button" onclick="handlePointerLockShieldClick()" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">ล็อกหน้าจอและทำข้อสอบต่อ</button>
-      <button id="pointer-lock-fallback-btn" type="button" onclick="enableFallbackMouseBoundary()" class="is-hidden w-full py-2 rounded-2xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-semibold" hidden style="display:none;">ใช้โหมดพรีวิวสำรอง</button>
+      <p id="pointer-lock-hint" class="text-xs text-slate-600">คลิกพื้นที่ใดก็ได้บนหน้าจอหรือปุ่มด้านล่างเพื่อเข้าโหมดเต็มหน้าจอและล็อกเมาส์</p>
+      <button id="pointer-lock-retry-btn" type="button" onclick="event.stopPropagation(); handlePointerLockShieldClick()" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">ล็อกหน้าจอและทำข้อสอบต่อ</button>
+      <button id="pointer-lock-fallback-btn" type="button" onclick="event.stopPropagation(); enableFallbackMouseBoundary()" class="is-hidden w-full py-2 rounded-2xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-semibold" hidden style="display:none;">ใช้โหมดพรีวิวสำรอง</button>
     </div>
   </div>
 
@@ -623,6 +635,8 @@
     let watchdogTimer = null, unfocusedTicks = 0, unfocusedSince = 0, lastShotAt = 0, shotBlackoutTimer = null;
     let escTimer = null, escStartedAt = 0, lastEscUpAt = 0;
     let hasFs = false, hasPL = false, plBypassed = false, pendingAutoPL = false;
+    let isFsExpanding = false, fsRejectedInIframe = false, plRequestInFlight = false;
+    let fsExpandDeadlineTimer = null, fsSettleTimer = null, plRetryTimers = [];
     let plTransUntil = 0, plCooldownUntil = 0, examGraceUntil = 0, mobileKbGraceUntil = 0;
     let examStartAt = 0, examEndsAt = 0, examClockTimer = null;
     let baseW = 0, baseH = 0, wakeLock = null, domObserver = null;
@@ -633,7 +647,7 @@
     const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && innerWidth < 1024);
     const isIframe = () => { try { return self !== top; } catch { return true; } };
-
+    const isPointerLocked = () => Boolean(document.pointerLockElement);
     function showEl(el, display = 'block') {
       if (!el) return;
       el.classList.remove('is-hidden');
@@ -647,7 +661,10 @@
       el.style.display = 'none';
     }
     function hideAllModals() {
-      ['privacy-curtain','pointer-lock-shield','esc-countdown-overlay','cheat-modal','math-keyboard-modal','confirm-modal','image-lightbox-modal','virtual-cursor'].forEach(id => hideEl($(id)));
+      clearFsExpandTimers();
+      isFsExpanding = false;
+      document.body.classList.remove('pointer-lock-pending');
+      ['privacy-curtain','fs-expanding-overlay','pointer-lock-shield','esc-countdown-overlay','cheat-modal','math-keyboard-modal','confirm-modal','image-lightbox-modal','virtual-cursor'].forEach(id => hideEl($(id)));
       isMathOpen = isConfirmOpen = isCheatOpen = isShieldOpen = isLightboxOpen = false;
     }
     function navigate(viewId) {
@@ -678,7 +695,13 @@
       btn.className = `px-5 py-2 rounded-xl text-white text-sm font-semibold ${danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-600 hover:bg-indigo-700'}`;
       isExamActive ? showEl($('confirm-modal-timer'), 'inline-flex') : hideEl($('confirm-modal-timer'));
       showEl($('confirm-modal'), 'flex');
-      if (isExamActive && document.pointerLockElement === document.body) syncCursorToActiveBox(true);
+      if (isExamActive && isPointerLocked()) syncCursorToActiveBox(true);
+    }
+    function closeConfirmModal() {
+      isConfirmOpen = false;
+      confirmCb = null;
+      hideEl($('confirm-modal'));
+      if (isExamActive && isPointerLocked()) syncCursorToActiveBox(false);
     }
     function closeConfirmModal() {
       isConfirmOpen = false;
@@ -749,7 +772,14 @@
       applyLightboxZoom();
       isExamActive ? showEl($('lightbox-timer'), 'inline-flex') : hideEl($('lightbox-timer'));
       showEl($('image-lightbox-modal'), 'flex');
-      if (isExamActive && document.pointerLockElement === document.body) syncCursorToActiveBox(true);
+      if (isExamActive && isPointerLocked()) syncCursorToActiveBox(true);
+    }
+    function closeImageLightbox() {
+      if (!isLightboxOpen) return;
+      isLightboxOpen = false;
+      hideEl($('image-lightbox-modal'));
+      if ($('lightbox-img')) $('lightbox-img').src = '';
+      if (isExamActive && isPointerLocked()) syncCursorToActiveBox(false);
     }
     function closeImageLightbox() {
       if (!isLightboxOpen) return;
@@ -1802,8 +1832,14 @@
       isExamActive ? showEl($('math-kb-timer'), 'inline-flex') : hideEl($('math-kb-timer'));
       renderMathKb();
       showEl($('math-keyboard-modal'), 'flex');
-      if (isExamActive && document.pointerLockElement === document.body) syncCursorToActiveBox(true);
+      if (isExamActive && isPointerLocked()) syncCursorToActiveBox(true);
       else if (!useInAppKbOnly) $('math-kb-input').focus();
+    }
+    function closeMathKeyboard() {
+      isMathOpen = false; mathTarget = null; mathOnChange = null;
+      markInputActivity();
+      hideEl($('math-keyboard-modal'));
+      if (isExamActive && isPointerLocked()) syncCursorToActiveBox(false);
     }
     function closeMathKeyboard() {
       isMathOpen = false; mathTarget = null; mathOnChange = null;
@@ -2143,7 +2179,7 @@
     function tickExamClock() {
       if (!isExamActive || isSubmitting || !examStartAt) return;
       const now = Date.now();
-      const b = $('exam-timer-badge'), ct = $('cheat-modal-timer'), cf = $('confirm-modal-timer'), mt = $('math-kb-timer'), st = $('pointer-lock-timer'), lt = $('lightbox-timer');
+      const b = $('exam-timer-badge'), ct = $('cheat-modal-timer'), cf = $('confirm-modal-timer'), mt = $('math-kb-timer'), st = $('pointer-lock-timer'), lt = $('lightbox-timer'), ft = $('fs-expanding-timer');
       if (examEndsAt > 0) {
         const rem = Math.max(0, examEndsAt - now), txt = formatMs(rem, false);
         if (b) {
@@ -2155,6 +2191,7 @@
         if (mt) mt.textContent = `⏱ ${txt}`;
         if (st) st.textContent = `⏱ ${txt}`;
         if (lt) lt.textContent = `⏱ ${txt}`;
+        if (ft) ft.textContent = `⏱ ${txt}`;
         if (rem <= 0) { stopExamClock(); forceSubmitExam('หมดเวลาทำแบบทดสอบ (ส่งอัตโนมัติ)'); }
       } else {
         const txt = formatMs(now - examStartAt, true);
@@ -2167,6 +2204,7 @@
         if (mt) mt.textContent = `⏱ ${txt}`;
         if (st) st.textContent = `⏱ ${txt}`;
         if (lt) lt.textContent = `⏱ ${txt}`;
+        if (ft) ft.textContent = `⏱ ${txt}`;
       }
     }
     function startExamClock() {
@@ -2200,17 +2238,178 @@
     function updateLockBadge() {
       const el = $('exam-lock-badge'); if (!el) return;
       if (isMobile()) el.textContent = 'โหมดมือถือปลอดภัย';
-      else if (document.pointerLockElement === document.body) el.textContent = isKbLocked ? 'ล็อกเมาส์ + คีย์บอร์ด' : 'ล็อกเมาส์แล้ว';
+      else if (isPointerLocked()) el.textContent = isKbLocked ? 'ล็อกเมาส์ + คีย์บอร์ด' : 'ล็อกเมาส์แล้ว';
       else if (document.fullscreenElement) el.textContent = isKbLocked ? 'เต็มจอ + คีย์บอร์ด' : 'ล็อกเต็มจอแล้ว';
       else el.textContent = plBypassed ? 'โหมดพรีวิว' : 'ล็อกปลอดภัย';
     }
-    function engagePointerLock() {
+    function clearFsExpandTimers() {
+      if (fsExpandDeadlineTimer) { clearTimeout(fsExpandDeadlineTimer); fsExpandDeadlineTimer = null; }
+      if (fsSettleTimer) { clearTimeout(fsSettleTimer); fsSettleTimer = null; }
+      plRetryTimers.forEach(id => clearTimeout(id));
+      plRetryTimers = [];
+    }
+    function showFsExpandingOverlay() {
+      if (!isExamActive || isMobile() || plBypassed || isCheatOpen || isHoldingEsc) return;
+      document.body.classList.add('pointer-lock-pending');
+      showEl($('fs-expanding-overlay'), 'flex');
+    }
+    function hideFsExpandingOverlay() {
+      document.body.classList.remove('pointer-lock-pending');
+      hideEl($('fs-expanding-overlay'));
+    }
+    function engagePointerLock(force = false) {
       if (!isExamActive || isMobile() || plBypassed) return;
-      if (document.pointerLockElement === document.body || Date.now() < plCooldownUntil) return;
-      try { const p = document.body.requestPointerLock?.(); if (p?.catch) p.catch(() => { pendingAutoPL = true; }); } catch { pendingAutoPL = true; }
+      if (isPointerLocked()) { plRequestInFlight = false; return; }
+      if (!force && plRequestInFlight) return;
+      if (Date.now() < plCooldownUntil) return;
+      const target = document.documentElement || document.body;
+      if (!target?.requestPointerLock) { pendingAutoPL = true; return; }
+      plRequestInFlight = true;
+      const safetyTimer = setTimeout(() => { plRequestInFlight = false; }, 250);
+      const release = () => { clearTimeout(safetyTimer); plRequestInFlight = false; };
+      try {
+        const p = target.requestPointerLock();
+        if (p && typeof p.then === 'function') {
+          p.then(release).catch(() => {
+            release();
+            pendingAutoPL = true;
+          });
+        }
+      } catch {
+        release();
+        pendingAutoPL = true;
+      }
+    }
+    function completeFsExpansionSuccess() {
+      if (!isExamActive || isSubmitting) return;
+      clearFsExpandTimers();
+      isFsExpanding = false;
+      pendingAutoPL = false;
+      hideFsExpandingOverlay();
+      hidePointerLockShield();
+      document.body.classList.add('pointer-lock-active');
+      showEl($('virtual-cursor'), 'block');
+      baseW = innerWidth;
+      baseH = innerHeight;
+      if (!isCheatOpen && !isHoldingEsc && !document.hidden) setBlackout(false);
+      syncCursorToActiveBox(true);
+      updateLockBadge();
+    }
+    function fallbackFsExpansionToShield() {
+      if (!isExamActive || isSubmitting || isMobile() || plBypassed) return;
+      clearFsExpandTimers();
+      isFsExpanding = false;
+      hideFsExpandingOverlay();
+      if (isPointerLocked() && (document.fullscreenElement || (isIframe() && fsRejectedInIframe))) {
+        completeFsExpansionSuccess();
+        return;
+      }
+      pendingAutoPL = true;
+      if (!isCheatOpen && !isHoldingEsc) {
+        setBlackout(true);
+        showPointerLockShield();
+      }
+      updateLockBadge();
+    }
+    function schedulePointerLockCheck() {
+      if (!isExamActive || isSubmitting || isMobile() || plBypassed) return;
+      if (fsSettleTimer) { clearTimeout(fsSettleTimer); fsSettleTimer = null; }
+      const readyFs = Boolean(document.fullscreenElement) || (isIframe() && fsRejectedInIframe);
+      if (isPointerLocked() && readyFs) {
+        // รอให้แอนิเมชันขยายเต็มจอนิ่งก่อนเปิดข้อสอบ (ระหว่างนี้เมาส์ถูกล็อกและซ่อนอยู่แล้ว)
+        fsSettleTimer = setTimeout(() => {
+          fsSettleTimer = null;
+          if (!isExamActive || isSubmitting) return;
+          if (isPointerLocked() && (document.fullscreenElement || (isIframe() && fsRejectedInIframe))) {
+            completeFsExpansionSuccess();
+          } else if (isFsExpanding) {
+            schedulePointerLockRetries();
+          }
+        }, 160);
+      }
+    }
+    function schedulePointerLockRetries() {
+      if (!isExamActive || isSubmitting || isMobile() || plBypassed) return;
+      plRetryTimers.forEach(id => clearTimeout(id));
+      plRetryTimers = [];
+      [60, 180, 380, 700].forEach(delay => {
+        const tid = setTimeout(() => {
+          if (!isExamActive || isSubmitting || !isFsExpanding || isMobile() || plBypassed) return;
+          if (isPointerLocked()) { schedulePointerLockCheck(); return; }
+          if (Date.now() >= plCooldownUntil) engagePointerLock(false);
+        }, delay);
+        plRetryTimers.push(tid);
+      });
+    }
+    function enterFsTransitionRetry() {
+      if (!isExamActive || isSubmitting || isMobile() || plBypassed || isCheatOpen || isHoldingEsc) return;
+      isFsExpanding = true;
+      showFsExpandingOverlay();
+      if (document.fullscreenElement || (isIframe() && fsRejectedInIframe)) {
+        schedulePointerLockRetries();
+      }
+      if (!fsExpandDeadlineTimer) {
+        fsExpandDeadlineTimer = setTimeout(() => {
+          fsExpandDeadlineTimer = null;
+          if (!isExamActive || isSubmitting || !isFsExpanding) return;
+          fallbackFsExpansionToShield();
+        }, 1400);
+      }
+    }
+    function beginFullscreenAndPointerLock(isInitialStart = false) {
+      if (!isExamActive || isSubmitting || isMobile() || plBypassed) return;
+      clearFsExpandTimers();
+      isFsExpanding = true;
+      fsRejectedInIframe = false;
+      pendingAutoPL = true;
+      plTransUntil = Date.now() + 1800;
+      if (isInitialStart) examGraceUntil = Math.max(examGraceUntil, Date.now() + 1000);
+      hidePointerLockShield();
+      showFsExpandingOverlay();
+      // ขอ Pointer Lock ทันทีในจังหวะคลิกก่อนหน้าต่างขยายเต็มจอ เพื่อไม่ให้เมาส์หลุดตั้งแต่ t=0ms
+      engagePointerLock(true);
+      let fsP = null;
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        try { fsP = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); }
+        catch { try { fsP = document.documentElement.requestFullscreen(); } catch {} }
+      } else if (document.fullscreenElement) {
+        hasFs = true;
+        if (!isKbLocked) lockKeyboard();
+        if (isPointerLocked()) schedulePointerLockCheck();
+        else schedulePointerLockRetries();
+      }
+      if (fsP && typeof fsP.then === 'function') {
+        fsP.then(() => {
+          if (!isExamActive || isSubmitting) return;
+          hasFs = true;
+          baseW = innerWidth;
+          baseH = innerHeight;
+          if (!isKbLocked) lockKeyboard();
+          if (isPointerLocked()) schedulePointerLockCheck();
+          else schedulePointerLockRetries();
+          updateLockBadge();
+        }).catch(() => {
+          if (!isExamActive || isSubmitting) return;
+          if (isIframe()) {
+            fsRejectedInIframe = true;
+            if (isPointerLocked()) schedulePointerLockCheck();
+            else fallbackFsExpansionToShield();
+          } else {
+            fallbackFsExpansionToShield();
+          }
+          updateLockBadge();
+        });
+      }
+      fsExpandDeadlineTimer = setTimeout(() => {
+        fsExpandDeadlineTimer = null;
+        if (!isExamActive || isSubmitting || !isFsExpanding) return;
+        fallbackFsExpansionToShield();
+      }, 1600);
+      updateLockBadge();
     }
     function showPointerLockShield() {
       if (!isExamActive || isMobile() || plBypassed) return;
+      hideFsExpandingOverlay();
       isShieldOpen = true;
       isIframe() ? showEl($('pointer-lock-fallback-btn'), 'block') : hideEl($('pointer-lock-fallback-btn'));
       showEl($('pointer-lock-shield'), 'flex');
@@ -2219,15 +2418,17 @@
     function handlePointerLockShieldClick() {
       if (!isExamActive) return;
       if (Date.now() < plCooldownUntil) return showToast('รอสักครู่แล้วคลิกอีกครั้ง', 'info');
-      lockKeyboard();
-      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-        try { document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch {}
-      }
-      engagePointerLock();
-      hidePointerLockShield();
-      if (!isCheatOpen && !isHoldingEsc) setBlackout(false);
+      beginFullscreenAndPointerLock(false);
     }
-    function enableFallbackMouseBoundary() { plBypassed = true; hidePointerLockShield(); setBlackout(false); updateLockBadge(); }
+    function enableFallbackMouseBoundary() {
+      clearFsExpandTimers();
+      isFsExpanding = false;
+      plBypassed = true;
+      hideFsExpandingOverlay();
+      hidePointerLockShield();
+      setBlackout(false);
+      updateLockBadge();
+    }
 
     function getActiveCursorBox() {
       if (isConfirmOpen) return $('confirm-modal-box');
@@ -2239,11 +2440,15 @@
     }
     function updateVirtualCursorPos() {
       const c = $('virtual-cursor');
-      if (!c || document.pointerLockElement !== document.body) return;
+      if (!c || !isPointerLocked()) return;
       const box = getActiveCursorBox()?.getBoundingClientRect() || { left: 8, top: 8, right: innerWidth - 8, bottom: innerHeight - 8 };
       cursorX = Math.max(box.left + 4, Math.min(box.right - 4, cursorX));
       cursorY = Math.max(box.top + 4, Math.min(box.bottom - 4, cursorY));
       c.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+      if (isFsExpanding) {
+        if (lastHovered) { lastHovered.classList.remove('v-hover'); lastHovered = null; }
+        return;
+      }
       const el = document.elementFromPoint(cursorX, cursorY);
       const hit = el?.closest?.('button, label, input, select, textarea, a');
       if (lastHovered && lastHovered !== hit) lastHovered.classList.remove('v-hover');
@@ -2255,51 +2460,36 @@
       updateVirtualCursorPos();
     }
 
-    // เริ่มทำแบบทดสอบ — ล็อกหน้าจอทันทีในคลิกเดียวโดยไม่ต้องกดซ้ำ
+    // เริ่มทำแบบทดสอบ — ล็อกเมาส์และขยายเต็มจอทันทีในคลิกเดียวโดยไม่ให้เมาส์หลุดช่วงขยายจอ
     function startExamFlow() {
       if (!activeExam || !studentSession) return;
       if (detectHardSignals().length) return runPreChecks();
       const mob = isMobile();
-      let fsP = null;
-      if (!mob) {
-        lockKeyboard();
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          try { fsP = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch { try { fsP = document.documentElement.requestFullscreen(); } catch {} }
-        }
-      }
+      try { $('precheck-start-btn')?.blur?.(); } catch {}
+
       isExamActive = true; isSubmitting = isCheatOpen = isShieldOpen = isHoldingEsc = false;
       violationCount = 0; riskScore = 0; softSignals = []; preSoftSignals.forEach(s => addSoftSignal(s.text, s.risk));
       answerIntervals = []; lastAnswerAt = Date.now(); examAnswers = {}; oneByOneIdx = 0;
-      hasFs = Boolean(document.fullscreenElement); hasPL = false; plBypassed = false; pendingAutoPL = !mob;
-      plTransUntil = Date.now() + 1400; plCooldownUntil = 0; examGraceUntil = Date.now() + 800;
+      hasFs = Boolean(document.fullscreenElement); hasPL = isPointerLocked(); plBypassed = false; pendingAutoPL = !mob;
+      fsRejectedInIframe = false; plRequestInFlight = false;
+      plTransUntil = Date.now() + 1800; plCooldownUntil = 0; examGraceUntil = Date.now() + 1000;
       userMovedCursor = false; lastCheatAt = 0; sawFocusBack = false; unfocusedTicks = 0; unfocusedSince = 0; lastShotAt = 0;
 
       document.body.classList.add('exam-locked');
+      // เรียกล็อกเมาส์และขยายเต็มจอก่อนเรนเดอร์ข้อสอบ เพื่อป้องกันเมาส์หลุดในช่วงขยายจอ
+      if (!mob) beginFullscreenAndPointerLock(true);
+
       $('exam-title-display').textContent = `${activeExam.title} (${activeExam.code})`;
       $('exam-student-display').textContent = `${studentSession.name} • รหัส ${studentSession.id} • ครั้งที่ ${studentSession.attemptNumber}`;
       examRenderPlan = buildExamPlan(activeExam);
       navigate('view-exam');
       renderExamQuestions();
-      setBlackout(false);
-      hidePointerLockShield();
+      if (mob) { setBlackout(false); hidePointerLockShield(); }
       baseW = innerWidth; baseH = innerHeight;
       try { history.pushState({ examActive: true }, '', location.href); } catch {}
       setNativeSecure(true);
       requestWakeLock();
       startExamClock();
-
-      if (!mob) {
-        engagePointerLock();
-        if (fsP?.then) {
-          fsP.then(() => {
-            if (!isExamActive) return;
-            hasFs = true; baseW = innerWidth; baseH = innerHeight;
-            if (!isKbLocked) lockKeyboard();
-            if (document.pointerLockElement !== document.body && !plBypassed) engagePointerLock();
-            updateLockBadge();
-          }).catch(() => { if (isIframe()) plBypassed = true; updateLockBadge(); });
-        }
-      }
       updateLockBadge();
       startWatchdog();
       startDomObserver();
@@ -2328,7 +2518,7 @@
         if (now <= examGraceUntil) return;
         const mob = isMobile();
         const kbActive = mob && (isTypingElementActive() || isMathOpen || now < mobileKbGraceUntil);
-        if (document.hidden || (!document.hasFocus() && !kbActive)) {
+        if (document.hidden || (!isFsExpanding && !document.hasFocus() && !kbActive)) {
           unfocusedTicks++;
           if (!unfocusedSince) unfocusedSince = now;
           if (!isCheatOpen && unfocusedTicks >= 2) {
@@ -2340,6 +2530,11 @@
         } else {
           unfocusedTicks = 0; unfocusedSince = 0;
           if (isCheatOpen) sawFocusBack = true;
+        }
+        // อัปเดตฐานขนาดระหว่างแอนิเมชันขยายเต็มจอ เพื่อกันแจ้งเตือนย่อหน้าจอผิดพลาด
+        if (isFsExpanding) {
+          baseW = innerWidth; baseH = innerHeight;
+          return;
         }
         // บนมือถือ แป้นพิมพ์เสมือนที่เด้งขึ้นมาจะลด innerHeight โดยไม่เปลี่ยน innerWidth จึงไม่ถือว่าย่อหน้าจอ
         if (baseW && !isCheatOpen && !isHoldingEsc) {
@@ -2391,33 +2586,31 @@
       if (policy === 'warn-limit' && violationCount >= 2) return forceSubmitExam(`บังคับส่งอัตโนมัติ (เกินกำหนดครั้งที่ ${violationCount}: ${reason})`);
 
       isCheatOpen = true; lastCheatAt = now; sawFocusBack = false;
+      clearFsExpandTimers(); isFsExpanding = false; hideFsExpandingOverlay();
       closeImageLightbox(); closeMathKeyboard(); closeConfirmModal();
       setBlackout(true);
       $('cheat-modal-reason').textContent = reason;
       $('cheat-modal-count').textContent = violationCount;
       showEl($('cheat-modal'), 'flex');
-      if (document.pointerLockElement === document.body) syncCursorToActiveBox(true);
+      if (isPointerLocked()) syncCursorToActiveBox(true);
     }
     function resumeFromCheatModal() {
       if (!isExamActive) return;
       isCheatOpen = false; sawFocusBack = false; unfocusedTicks = 0; unfocusedSince = 0;
       hideEl($('cheat-modal'));
-      setBlackout(false);
-      hidePointerLockShield();
       examGraceUntil = Date.now() + 800;
-      plTransUntil = Date.now() + 1200;
-      if (!isMobile()) {
-        pendingAutoPL = true; lockKeyboard();
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          try { document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch {}
-        }
-        engagePointerLock();
+      if (isMobile()) {
+        setBlackout(false);
+        hidePointerLockShield();
+      } else {
+        beginFullscreenAndPointerLock(false);
       }
     }
 
     function startEscCountdown() {
       if (isHoldingEsc || !isExamActive || isSubmitting) return;
       isHoldingEsc = true; escStartedAt = Date.now();
+      clearFsExpandTimers(); isFsExpanding = false; hideFsExpandingOverlay();
       setBlackout(true);
       showEl($('esc-countdown-overlay'), 'flex');
       escTimer = setInterval(() => {
@@ -2459,12 +2652,12 @@
       };
       submissions.unshift(sub);
       saveSubs();
-
-      isExamActive = isSubmitting = isCheatOpen = isShieldOpen = isHoldingEsc = pendingAutoPL = false;
+      isExamActive = isSubmitting = isCheatOpen = isShieldOpen = isHoldingEsc = pendingAutoPL = isFsExpanding = false;
+      clearFsExpandTimers();
       stopExamClock(); stopEscCountdown(true);
       if (watchdogTimer) { clearInterval(watchdogTimer); watchdogTimer = null; }
       if (domObserver) { domObserver.disconnect(); domObserver = null; }
-      document.body.classList.remove('exam-locked', 'pointer-lock-active', 'exam-blackout');
+      document.body.classList.remove('exam-locked', 'pointer-lock-active', 'pointer-lock-pending', 'exam-blackout');
       unlockKeyboard(); releaseWakeLock(); setNativeSecure(false);
       hideAllModals();
       if (document.pointerLockElement) try { document.exitPointerLock(); } catch {}
@@ -2485,26 +2678,109 @@
     document.addEventListener('pointerlockchange', () => {
       if (!isExamActive) return;
       const c = $('virtual-cursor');
-      if (document.pointerLockElement === document.body) {
-        hasPL = true; pendingAutoPL = false;
+      if (isPointerLocked()) {
+        hasPL = true; plRequestInFlight = false; pendingAutoPL = false;
         hidePointerLockShield();
-        if (!isCheatOpen && !isHoldingEsc && !document.hidden) setBlackout(false);
         document.body.classList.add('pointer-lock-active');
-        showEl(c, 'block');
-        syncCursorToActiveBox(!userMovedCursor);
+        if (isFsExpanding) {
+          schedulePointerLockCheck();
+        } else {
+          if (!isCheatOpen && !isHoldingEsc && !document.hidden) setBlackout(false);
+          showEl(c, 'block');
+          syncCursorToActiveBox(!userMovedCursor);
+        }
       } else {
         document.body.classList.remove('pointer-lock-active');
         hideEl(c);
         if (lastHovered) { lastHovered.classList.remove('v-hover'); lastHovered = null; }
-        if (Date.now() < plTransUntil) { pendingAutoPL = true; updateLockBadge(); return; }
+        plRequestInFlight = false;
         if (!isMobile() && !plBypassed && hasPL) {
           if (isHoldingEsc || Date.now() - lastEscUpAt < 800) return forceSubmitExam('บังคับส่งอัตโนมัติ (ปลดล็อกเมาส์ด้วยปุ่ม ESC)');
           if (Date.now() - lastShotAt < 5000) return forceSubmitExam('บังคับส่งอัตโนมัติ (ตรวจพบแอพสกรีนช็อต)');
+        }
+        if (!isMobile() && !plBypassed && (isFsExpanding || Date.now() < plTransUntil)) {
+          pendingAutoPL = true;
+          enterFsTransitionRetry();
+          updateLockBadge();
+          return;
+        }
+        if (!isMobile() && !plBypassed && hasPL) {
           plCooldownUntil = Date.now() + 1300;
           if (!isCheatOpen) { setBlackout(true); showPointerLockShield(); }
         }
       }
       updateLockBadge();
+    });
+    document.addEventListener('pointerlockerror', () => {
+      plRequestInFlight = false;
+      if (!isExamActive || isSubmitting || isMobile() || plBypassed) return;
+      pendingAutoPL = true;
+      if (isFsExpanding || Date.now() < plTransUntil) {
+        enterFsTransitionRetry();
+      } else if (!isCheatOpen && !isHoldingEsc) {
+        setBlackout(true);
+        showPointerLockShield();
+      }
+    });
+    document.addEventListener('mousemove', e => {
+      if (!isExamActive || !isPointerLocked()) return;
+      userMovedCursor = true; cursorX += e.movementX; cursorY += e.movementY; updateVirtualCursorPos();
+    });
+    document.addEventListener('mousedown', e => {
+      if (!isExamActive || !isPointerLocked() || e.button !== 0) return;
+      e.preventDefault();
+      if (isFsExpanding) return;
+      const el = document.elementFromPoint(cursorX, cursorY);
+      const target = el?.closest?.('button, label, input, select, textarea, a') || el;
+      if (target) {
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') target.focus();
+        target.click();
+      }
+    });
+    document.addEventListener('wheel', e => {
+      if (!isExamActive || !isPointerLocked()) return;
+      const sc = isLightboxOpen ? $('lightbox-stage') : (isMathOpen ? $('math-kb-grid') : $('exam-scroll-area'));
+      if (sc) sc.scrollTop += e.deltaY;
+    }, { passive: true });
+    document.addEventListener('click', e => {
+      if (!isExamActive || isMobile() || plBypassed) return;
+      if (pendingAutoPL && !isPointerLocked() && !isCheatOpen && !isShieldOpen && Date.now() >= plCooldownUntil) {
+        cursorX = e.clientX; cursorY = e.clientY; userMovedCursor = true; engagePointerLock(true);
+      }
+    });
+    document.documentElement.addEventListener('mouseleave', () => {
+      if (!isExamActive || isSubmitting || isMobile() || Date.now() <= examGraceUntil || isCheatOpen || isShieldOpen) return;
+      if (!isPointerLocked() && !plBypassed) {
+        setBlackout(true);
+        handleViolation('ตรวจพบการเลื่อนเมาส์ออกนอกหน้าต่างสอบ', 'normal');
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!isExamActive || isSubmitting) return;
+      if (document.fullscreenElement) {
+        hasFs = true; baseW = innerWidth; baseH = innerHeight;
+        if (!isKbLocked) lockKeyboard();
+        updateLockBadge();
+        if (!isMobile() && !plBypassed) {
+          if (isPointerLocked()) schedulePointerLockCheck();
+          else schedulePointerLockRetries();
+        }
+        return;
+      }
+      updateLockBadge();
+      if (hasFs && !isMobile()) {
+        if (isHoldingEsc || Date.now() - lastEscUpAt < 1000) return forceSubmitExam('บังคับส่งอัตโนมัติ (ออกจากโหมดเต็มหน้าจอด้วยปุ่ม ESC)');
+        if (Date.now() - lastShotAt < 5000 || activeExam?.autoSubmitOnScreenshot !== false) {
+          return forceSubmitExam('บังคับส่งอัตโนมัติ (ออกจากโหมดเต็มหน้าจอระหว่างสอบ)');
+        }
+        setBlackout(true);
+        handleViolation('ตรวจพบการออกจากโหมดเต็มหน้าจอ', 'fullscreen');
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (!isExamActive || !isPointerLocked()) return;
+      if (isFsExpanding) syncCursorToActiveBox(true);
+      else updateVirtualCursorPos();
     });
     document.addEventListener('pointerlockerror', () => { if (isExamActive) pendingAutoPL = true; });
     document.addEventListener('mousemove', e => {
