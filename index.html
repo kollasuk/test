@@ -424,6 +424,501 @@
     </div>
   </section>
 
+  <!-- ==================== 3. ตรวจความพร้อมก่อนเข้าสอบ ==================== -->
+  <section id="view-precheck" class="is-hidden min-h-screen flex items-center justify-center p-4 py-8" hidden style="display:none">
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <button type="button" onclick="exitPreExamToLogin()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-colors">
+          <span>←</span> เปลี่ยนข้อมูลผู้เข้าสอบ
+        </button>
+        <span id="pre-fs-badge" class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-xs font-bold">
+          🔒 กดเพื่อล็อกเต็มจอ + เมาส์
+        </span>
+      </div>
+
+      <div class="space-y-1.5">
+        <span id="pre-quiz-code-badge" class="inline-block px-3 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-extrabold">EX-DEMO01</span>
+        <h2 id="pre-quiz-title" class="text-2xl font-bold text-slate-900">ชื่อชุดแบบทดสอบ</h2>
+        <p id="pre-student-info" class="text-sm text-slate-600 font-medium"></p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+          <div class="text-xs text-slate-500">จำนวนข้อสอบ</div>
+          <div id="pre-q-count" class="text-base sm:text-lg font-bold text-indigo-700 mt-0.5">-</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+          <div class="text-xs text-slate-500">เวลาในการทำ</div>
+          <div id="pre-time-limit" class="text-base sm:text-lg font-bold text-emerald-700 mt-0.5">-</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+          <div class="text-xs text-slate-500">สิทธิ์การเข้าสอบ</div>
+          <div id="pre-attempts" class="text-base sm:text-lg font-bold text-slate-800 mt-0.5">-</div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+        <div class="text-sm font-bold text-slate-800">🔍 ตรวจสอบความพร้อมของอุปกรณ์</div>
+        <div id="pre-device-checks" class="space-y-1.5 text-xs sm:text-sm"></div>
+      </div>
+
+      <div id="pre-ai-guard-box" class="rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-4 space-y-2 text-sm"></div>
+
+      <div class="rounded-2xl bg-indigo-50/60 border border-indigo-200 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="text-sm font-bold text-indigo-900">🔠 ปรับขนาดตัวอักษรข้อสอบ (<span id="pre-font-label">16pt</span>)</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="stepExamFontSize(-1)" class="px-3 py-1 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-800 text-xs font-bold">A−</button>
+            <button type="button" onclick="resetExamFontSize()" class="px-3 py-1 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-slate-700 text-xs font-semibold">ปกติ</button>
+            <button type="button" onclick="stepExamFontSize(1)" class="px-3 py-1 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-800 text-xs font-bold">A+</button>
+          </div>
+        </div>
+        <input id="pre-font-slider" type="range" min="16" max="28" step="1" value="16" oninput="applyExamFontSize(this.value)" class="w-full accent-indigo-600 cursor-pointer" />
+        <div id="pre-font-preview" class="exam-content-text rounded-xl bg-white border border-indigo-100 p-3 text-slate-800"></div>
+      </div>
+
+      <button id="pre-start-btn" type="button" onclick="openRulesView()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg shadow-lg shadow-emerald-200 transition-colors">
+        อ่านคำชี้แจงและระเบียบการสอบ →
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 4. คำชี้แจงและระเบียบการสอบ ==================== -->
+  <section id="view-rules" class="is-hidden min-h-screen flex items-center justify-center p-4 py-8" hidden style="display:none">
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-5">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <button type="button" onclick="backFromRulesToPrecheck()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-colors">
+          <span>←</span> กลับหน้าตรวจความพร้อม
+        </button>
+        <span id="rules-fs-badge" class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-xs font-bold">
+          🔒 กดเพื่อล็อกเต็มจอ + เมาส์
+        </span>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">คำชี้แจงและระเบียบการเข้าสอบ</h2>
+        <p id="rules-subtitle" class="text-sm text-indigo-700 font-semibold mt-1"></p>
+      </div>
+
+      <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-4 space-y-1.5">
+        <div class="text-sm font-bold text-indigo-900">📌 คำชี้แจงจากผู้สอน</div>
+        <p id="rules-teacher-desc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+      </div>
+
+      <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-2">
+        <div class="text-sm font-bold text-emerald-900">💡 คำแนะนำการใช้งานระบบสอบ</div>
+        <ul id="rules-system-guides" class="text-xs sm:text-sm text-emerald-950 list-disc pl-5 space-y-1"></ul>
+      </div>
+
+      <div class="rounded-2xl bg-rose-50 border-2 border-rose-200 p-4 space-y-2">
+        <div class="text-sm font-bold text-rose-800">🚨 พฤติกรรมที่บังคับส่งคำตอบอัตโนมัติ</div>
+        <ul id="rules-autosubmit-list" class="text-xs sm:text-sm text-rose-950 list-disc pl-5 space-y-1 font-medium"></ul>
+      </div>
+
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2">
+        <div class="text-sm font-bold text-amber-900">⚠️ ข้อห้ามและการบันทึกความเสี่ยง</div>
+        <ul id="rules-warning-list" class="text-xs sm:text-sm text-amber-950 list-disc pl-5 space-y-1"></ul>
+      </div>
+
+      <label class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 hover:border-indigo-300 cursor-pointer">
+        <input id="rules-consent-check" type="checkbox" onchange="toggleRulesConsent()" class="mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+        <span class="text-sm font-semibold text-slate-800 leading-relaxed">
+          ข้าพเจ้าได้อ่านและเข้าใจคำชี้แจง รวมถึงระเบียบการสอบทั้งหมดแล้ว และยินยอมให้ระบบบันทึกพฤติกรรมความปลอดภัยระหว่างทำแบบทดสอบ
+        </span>
+      </label>
+
+      <button id="rules-start-btn" type="button" onclick="confirmAndStartExam()" disabled class="w-full py-4 rounded-2xl bg-slate-300 text-slate-500 font-bold text-lg transition-all cursor-not-allowed">
+        เริ่มทำแบบทดสอบทันที →
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 5. ห้องสอบ ==================== -->
+  <section id="view-exam" class="is-hidden fixed inset-0 flex flex-col bg-slate-50 overflow-hidden" hidden style="display:none">
+    <!-- แถบหัวห้องสอบ -->
+    <header class="shrink-0 bg-white border-b border-slate-200 shadow-sm px-3 sm:px-5 py-2.5 z-20">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+        <div class="min-w-0">
+          <div id="exam-header-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">แบบทดสอบ</div>
+          <div id="exam-header-student" class="text-xs text-slate-500 truncate">ผู้เข้าสอบ</div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span id="exam-lock-badge" class="is-hidden hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold" hidden style="display:none">🔒 เต็มจอ + ล็อกเมาส์</span>
+          <div class="inline-flex items-center rounded-xl bg-slate-100 border border-slate-200 p-0.5">
+            <button type="button" onclick="stepExamFontSize(-1)" class="px-2 py-1 rounded-lg hover:bg-white text-xs font-bold text-slate-700" title="ลดขนาดตัวอักษร">A−</button>
+            <span id="exam-font-label" class="px-1.5 text-[11px] font-bold text-slate-600">16pt</span>
+            <button type="button" onclick="stepExamFontSize(1)" class="px-2 py-1 rounded-lg hover:bg-white text-xs font-bold text-slate-700" title="เพิ่มขนาดตัวอักษร">A+</button>
+          </div>
+          <span id="exam-progress-badge" class="px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold">ตอบแล้ว 0/0</span>
+          <div id="exam-timer-box" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-sm tabular-nums shadow-sm">
+            <span>⏱</span>
+            <span id="exam-timer-text">--:--</span>
+          </div>
+          <button type="button" onclick="openSubmitConfirm()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+            ส่งคำตอบ
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- พื้นที่ทำข้อสอบ -->
+    <main id="exam-workspace" class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-6 pb-64">
+      <div class="max-w-4xl mx-auto space-y-5">
+        <!-- ปุ่มกระโดดข้อ (เฉพาะโหมดแสดงทีละ 1 ข้อ) -->
+        <div id="exam-q-nav" class="is-hidden flex flex-wrap gap-1.5 p-3 rounded-2xl bg-white border border-slate-200 shadow-sm" hidden style="display:none"></div>
+
+        <!-- รายการข้อสอบ -->
+        <div id="exam-questions-container" class="space-y-5"></div>
+
+        <!-- ปุ่มเปลี่ยนข้อก่อนหน้า/ถัดไป -->
+        <div id="exam-pager" class="is-hidden flex items-center justify-between gap-3 pt-2" hidden style="display:none">
+          <button id="exam-prev-btn" type="button" onclick="navExamQuestion(-1)" class="px-5 py-3 rounded-2xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-sm shadow-sm">
+            ← ข้อก่อนหน้า
+          </button>
+          <span id="exam-pager-label" class="text-sm font-bold text-slate-700">ข้อที่ 1 / 1</span>
+          <button id="exam-next-btn" type="button" onclick="navExamQuestion(1)" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm">
+            ข้อถัดไป →
+          </button>
+        </div>
+
+        <!-- ปุ่มส่งคำตอบท้ายหน้า -->
+        <div class="pt-4 text-center">
+          <button type="button" onclick="openSubmitConfirm()" class="w-full sm:w-auto px-10 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-200 transition-colors">
+            📨 ส่งแบบทดสอบ
+          </button>
+        </div>
+      </div>
+
+      <!-- องค์ประกอบกับดักตรวจจับ AI Agent / Bot -->
+      <button type="button" tabindex="-1" aria-hidden="true" onclick="handleAiHoneypot()" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">Auto Answer</button>
+    </main>
+  </section>
+
+  <!-- ==================== 6. สรุปผลสอบ ==================== -->
+  <section id="view-result" class="is-hidden min-h-screen flex items-center justify-center p-4" hidden style="display:none">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 text-center space-y-5">
+      <div id="res-icon" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl bg-emerald-100 text-emerald-700">✅</div>
+      <div class="space-y-1">
+        <h2 id="res-title" class="text-2xl font-bold text-slate-900">ส่งแบบทดสอบเรียบร้อยแล้ว</h2>
+        <p id="res-subtitle" class="text-sm text-slate-500"></p>
+      </div>
+      <div id="res-reason-banner" class="is-hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs sm:text-sm font-semibold text-rose-700" hidden style="display:none"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+          <div class="text-xs text-emerald-700 font-semibold">คะแนนที่ได้</div>
+          <div id="res-score" class="text-2xl font-extrabold text-emerald-800 mt-1">0/0</div>
+        </div>
+        <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4">
+          <div class="text-xs text-indigo-700 font-semibold">คิดเป็นร้อยละ</div>
+          <div id="res-pct" class="text-2xl font-extrabold text-indigo-800 mt-1">0%</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+          <div class="text-xs text-slate-500 font-semibold">เวลาที่ใช้</div>
+          <div id="res-time" class="text-lg font-bold text-slate-800 mt-1 tabular-nums">00:00</div>
+        </div>
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4">
+          <div class="text-xs text-amber-800 font-semibold">แจ้งเตือน / ความเสี่ยง</div>
+          <div id="res-risk" class="text-lg font-bold text-amber-900 mt-1">0 ครั้ง / 0</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button type="button" onclick="openStudentLogin()" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
+          ทำชุดอื่น / สอบใหม่
+        </button>
+        <button type="button" onclick="showView('home')" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+          กลับหน้าแรก
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. เข้าสู่ระบบผู้สอน / ผู้ดูแลระบบ ==================== -->
+  <section id="view-teacher-login" class="is-hidden min-h-screen flex items-center justify-center p-4" hidden style="display:none">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8">
+      <button type="button" onclick="showView('home')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-colors mb-5">
+        <span>←</span> กลับหน้าแรก
+      </button>
+      <h2 class="text-2xl font-bold text-slate-900">เข้าสู่ระบบผู้สอน</h2>
+      <p class="text-sm text-slate-500 mt-1">จัดการชุดแบบทดสอบ ดูผลคะแนน และส่งออกรายงาน</p>
+      <form onsubmit="handleTeacherLogin(event)" class="mt-6 space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">ชื่อผู้ใช้ (Username)</label>
+          <input id="login-username" type="text" required autocomplete="username" placeholder="เช่น npwadmin" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">รหัสผ่าน (Password)</label>
+          <div class="relative">
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="กรอกรหัสผ่าน" class="w-full px-4 py-3 pr-16 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            <button type="button" id="toggle-pwd-btn" onclick="togglePasswordVisibility('login-password','toggle-pwd-btn')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-indigo-600 px-2 py-1 rounded">แสดง</button>
+          </div>
+        </div>
+        <div id="teacher-login-err" class="is-hidden text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3" hidden style="display:none"></div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md shadow-indigo-200 transition-colors">
+          เข้าสู่ระบบผู้สอน
+        </button>
+      </form>
+      <div class="mt-4 text-center text-xs text-slate-400">
+        บัญชีผู้ดูแลระบบเริ่มต้น: <span class="font-semibold text-slate-600">npwadmin</span> / <span class="font-semibold text-slate-600">npw12345</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 8. ระบบจัดการผู้สอน / ผู้ดูแลระบบ ==================== -->
+  <section id="view-teacher" class="is-hidden min-h-screen pb-24" hidden style="display:none">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">ระบบจัดการแบบทดสอบผู้สอน</h2>
+          <p id="teacher-welcome" class="text-xs text-slate-500 font-medium"></p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" data-tab="quizzes" onclick="switchTeacherTab('quizzes')" class="t-tab px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm">📚 ชุดแบบทดสอบ</button>
+          <button id="tab-btn-editor" type="button" data-tab="editor" onclick="handleEditorTabClick()" class="t-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">➕ สร้างชุดข้อสอบ</button>
+          <button type="button" data-tab="results" onclick="switchTeacherTab('results')" class="t-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">📊 ผลสอบ &amp; รายงาน</button>
+          <button id="tab-btn-users" type="button" data-tab="users" onclick="switchTeacherTab('users')" class="is-hidden t-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" hidden style="display:none">👥 จัดการผู้สอน</button>
+          <button type="button" onclick="logoutTeacher()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm">ออกจากระบบ</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      <!-- แท็บ 1: รายการชุดข้อสอบ -->
+      <div id="teacher-tab-quizzes" class="space-y-4">
+        <div class="flex items-center justify-between gap-3 flex-wrap bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="quizzes-heading" class="text-lg font-bold text-slate-900">รายการชุดแบบทดสอบ</h3>
+              <span id="quizzes-count-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">0 ชุด</span>
+            </div>
+            <p id="quizzes-subheading" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <button type="button" onclick="openQuizEditor(null)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+            ➕ สร้างชุดแบบทดสอบใหม่
+          </button>
+        </div>
+        <div id="quizzes-list" class="grid md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- แท็บ 2: สร้าง/แก้ไขชุดข้อสอบ -->
+      <div id="teacher-tab-editor" class="is-hidden space-y-5" hidden style="display:none">
+        <div class="flex items-center justify-between gap-3 flex-wrap bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+          <h3 id="editor-heading" class="text-lg font-bold text-slate-900">สร้างชุดแบบทดสอบใหม่</h3>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="editor-new-btn" type="button" onclick="openQuizEditor(null)" class="is-hidden px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" hidden style="display:none">➕ สร้างชุดใหม่</button>
+            <button type="button" onclick="saveCurrentQuiz()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">💾 บันทึกชุดแบบทดสอบ</button>
+          </div>
+        </div>
+
+        <!-- ข้อมูลทั่วไปของชุดข้อสอบ -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <h4 class="text-base font-bold text-slate-900">1. ข้อมูลชุดแบบทดสอบ</h4>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อชุดแบบทดสอบ *</label>
+              <input id="q-title" type="text" placeholder="เช่น แบบทดสอบกลางภาค วิชาคณิตศาสตร์" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">รหัสชุดสอบ (เว้นว่างเพื่อสุ่ม)</label>
+              <input id="q-code" type="text" placeholder="เช่น EX-MATH01" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">เวลา (นาที, 0=ไม่จำกัด)</label>
+                <input id="q-time" type="number" min="0" value="30" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">จำนวนครั้งที่ทำได้</label>
+                <input id="q-attempts" type="number" min="1" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">คำชี้แจงสำหรับนักเรียน</label>
+            <textarea id="q-desc" rows="2" placeholder="ระบุคำชี้แจงก่อนเริ่มทำแบบทดสอบ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+          </div>
+        </div>
+
+        <!-- ตั้งค่าการแสดงผลและความปลอดภัย -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <h4 class="text-base font-bold text-slate-900">2. การแสดงผลและความปลอดภัย</h4>
+          <div class="grid sm:grid-cols-3 gap-3 text-sm">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input id="q-one-per-page" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+              <span class="font-medium text-slate-700">แสดงข้อสอบทีละ 1 ข้อ</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input id="q-shuffle-q" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+              <span class="font-medium text-slate-700">สุ่มลำดับข้อคำถาม</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input id="q-shuffle-opt" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+              <span class="font-medium text-slate-700">สุ่มลำดับตัวเลือก</span>
+            </label>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3 text-sm">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">โหมดพรางข้อมูล (Anti-Leak)</label>
+              <select id="q-antileak" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="off">ปกติ (แสดงชัดทั้งหมด)</option>
+                <option value="partition">โหมดโฟกัสแยกส่วน (เบลอโจทย์/ตัวเลือก)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">นโยบายเมื่อฝ่าฝืนระเบียบ</label>
+              <select id="q-policy" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="modal">ขึ้นป๊อบอัพจำกัดเมาส์ (เตือนครบกำหนดค่อยส่ง)</option>
+                <option value="autosubmit">บังคับส่งคำตอบอัตโนมัติทันที</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">จำนวนเตือนสูงสุดก่อนบังคับส่ง</label>
+              <input id="q-max-viol" type="number" min="1" value="3" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-rose-50/60 border border-rose-200 cursor-pointer">
+              <input id="q-autosubmit-ss" type="checkbox" checked class="w-4 h-4 accent-rose-600" />
+              <span class="font-medium text-slate-800">กดสกรีนช็อต / แคปหน้าจอ = บังคับส่งทันที</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-rose-50/60 border border-rose-200 cursor-pointer">
+              <input id="q-block-ai-agent" type="checkbox" checked class="w-4 h-4 accent-rose-600" />
+              <span class="font-medium text-slate-800">บล็อก AI Agent / WebDriver / บอทอัตโนมัติ</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input id="q-blackout" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+              <span class="font-medium text-slate-800">ตัดจอดำทันทีเมื่อหน้าต่างสอบเสียโฟกัส</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input id="q-mobile-strict" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+              <span class="font-medium text-slate-800">มือถือ: สลับแอปหรือกดปุ่มโฮม = บังคับส่งทันที</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- คำนำหน้าและรายชื่อผู้มีสิทธิ์สอบ -->
+        <div class="grid lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-base font-bold text-slate-900">3. ตัวเลือกคำนำหน้าชื่อ</h4>
+              <button type="button" onclick="resetPrefixTags()" class="text-xs font-semibold text-indigo-600 hover:underline">คืนค่าเริ่มต้น</button>
+            </div>
+            <div id="editor-prefix-tags" class="flex flex-wrap gap-2"></div>
+            <div class="flex gap-2">
+              <input id="new-prefix-input" type="text" placeholder="เพิ่มคำนำหน้า เช่น ว่าที่ร้อยตรี" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <button type="button" onclick="addPrefixTag()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ เพิ่ม</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="q-use-whitelist" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+                <span class="text-base font-bold text-slate-900">4. จำกัดสิทธิ์เฉพาะรหัสนักเรียนในรายชื่อ</span>
+              </label>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="exportWhitelistExcel()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">⬇ แม่แบบ/ส่งออก</button>
+                <label class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer">⬆ นำเข้า Excel<input type="file" accept=".xlsx,.xls,.csv" onchange="importWhitelistExcel(event)" class="hidden" /></label>
+              </div>
+            </div>
+            <div class="grid grid-cols-12 gap-1.5">
+              <input id="wl-id" type="text" placeholder="รหัสนักเรียน*" class="col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="wl-prefix" type="text" placeholder="คำนำหน้า" class="col-span-2 px-2.5 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="wl-fname" type="text" placeholder="ชื่อ" class="col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="wl-lname" type="text" placeholder="นามสกุล" class="col-span-2 px-2.5 py-2 rounded-xl border border-slate-300 text-xs" />
+              <button type="button" onclick="addWhitelistStudent()" class="col-span-2 px-2 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ เพิ่ม</button>
+            </div>
+            <div class="max-h-40 overflow-y-auto custom-scroll rounded-xl border border-slate-200">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr><th class="p-2">รหัส</th><th class="p-2">คำนำหน้า</th><th class="p-2">ชื่อ</th><th class="p-2">นามสกุล</th><th class="p-2 text-right">ลบ</th></tr>
+                </thead>
+                <tbody id="whitelist-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- จัดการข้อคำถาม -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h4 class="text-base font-bold text-slate-900">5. รายการข้อคำถาม (<span id="editor-q-count">0</span> ข้อ)</h4>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="exportQuestionsExcel()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">⬇ ส่งออก/แม่แบบ Excel</button>
+              <label class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer">⬆ นำเข้าข้อสอบ Excel<input type="file" accept=".xlsx,.xls,.csv" onchange="importQuestionsExcel(event)" class="hidden" /></label>
+            </div>
+          </div>
+
+          <div id="editor-questions-list" class="space-y-4"></div>
+
+          <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="addEditorQuestion('mc')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-bold">+ ปรนัย (1 คำตอบ)</button>
+              <button type="button" onclick="addEditorQuestion('cb')" class="px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-800 text-xs font-bold">+ เลือกหลายข้อ</button>
+              <button type="button" onclick="addEditorQuestion('short')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold">+ คำตอบสั้น / สมการ</button>
+              <button type="button" onclick="addEditorQuestion('rating')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold">+ เรทติ้งสเกล</button>
+            </div>
+            <button type="button" onclick="saveCurrentQuiz()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md">
+              💾 บันทึกชุดแบบทดสอบ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- แท็บ 3: ผลสอบและรายงาน -->
+      <div id="teacher-tab-results" class="is-hidden space-y-5" hidden style="display:none">
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="text-lg font-bold text-slate-900">รายงานผลคะแนนและพฤติกรรมความปลอดภัย</h3>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-reset-results-top" type="button" onclick="resetFilteredOrAllSubmissions()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">🔄 รีเซตผล/ครั้ง</button>
+              <button type="button" onclick="exportResultsCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">⬇ ส่งออก CSV</button>
+              <button type="button" onclick="exportQuizReportExcel($('results-filter-quiz')?.value || 'all')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">⬇ ส่งออก Excel ละเอียด</button>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <select id="results-filter-quiz" onchange="renderResultsTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"></select>
+            <input id="results-search" type="text" oninput="renderResultsTable()" placeholder="ค้นหารหัสนักเรียน ชื่อ-นามสกุล หรือรหัสชุดสอบ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div id="results-grouped-container" class="space-y-6"></div>
+      </div>
+
+      <!-- แท็บ 4: จัดการผู้ใช้งาน (เฉพาะ Admin) -->
+      <div id="teacher-tab-users" class="is-hidden space-y-5" hidden style="display:none">
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">เพิ่มบัญชีผู้สอนใหม่</h3>
+          <div class="grid sm:grid-cols-5 gap-2.5">
+            <input id="new-user-code" type="text" placeholder="รหัสผู้สอน (เช่น T-002)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm uppercase" />
+            <input id="new-user-name" type="text" placeholder="ชื่อ-นามสกุลผู้สอน" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <input id="new-user-u" type="text" placeholder="Username" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <input id="new-user-p" type="password" placeholder="Password" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <button type="button" onclick="addTeacherUser()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">+ เพิ่มผู้สอน</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
+                <tr>
+                  <th class="p-3">รหัสผู้สอน</th>
+                  <th class="p-3">ชื่อ-นามสกุล</th>
+                  <th class="p-3">Username</th>
+                  <th class="p-3">Password</th>
+                  <th class="p-3">สิทธิ์</th>
+                  <th class="p-3 text-right">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
   <!-- ม่านจอดำกันบันทึกหน้าจอเมื่อเสียโฟกัส -->
   <div id="privacy-curtain" class="is-hidden fixed inset-0 z-[10018] bg-black flex items-center justify-center p-6 text-white text-center" hidden style="display:none">
     <div class="space-y-2">
