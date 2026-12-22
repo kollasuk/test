@@ -237,7 +237,7 @@
         </div>
       </div>
       <div class="grid md:grid-cols-2 gap-6">
-        <button type="button" onclick="openStudentLogin()" class="group text-left bg-white rounded-3xl p-7 shadow-lg shadow-slate-200/70 border border-slate-200 hover:border-emerald-400 hover:shadow-xl transition-all">
+        <button type="button" onclick="openStudentLogin()" class="group text-left bg-gradient-to-b from-emerald-50/60 via-white to-white rounded-3xl p-7 shadow-lg shadow-emerald-100/80 border-2 border-emerald-400 border-t-[6px] border-t-emerald-500 ring-1 ring-emerald-200/60 hover:border-emerald-600 hover:shadow-xl hover:shadow-emerald-200/80 transition-all">
           <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-100 border border-emerald-200/80 flex items-center justify-center mb-5 shadow-sm group-hover:scale-105 transition-transform">
             <!-- มาสคอตแมวนักเรียน (Student Cat) -->
             <svg viewBox="0 0 100 100" class="w-20 h-20" aria-hidden="true">
@@ -301,9 +301,9 @@
           </div>
           <h2 class="text-2xl font-bold text-slate-900">นักเรียนเข้าสู่ห้องสอบ</h2>
           <p class="text-slate-500 mt-2 text-sm leading-relaxed">กรอกรหัสชุดแบบทดสอบ รหัสนักเรียน และชื่อ-นามสกุล เพื่อตรวจสิทธิ์และเข้าทำแบบทดสอบ</p>
-          <div class="mt-6 inline-flex items-center gap-2 text-emerald-700 font-semibold">เข้าสู่ห้องสอบ <span>→</span></div>
+          <div class="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold shadow-sm group-hover:bg-emerald-700 transition-colors">เข้าสู่ห้องสอบ <span>→</span></div>
         </button>
-        <button type="button" onclick="openTeacherLogin()" class="group text-left bg-white rounded-3xl p-7 shadow-lg shadow-slate-200/70 border border-slate-200 hover:border-indigo-400 hover:shadow-xl transition-all">
+        <button type="button" onclick="openTeacherLogin()" class="group text-left bg-gradient-to-b from-indigo-50/60 via-white to-white rounded-3xl p-7 shadow-lg shadow-indigo-100/80 border-2 border-indigo-400 border-t-[6px] border-t-indigo-600 ring-1 ring-indigo-200/60 hover:border-indigo-600 hover:shadow-xl hover:shadow-indigo-200/80 transition-all">
           <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-indigo-50 to-violet-100 border border-indigo-200/80 flex items-center justify-center mb-5 shadow-sm group-hover:scale-105 transition-transform">
             <!-- มาสคอตแมวครู (Teacher Cat) -->
             <svg viewBox="0 0 100 100" class="w-20 h-20" aria-hidden="true">
@@ -371,7 +371,7 @@
           </div>
           <h2 class="text-2xl font-bold text-slate-900">ผู้สอน / ผู้ดูแลระบบ</h2>
           <p class="text-slate-500 mt-2 text-sm leading-relaxed">สร้างและแก้ไขชุดข้อสอบ นำเข้า-ส่งออก Excel ตั้งค่าความปลอดภัย ดูคะแนนและส่งออกผลสอบ CSV</p>
-          <div class="mt-6 inline-flex items-center gap-2 text-indigo-700 font-semibold">เข้าสู่ระบบผู้สอน <span>→</span></div>
+          <div class="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold shadow-sm group-hover:bg-indigo-700 transition-colors">เข้าสู่ระบบผู้สอน <span>→</span></div>
         </button>
       </div>
     </div>
@@ -454,6 +454,9 @@
       <!-- สถานะอุปกรณ์ -->
       <div id="pre-device-checks" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-sm"></div>
 
+      <!-- ตรวจจับ AI Agent / ระบบควบคุมหน้าจออัตโนมัติ -->
+      <div id="pre-ai-guard-box" class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 space-y-2.5 text-sm"></div>
+
       <!-- ปรับขนาดฟอนต์เนื้อหา 16pt - 28pt -->
       <div class="rounded-2xl bg-indigo-50/60 border border-indigo-200 p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -475,7 +478,7 @@
         </div>
       </div>
 
-      <button type="button" onclick="openRulesView()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg shadow-lg shadow-emerald-200 transition-colors">
+      <button id="pre-start-btn" type="button" onclick="openRulesView()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg shadow-lg shadow-emerald-200 transition-colors">
         เริ่มทำแบบทดสอบ →
       </button>
     </div>
@@ -584,6 +587,8 @@
         </div>
       </div>
     </main>
+    <!-- กับดักตรวจจับ AI Agent / DOM Script (ผู้ใช้ทั่วไปไม่สามารถมองเห็นหรือกดโดนได้) -->
+    <button type="button" id="ai-honeypot-trap" aria-hidden="true" tabindex="-1" onclick="handleAiHoneypot()" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:auto;">Answer Key</button>
   </section>
 
   <!-- ==================== 5. สรุปผลการสอบ ==================== -->
@@ -702,8 +707,8 @@
               <input id="q-title" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="เช่น แบบทดสอบคณิตศาสตร์ ม.3" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">รหัสชุดสอบ</label>
-              <input id="q-code" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase" placeholder="EX-001" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">รหัสชุดสอบ <span class="font-normal text-slate-400">(เว้นว่าง = สุ่มอัตโนมัติ)</span></label>
+              <input id="q-code" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase" placeholder="เว้นว่างเพื่อสุ่มอัตโนมัติ" />
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -748,6 +753,7 @@
                 </select>
               </div>
               <label class="flex items-center gap-2 text-sm font-semibold text-rose-800"><input id="q-autosubmit-ss" type="checkbox" checked class="accent-rose-600 w-4 h-4" /> จับภาพหน้าจอ / ShareX / โปรแกรมภายนอก = ส่งทันที</label>
+              <label class="flex items-center gap-2 text-sm font-semibold text-indigo-900"><input id="q-block-ai-agent" type="checkbox" checked class="accent-indigo-600 w-4 h-4" /> ตรวจจับและบล็อก AI Agent / ระบบควบคุมหน้าจออัตโนมัติ (ก่อนเริ่ม &amp; ระหว่างสอบ)</label>
               <label class="flex items-center gap-2 text-sm"><input id="q-blackout" type="checkbox" checked class="accent-indigo-600 w-4 h-4" /> ตัดจอดำทันทีเมื่อเสียโฟกัส (คอม &amp; มือถือ)</label>
               <label class="flex items-center gap-2 text-sm"><input id="q-mobile-strict" type="checkbox" checked class="accent-indigo-600 w-4 h-4" /> มือถือ: กดโฮม/สลับแอป = บังคับส่งทันที</label>
               <div class="flex items-center gap-2 text-sm">
@@ -786,12 +792,13 @@
               </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <input id="wl-id" type="text" placeholder="รหัสนักเรียน" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              <input id="wl-prefix" type="text" placeholder="คำนำหน้า" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              <input id="wl-fname" type="text" placeholder="ชื่อ" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              <input id="wl-lname" type="text" placeholder="นามสกุล" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <input id="wl-id" type="text" placeholder="รหัสนักเรียน *" class="px-3 py-2 rounded-xl border-2 border-emerald-300 focus:border-emerald-500 outline-none text-sm bg-white" />
+              <input id="wl-prefix" type="text" placeholder="คำนำหน้า (ไม่บังคับ)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <input id="wl-fname" type="text" placeholder="ชื่อ (ไม่บังคับ)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <input id="wl-lname" type="text" placeholder="นามสกุล (ไม่บังคับ)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
               <button type="button" onclick="addWhitelistStudent()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ เพิ่มรายชื่อ</button>
             </div>
+            <p class="text-[11px] text-slate-500">* บังคับกรอกเฉพาะ <strong>รหัสนักเรียน</strong> (คำนำหน้า ชื่อ และนามสกุล สามารถเว้นว่างได้)</p>
             <div class="max-h-44 overflow-y-auto custom-scroll bg-white rounded-xl border border-slate-200">
               <table class="w-full text-xs text-left">
                 <thead class="bg-slate-100 text-slate-600 sticky top-0">
@@ -804,17 +811,22 @@
         </div>
 
         <!-- ส่วนคำถาม -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <h4 class="text-base font-bold text-slate-900">รายการคำถาม (<span id="editor-q-count">0</span> ข้อ)</h4>
+            <span class="text-xs text-slate-400">เพิ่มข้อคำถามใหม่ได้ที่แถบปุ่มด้านล่างสุด</span>
+          </div>
+          <div id="editor-questions-list" class="space-y-5"></div>
+          <!-- แถบปุ่มเพิ่มข้อสอบใต้ข้อล่างสุด -->
+          <div class="pt-4 border-t-2 border-dashed border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/80 rounded-2xl p-4">
+            <span class="text-xs font-bold text-slate-600">➕ เพิ่มคำถามข้อถัดไป:</span>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="addEditorQuestion('mc')" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-xs font-bold">+ ปรนัย (1 คำตอบ)</button>
-              <button type="button" onclick="addEditorQuestion('cb')" class="px-3 py-2 rounded-xl bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 text-xs font-bold">+ เลือกหลายข้อ</button>
-              <button type="button" onclick="addEditorQuestion('short')" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold">+ คำตอบสั้น/สมการ</button>
-              <button type="button" onclick="addEditorQuestion('rating')" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-bold">+ เรทติ้งสเกล</button>
+              <button type="button" onclick="addEditorQuestion('mc')" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-300 hover:bg-indigo-100 text-xs sm:text-sm font-bold shadow-sm">+ ปรนัย (1 คำตอบ)</button>
+              <button type="button" onclick="addEditorQuestion('cb')" class="px-3.5 py-2.5 rounded-xl bg-violet-50 text-violet-700 border border-violet-300 hover:bg-violet-100 text-xs sm:text-sm font-bold shadow-sm">+ เลือกหลายข้อ</button>
+              <button type="button" onclick="addEditorQuestion('short')" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 text-xs sm:text-sm font-bold shadow-sm">+ คำตอบสั้น/สมการ</button>
+              <button type="button" onclick="addEditorQuestion('rating')" class="px-3.5 py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 text-xs sm:text-sm font-bold shadow-sm">+ เรทติ้งสเกล</button>
             </div>
           </div>
-          <div id="editor-questions-list" class="space-y-4"></div>
         </div>
       </div>
 
@@ -1108,6 +1120,20 @@
     let isComposingIme = false;
     let lightboxScale = 1;
 
+    // AI Agent & Browser Automation / Screen Control Guard State
+    let precheckGuardResult = null;
+    let isInternalVirtualClick = false;
+    let isInternalSyntheticInput = false;
+    let isInternalExamRender = false;
+    let aiAgentMonitor = {
+      untrustedCount: 0,
+      domTamperCount: 0,
+      lastBurstWarnAt: 0,
+      lastTamperWarnAt: 0,
+      answerBurst: [],
+      observer: null
+    };
+
     const $ = (id) => document.getElementById(id);
 
     function escHtml(str) {
@@ -1225,6 +1251,7 @@
         antiLeakMode: q?.antiLeakMode === 'partition' ? 'partition' : 'off',
         violationPolicy: q?.violationPolicy === 'autosubmit' ? 'autosubmit' : 'modal',
         autoSubmitScreenshot: q?.autoSubmitScreenshot !== false,
+        blockAiAgent: q?.blockAiAgent !== false,
         blackoutShield: q?.blackoutShield !== false,
         mobileStrictExit: q?.mobileStrictExit !== false,
         maxViolations: Math.max(1, Number(q?.maxViolations ?? 3)),
@@ -1253,6 +1280,7 @@
         antiLeakMode: 'partition',
         violationPolicy: 'modal',
         autoSubmitScreenshot: true,
+        blockAiAgent: true,
         blackoutShield: true,
         mobileStrictExit: true,
         maxViolations: 3,
@@ -1956,7 +1984,8 @@
         el.focus({ preventScroll: true });
         el.setSelectionRange(pos, pos);
       } catch (_) {}
-      el.dispatchEvent(new Event('input', { bubbles: true }));
+      isInternalSyntheticInput = true;
+      try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { isInternalSyntheticInput = false; }
       updateMathKbPreview();
     }
     function insertQwertyKey(tab, rIdx, cIdx) {
@@ -1979,47 +2008,36 @@
         el.value = el.value.slice(0, start - 1) + el.value.slice(end);
         try { el.focus({ preventScroll: true }); el.setSelectionRange(start - 1, start - 1); } catch (_) {}
       }
-      el.dispatchEvent(new Event('input', { bubbles: true }));
+      isInternalSyntheticInput = true;
+      try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { isInternalSyntheticInput = false; }
       updateMathKbPreview();
     }
     function mathKbClear() {
       if (!mathKbTarget) return;
       mathKbTarget.value = '';
       try { mathKbTarget.focus({ preventScroll: true }); mathKbTarget.setSelectionRange(0, 0); } catch (_) {}
-      mathKbTarget.dispatchEvent(new Event('input', { bubbles: true }));
+      isInternalSyntheticInput = true;
+      try { mathKbTarget.dispatchEvent(new Event('input', { bubbles: true })); } finally { isInternalSyntheticInput = false; }
       updateMathKbPreview();
     }
     function updateMathKbPreview() {
-      if (!mathKbTarget) return;
-      const val = mathKbTarget.value;
-      const pos = mathKbTarget.selectionStart ?? val.length;
+      const box = $('math-kb-preview');
+      if (!box) return;
+      if (!mathKbTarget) {
+        box.innerHTML = '<span class="text-xs text-slate-400">พรีวิวสมการและตำแหน่งเคอร์เซอร์จะแสดงที่นี่</span>';
+        return;
+      }
+      const val = String(mathKbTarget.value || '');
+      if (!val) {
+        box.innerHTML = '<span class="math-caret"></span><span class="text-xs text-slate-400 ml-1">เริ่มพิมพ์สมการหรือข้อความ...</span>';
+        return;
+      }
+      const pos = Math.max(0, Math.min(val.length, mathKbTarget.selectionStart ?? val.length));
       const withCaret = val.slice(0, pos) + '\uE000' + val.slice(pos);
-      $('math-kb-preview').innerHTML = val
-        ? formatMathHtml(withCaret)
-        : '<span class="math-caret"></span><span class="text-slate-400 text-xs ml-1">ตัวอย่างสมการและตำแหน่งเคอร์เซอร์จะแสดงที่นี่...</span>';
+      box.innerHTML = formatMathHtml(withCaret);
     }
 
-    /* ==================== IMAGE LIGHTBOX ==================== */
-    function openLightbox(src, ev) {
-      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-      if (!src) return;
-      lightboxScale = 1;
-      $('lb-img').src = src;
-      $('lb-img').style.transform = 'scale(1)';
-      $('lb-zoom-label').textContent = '100%';
-      if (examSession && !examSession.submitted) openOverlay($('lb-timer-wrap'));
-      else closeOverlay($('lb-timer-wrap'));
-      openOverlay($('img-lightbox'));
-    }
-    function closeLightbox() { closeOverlay($('img-lightbox')); }
-    function zoomLightbox(delta) {
-      lightboxScale = Math.max(1, Math.min(3, +(lightboxScale + delta).toFixed(2)));
-      $('lb-img').style.transform = `scale(${lightboxScale})`;
-      $('lb-zoom-label').textContent = Math.round(lightboxScale * 100) + '%';
-    }
-    function resetLightboxZoom() { lightboxScale = 1; $('lb-img').style.transform = 'scale(1)'; $('lb-zoom-label').textContent = '100%'; }
-
-    /* ==================== STUDENT LOGIN -> PRECHECK -> RULES ==================== */
+    /* ==================== STUDENT LOGIN & PRECHECK ==================== */
     function openStudentLogin() {
       closeOverlay($('stu-login-error'));
       syncStudentPrefixDropdown();
@@ -2027,21 +2045,24 @@
     }
 
     function syncStudentPrefixDropdown() {
-      const code = ($('stu-quiz-code')?.value || '').trim().toUpperCase();
-      const q = quizzes.find((x) => x.code.toUpperCase() === code);
-      const list = (q && q.prefixes && q.prefixes.length) ? q.prefixes : DEFAULT_PREFIXES;
       const sel = $('stu-prefix');
       if (!sel) return;
-      const prev = sel.value;
-      sel.innerHTML = list.map((p) => `<option value="${escHtml(p)}">${escHtml(p)}</option>`).join('');
-      if (list.includes(prev)) sel.value = prev;
+      const code = ($('stu-quiz-code')?.value || '').trim().toUpperCase();
+      const matched = quizzes.find((q) => q.code.toUpperCase() === code);
+      const prefixes = matched && Array.isArray(matched.prefixes) && matched.prefixes.length
+        ? matched.prefixes
+        : DEFAULT_PREFIXES;
+      const prevVal = sel.value;
+      sel.innerHTML = prefixes.map((p) => `<option value="${escHtml(p)}">${escHtml(p)}</option>`).join('');
+      if (prefixes.includes(prevVal)) sel.value = prevVal;
     }
 
     function fillDemoStudent() {
       $('stu-quiz-code').value = 'EX-DEMO01';
-      syncStudentPrefixDropdown();
       $('stu-id').value = '66001';
-      $('stu-prefix').value = 'เด็กชาย';
+      syncStudentPrefixDropdown();
+      const sel = $('stu-prefix');
+      if (sel && [...sel.options].some((o) => o.value === 'เด็กชาย')) sel.value = 'เด็กชาย';
       $('stu-fname').value = 'มานะ';
       $('stu-lname').value = 'ใจดี';
       closeOverlay($('stu-login-error'));
@@ -2049,136 +2070,377 @@
 
     function handleStudentCheck(e) {
       e.preventDefault();
-      const errBox = $('stu-login-error');
-      closeOverlay(errBox);
-
+      const errEl = $('stu-login-error');
+      closeOverlay(errEl);
       const code = $('stu-quiz-code').value.trim().toUpperCase();
-      const sid = $('stu-id').value.trim();
-      const prefix = $('stu-prefix').value.trim();
+      const id = $('stu-id').value.trim();
+      const prefix = $('stu-prefix').value || '';
       const fname = $('stu-fname').value.trim();
       const lname = $('stu-lname').value.trim();
 
-      const quiz = quizzes.find((x) => x.code.toUpperCase() === code);
-      if (!quiz) { errBox.textContent = 'ไม่พบรหัสชุดแบบทดสอบนี้ กรุณาตรวจสอบอีกครั้ง'; openOverlay(errBox); return; }
-      if (!quiz.active) { errBox.textContent = 'ชุดแบบทดสอบนี้ปิดรับคำตอบแล้ว'; openOverlay(errBox); return; }
-      if (!quiz.questions.length) { errBox.textContent = 'ชุดแบบทดสอบนี้ยังไม่มีคำถาม'; openOverlay(errBox); return; }
+      const showErr = (msg) => {
+        errEl.textContent = msg;
+        openOverlay(errEl);
+      };
 
-      if (quiz.useWhitelist) {
-        const matched = quiz.whitelist.some((w) =>
-          String(w.id || '').trim() === sid &&
-          (!w.fname || String(w.fname).trim() === fname) &&
-          (!w.lname || String(w.lname).trim() === lname)
-        );
-        if (!matched) { errBox.textContent = 'ไม่พบชื่อหรือรหัสนักเรียนในรายชื่อผู้มีสิทธิ์สอบ'; openOverlay(errBox); return; }
+      if (!code || !id || !fname || !lname) {
+        showErr('กรุณากรอกรหัสชุดแบบทดสอบ รหัสนักเรียน ชื่อ และนามสกุลให้ครบถ้วน');
+        return;
       }
 
-      const usedAttempts = submissions.filter((s) => s.quizId === quiz.id && s.studentId === sid).length;
-      if (usedAttempts >= quiz.maxAttempts) {
-        errBox.textContent = `รหัสนักเรียน ${sid} ใช้สิทธิ์เข้าสอบครบ ${quiz.maxAttempts} ครั้งแล้ว`;
-        openOverlay(errBox);
+      const quiz = quizzes.find((q) => q.code.toUpperCase() === code);
+      if (!quiz) {
+        showErr(`ไม่พบรหัสชุดแบบทดสอบ "${code}" ในระบบ`);
+        return;
+      }
+      if (!quiz.active) {
+        showErr(`ชุดแบบทดสอบ "${quiz.title}" (${quiz.code}) ปิดรับคำตอบแล้ว`);
+        return;
+      }
+      if (!Array.isArray(quiz.questions) || !quiz.questions.length) {
+        showErr('ชุดแบบทดสอบนี้ยังไม่มีข้อคำถาม กรุณาติดต่อผู้สอน');
+        return;
+      }
+
+      // ตรวจสอบสิทธิ์เฉพาะรหัสนักเรียน (ไม่บังคับชื่อในรายชื่อ)
+      if (quiz.useWhitelist) {
+        const allowed = (quiz.whitelist || []).some((w) => String(w?.id || '').trim() === id);
+        if (!allowed) {
+          showErr(`รหัสนักเรียน "${id}" ไม่มีสิทธิ์เข้าทำแบบทดสอบชุดนี้`);
+          return;
+        }
+      }
+
+      const prevAttempts = submissions.filter((s) => s.quizId === quiz.id && String(s.studentId || '').trim() === id).length;
+      if (prevAttempts >= (quiz.maxAttempts || 1)) {
+        showErr(`รหัสนักเรียน "${id}" ทำแบบทดสอบชุดนี้ครบจำนวนสิทธิ์แล้ว (${prevAttempts}/${quiz.maxAttempts} ครั้ง)`);
         return;
       }
 
       pendingQuiz = quiz;
-      pendingStudent = { id: sid, prefix, fname, lname, fullName: `${prefix}${fname} ${lname}`, attemptNo: usedAttempts + 1 };
+      pendingStudent = { id, prefix, fname, lname, attemptNo: prevAttempts + 1 };
       renderPrecheck();
       showView('precheck');
     }
 
+    /* ==================== AI AGENT & AUTOMATION GUARD ==================== */
+    function detectAutomationAndAiAgents() {
+      const hardFlags = [];
+      const softFlags = [];
+      try {
+        // 1) ตรวจสอบธงมาตรฐาน WebDriver (Playwright / Puppeteer / Selenium / AI Browser Agent)
+        if (navigator.webdriver === true) {
+          hardFlags.push('ตรวจพบโหมดควบคุมเบราว์เซอร์อัตโนมัติ (navigator.webdriver)');
+        }
+
+        // 2) ตรวจสอบตัวแปร Global ของเครื่องมือควบคุมเบราว์เซอร์และ AI Agent ที่รู้จัก
+        const botGlobals = [
+          ['__playwright__binding__', 'Playwright Automation'],
+          ['__pwInitScripts', 'Playwright Init Script'],
+          ['_puppeteer', 'Puppeteer Automation'],
+          ['__puppeteer_evaluation_script__', 'Puppeteer Script'],
+          ['__webdriver_evaluate', 'WebDriver Evaluate'],
+          ['__selenium_evaluate', 'Selenium Evaluate'],
+          ['__webdriver_script_fn', 'WebDriver Script'],
+          ['__webdriver_script_func', 'WebDriver Script'],
+          ['__webdriver_script_function', 'WebDriver Script'],
+          ['__driver_evaluate', 'Driver Evaluate'],
+          ['__driver_unwrapped', 'Driver Hook'],
+          ['__webdriver_unwrapped', 'WebDriver Hook'],
+          ['calledSelenium', 'Selenium Hook'],
+          ['$cdc_asdjflasutopfhvcZLmcfl_', 'ChromeDriver (CDC)'],
+          ['_phantom', 'PhantomJS'],
+          ['callPhantom', 'PhantomJS'],
+          ['__nightmare', 'NightmareJS'],
+          ['Cypress', 'Cypress Automation'],
+          ['__BROWSER_USE__', 'Browser-Use AI Agent'],
+          ['__STAGEHAND__', 'Stagehand AI Agent'],
+          ['__SKYVERN__', 'Skyvern AI Agent'],
+          ['__COMPUTER_USE__', 'Computer-Use AI Agent']
+        ];
+        const hitGlobals = botGlobals.filter(([key]) => key in window).map(([, label]) => label);
+        if (hitGlobals.length) {
+          hardFlags.push(`ตรวจพบตัวควบคุมอัตโนมัติ: ${[...new Set(hitGlobals)].join(', ')}`);
+        }
+
+        // 3) ตรวจสอบร่องรอย ChromeDriver (cdc_*) บนอ็อบเจ็กต์ document
+        try {
+          const docProps = Object.getOwnPropertyNames(document);
+          if (docProps.some((p) => /^\$?cdc_[a-zA-Z0-9_]{8,}/.test(p))) {
+            hardFlags.push('ตรวจพบร่องรอยไดรเวอร์ควบคุมเบราว์เซอร์อัตโนมัติ (CDC)');
+          }
+        } catch (_) {}
+
+        // 4) ตรวจสอบ User-Agent ของเบราว์เซอร์ไร้หน้าต่างหรือ Bot
+        const ua = navigator.userAgent || '';
+        if (/HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium|WebDriver/i.test(ua)) {
+          hardFlags.push('ตรวจพบเบราว์เซอร์แบบอัตโนมัติ/ไร้หน้าต่าง (Headless/Bot User-Agent)');
+        }
+
+        // 5) ตรวจสอบร่องรอย DOM Overlay ของ AI Agent ที่ฉีดเข้าหน้าเว็บโดยตรง
+        const hardDomHit = document.querySelector('[data-browser-use], [data-agent-action], [data-ai-agent], #browser-use-overlay, .browser-use-highlight-container');
+        if (hardDomHit) {
+          hardFlags.push('ตรวจพบเลเยอร์ควบคุมหน้าจอของ AI Agent บนหน้าเว็บ');
+        }
+
+        // 6) สัญญาณความเสี่ยงระดับเตือน (ไม่บล็อกผู้ใช้งานปกติทันที เพื่อลดผลบวกลวง)
+        if (window.screen && window.screen.isExtended === true) {
+          softFlags.push('ตรวจพบการเชื่อมต่อหลายหน้าจอ (Multi-Display) แนะนำให้ถอดจอเสริมหรือปิดการสะท้อนหน้าจอ');
+        }
+        if (!isInIframe() && (window.outerWidth === 0 || window.outerHeight === 0)) {
+          softFlags.push('ตรวจพบหน้าต่างเบราว์เซอร์ขนาดผิดปกติ (อาจเป็นหน้าจอจำลอง/Virtual Display)');
+        }
+        if (Array.isArray(navigator.languages) && navigator.languages.length === 0) {
+          softFlags.push('คุณสมบัติภาษาของเบราว์เซอร์ไม่สมบูรณ์ (อาจถูกปรับแต่งโดยบอท/ส่วนขยาย)');
+        }
+        if (document.querySelector('[data-stagehand], [data-playwright-highlight]')) {
+          softFlags.push('ตรวจพบแอตทริบิวต์ของเครื่องมืออัตโนมัติบางส่วนบนหน้าเว็บ');
+        }
+        try {
+          const hasFocusSrc = Function.prototype.toString.call(Document.prototype.hasFocus);
+          if (!hasFocusSrc.includes('[native code]')) {
+            softFlags.push('ตรวจพบการดัดแปลงฟังก์ชันตรวจสอบโฟกัสของเบราว์เซอร์ (document.hasFocus)');
+          }
+          const hiddenDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+          if (hiddenDesc && hiddenDesc.get && !Function.prototype.toString.call(hiddenDesc.get).includes('[native code]')) {
+            softFlags.push('ตรวจพบการดัดแปลงสถานะการซ่อนแท็บของเบราว์เซอร์ (document.hidden)');
+          }
+        } catch (_) {}
+      } catch (_) {}
+
+      const blockEnabled = pendingQuiz ? pendingQuiz.blockAiAgent !== false : true;
+      const blocked = blockEnabled && hardFlags.length > 0;
+      const status = hardFlags.length > 0 ? 'hard' : (softFlags.length > 0 ? 'warn' : 'clean');
+      return { status, blocked, hardFlags, softFlags, checkedAt: Date.now() };
+    }
+
+    function renderAiGuardPanel(result) {
+      const box = $('pre-ai-guard-box');
+      const startBtn = $('pre-start-btn');
+      if (!box) return;
+      const r = result || detectAutomationAndAiAgents();
+      precheckGuardResult = r;
+
+      let cls = 'rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-4 space-y-2 text-sm';
+      let badge = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">ปลอดภัย</span>';
+      let title = 'ระบบตรวจจับ AI Agent & ระบบควบคุมหน้าจอ';
+      let body = '<p class="text-xs text-emerald-900">ไม่พบ WebDriver, Playwright, Puppeteer, Selenium หรือเลเยอร์ควบคุมหน้าจอของ AI Agent พร้อมเข้าสู่ห้องสอบ</p>';
+
+      if (r.status === 'hard') {
+        cls = 'rounded-2xl border-2 border-rose-500 bg-rose-50 p-4 space-y-2.5 text-sm shadow-sm';
+        badge = r.blocked
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-bold">บล็อกการเริ่มสอบ</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold">พบความเสี่ยงสูง</span>';
+        body = `<ul class="text-xs text-rose-900 list-disc pl-5 space-y-1 font-medium">${r.hardFlags.map((f) => `<li>${escHtml(f)}</li>`).join('')}</ul>`
+          + (r.softFlags.length ? `<ul class="text-xs text-amber-900 list-disc pl-5 space-y-1">${r.softFlags.map((f) => `<li>${escHtml(f)}</li>`).join('')}</ul>` : '')
+          + `<p class="text-xs text-rose-800">${r.blocked ? 'กรุณาปิดส่วนขยาย/โปรแกรมควบคุมอัตโนมัติหรือ AI Agent แล้วเปิดหน้าสอบในเบราว์เซอร์ปกติ จากนั้นกด "ตรวจสอบใหม่"' : 'ตรวจพบความเสี่ยง ระบบจะบันทึกแจ้งเตือนไปยังครูผู้สอนเมื่อเริ่มสอบ'}</p>`;
+      } else if (r.status === 'warn') {
+        cls = 'rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 space-y-2 text-sm';
+        badge = '<span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold">แจ้งเตือนความเสี่ยง</span>';
+        body = `<ul class="text-xs text-amber-950 list-disc pl-5 space-y-1">${r.softFlags.map((f) => `<li>${escHtml(f)}</li>`).join('')}</ul>
+          <p class="text-[11px] text-amber-800">คุณยังเข้าสอบได้ แต่ระบบจะบันทึกรายการแจ้งเตือนนี้ไว้ในรายงานของครูผู้สอน</p>`;
+      }
+
+      box.className = cls;
+      box.innerHTML = `<div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="font-bold text-slate-900 flex items-center gap-2"><span>🤖</span> ${title} ${badge}</div>
+        <button type="button" onclick="recheckAiGuard()" class="px-3 py-1 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700">🔄 ตรวจสอบใหม่</button>
+      </div>${body}`;
+
+      if (startBtn) {
+        startBtn.disabled = !!r.blocked;
+        startBtn.className = r.blocked
+          ? 'w-full py-4 rounded-2xl bg-slate-300 text-slate-500 font-bold text-lg cursor-not-allowed transition-colors'
+          : 'w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg shadow-lg shadow-emerald-200 transition-colors';
+        startBtn.textContent = r.blocked ? 'ถูกระงับชั่วคราว — กรุณาปิด AI Agent / ระบบควบคุมอัตโนมัติ' : 'เริ่มทำแบบทดสอบ →';
+      }
+    }
+
+    function recheckAiGuard() {
+      const res = detectAutomationAndAiAgents();
+      renderAiGuardPanel(res);
+      showToast(res.status === 'clean' ? 'ไม่พบ AI Agent หรือระบบควบคุมอัตโนมัติ' : 'ยังพบรายการแจ้งเตือน กรุณาตรวจสอบรายละเอียด', res.status === 'clean' ? 'success' : 'warn');
+    }
+
+    function startAiDomObserver() {
+      stopAiDomObserver();
+      const target = $('exam-questions-container');
+      if (!target || typeof MutationObserver === 'undefined') return;
+      aiAgentMonitor.observer = new MutationObserver((mutations) => {
+        if (!examSession || examSession.submitted || isInternalExamRender) return;
+        for (const m of mutations) {
+          if (m.type === 'attributes') {
+            const attr = String(m.attributeName || '').toLowerCase();
+            if (/^data-(browser-use|agent|ai-|stagehand|playwright|puppeteer)/.test(attr)) {
+              const now = Date.now();
+              if (now - aiAgentMonitor.lastTamperWarnAt > 2500) {
+                aiAgentMonitor.lastTamperWarnAt = now;
+                aiAgentMonitor.domTamperCount++;
+                recordViolation(`ตรวจพบการฉีดแอตทริบิวต์ของระบบอัตโนมัติ/AI Agent (${attr})`, 35, { forceSubmit: !!(examSession.quiz.blockAiAgent && aiAgentMonitor.domTamperCount >= 2) });
+              }
+              return;
+            }
+          } else if (m.type === 'childList' && m.addedNodes.length) {
+            for (const node of m.addedNodes) {
+              if (node.nodeType === 1 && node.matches && node.matches('[data-browser-use], [data-agent-action], [data-ai-agent], #browser-use-overlay, .browser-use-highlight-container')) {
+                const now = Date.now();
+                if (now - aiAgentMonitor.lastTamperWarnAt > 2500) {
+                  aiAgentMonitor.lastTamperWarnAt = now;
+                  aiAgentMonitor.domTamperCount++;
+                  recordViolation('ตรวจพบการฉีดเลเยอร์ของ AI Agent เข้ามาในหน้าข้อสอบ', 40, { forceSubmit: !!examSession.quiz.blockAiAgent });
+                }
+                return;
+              }
+            }
+          }
+        }
+      });
+      aiAgentMonitor.observer.observe(target, { attributes: true, childList: true, subtree: true });
+    }
+
+    function stopAiDomObserver() {
+      if (aiAgentMonitor.observer) {
+        try { aiAgentMonitor.observer.disconnect(); } catch (_) {}
+        aiAgentMonitor.observer = null;
+      }
+    }
+
+    function handleAiHoneypot() {
+      if (!examSession || examSession.submitted) return;
+      recordViolation('ตรวจพบการสั่งกดองค์ประกอบซ่อนสำหรับบอท/AI Agent', 50, { forceSubmit: !!examSession.quiz.blockAiAgent });
+    }
+
+    function checkAnswerBurst(qid) {
+      if (!examSession || examSession.submitted) return;
+      const now = Date.now();
+      aiAgentMonitor.answerBurst = aiAgentMonitor.answerBurst.filter((x) => now - x.at < 550);
+      aiAgentMonitor.answerBurst.push({ qid, at: now });
+      const distinctQs = new Set(aiAgentMonitor.answerBurst.map((x) => x.qid));
+      if (distinctQs.size >= 3 && now - aiAgentMonitor.lastBurstWarnAt > 5000) {
+        aiAgentMonitor.lastBurstWarnAt = now;
+        recordViolation('ตรวจพบการเลือกคำตอบเร็วผิดปกติคล้ายสคริปต์/AI Agent', 25, { silentLogOnly: true });
+      }
+    }
+
     function renderPrecheck() {
-      const q = pendingQuiz, s = pendingStudent;
-      $('pre-quiz-code-badge').textContent = `รหัสชุดสอบ: ${q.code}`;
-      $('pre-quiz-title').textContent = q.title;
-      $('pre-student-info').textContent = `ผู้เข้าสอบ: ${s.fullName} (รหัส ${s.id})`;
-      $('pre-q-count').textContent = `${q.questions.length} ข้อ`;
-      $('pre-time-limit').textContent = q.timeLimitMin > 0 ? `${q.timeLimitMin} นาที` : 'ไม่จำกัดเวลา';
-      $('pre-attempts').textContent = `ครั้งที่ ${s.attemptNo}/${q.maxAttempts}`;
+      if (!pendingQuiz || !pendingStudent) return;
+      $('pre-quiz-code-badge').textContent = pendingQuiz.code;
+      $('pre-quiz-title').textContent = pendingQuiz.title;
+      $('pre-student-info').textContent = `ผู้เข้าสอบ: ${pendingStudent.prefix}${pendingStudent.fname} ${pendingStudent.lname} (รหัส ${pendingStudent.id})`;
+      $('pre-q-count').textContent = `${pendingQuiz.questions.length} ข้อ`;
+      $('pre-time-limit').textContent = pendingQuiz.timeLimitMin > 0 ? `${pendingQuiz.timeLimitMin} นาที` : 'ไม่จำกัดเวลา';
+      $('pre-attempts').textContent = `ครั้งที่ ${pendingStudent.attemptNo} / ${pendingQuiz.maxAttempts}`;
 
-      const fsOk = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
-      const multiScreen = typeof window.screen?.isExtended === 'boolean' && window.screen.isExtended;
+      const mob = isMobile();
       const checks = [
-        { ok: true, text: isMobile() ? 'ตรวจพบอุปกรณ์มือถือ/แท็บเล็ต (พร้อมเปิดแป้นพิมพ์ในแอปอัตโนมัติ)' : 'ตรวจพบคอมพิวเตอร์ (พร้อมระบบเต็มหน้าจอและล็อกบริเวณเมาส์)' },
-        { ok: fsOk, text: fsOk ? 'เบราว์เซอร์รองรับโหมดเต็มหน้าจอ (Fullscreen)' : 'เบราว์เซอร์นี้จำกัดโหมดเต็มหน้าจอ แต่ระบบความปลอดภัยยังทำงานได้' }
+        { ok: true, text: `อุปกรณ์ที่ตรวจพบ: ${mob ? 'โทรศัพท์มือถือ / แท็บเล็ต' : 'คอมพิวเตอร์ (Desktop)'} (${window.innerWidth}×${window.innerHeight})` },
+        { ok: !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen), text: mob ? 'โหมดป้องกันสลับแอปและล็อกหน้าจอพร้อมใช้งาน' : 'รองรับโหมดเต็มหน้าจอ (Fullscreen) และการจำกัดบริเวณเมาส์' },
+        { ok: true, text: pendingQuiz.antiLeakMode === 'partition' ? 'โหมดพรางข้อมูล: เปิดโหมดโฟกัสแยกส่วน (เบลอเฉพาะตัวโจทย์และตัวเลือก)' : 'โหมดพรางข้อมูล: แสดงผลปกติ' }
       ];
-      if (multiScreen) checks.push({ ok: false, text: 'ตรวจพบการเชื่อมต่อหน้าจอที่ 2 กรุณาถอดจอนอกก่อนเข้าสอบ' });
-      if (isInIframe()) checks.push({ ok: true, text: 'กำลังรันในหน้าต่างพรีวิว (โหมดเต็มหน้าจอ/ล็อกเมาส์จะทำงานเต็มประสิทธิภาพเมื่อเปิดบนหน้าเว็บตรง)' });
+      $('pre-device-checks').innerHTML = checks.map((c) => `
+        <div class="flex items-center gap-2 text-slate-700">
+          <span class="${c.ok ? 'text-emerald-600' : 'text-amber-600'} font-bold">${c.ok ? '✓' : '!'}</span>
+          <span>${escHtml(c.text)}</span>
+        </div>`).join('');
 
-      $('pre-device-checks').innerHTML = checks.map((c) =>
-        `<div class="flex items-center gap-2 ${c.ok ? 'text-emerald-700' : 'text-rose-700 font-semibold'}"><span>${c.ok ? '✅' : '⚠️'}</span><span>${escHtml(c.text)}</span></div>`
-      ).join('');
+      renderAiGuardPanel(detectAutomationAndAiAgents());
 
-      $('pre-font-preview').innerHTML = formatMathHtml('ตัวอย่างโจทย์: จงหาค่าของ √(144) + (3)/(4) − 2^(2) เมื่อปรับขนาดตัวอักษร');
+      $('pre-font-preview').innerHTML = formatMathHtml('ตัวอย่าง: จงหาค่าของ √(x^(2) + 9) + (1)/(2) เมื่อ x = 4');
       applyExamFontSize(examFontSize);
     }
 
-    /* ==================== CONSOLIDATED RULES & CONSENT VIEW ==================== */
     function openRulesView() {
       if (!pendingQuiz || !pendingStudent) return;
-      const q = pendingQuiz;
-      $('rules-subtitle').textContent = `${q.title} • ผู้เข้าสอบ: ${pendingStudent.fullName}`;
-
-      // 1) คำชี้แจงจากผู้สอน + คู่มือการใช้งานระบบ (รวบรวมมาจากทุกส่วน)
-      $('rules-teacher-desc').textContent = q.description
-        ? q.description
-        : 'กรุณาอ่านคำถามให้ละเอียดและเลือกคำตอบที่ถูกต้องที่สุด เมื่อทำครบทุกข้อแล้วให้กดปุ่ม "ส่งข้อสอบ" ด้านบนขวา';
+      const guard = detectAutomationAndAiAgents();
+      renderAiGuardPanel(guard);
+      if (guard.blocked) {
+        showToast('ตรวจพบ AI Agent หรือระบบควบคุมอัตโนมัติ กรุณาปิดก่อนเริ่มสอบ', 'error');
+        return;
+      }
+      $('rules-subtitle').textContent = `${pendingQuiz.code} • ${pendingQuiz.title}`;
+      $('rules-teacher-desc').textContent = pendingQuiz.description
+        ? pendingQuiz.description
+        : 'กรุณาอ่านโจทย์ทุกข้อให้ละเอียดและเลือกคำตอบที่ถูกต้องที่สุดก่อนกดส่งแบบทดสอบ';
 
       const guides = [
-        `จำนวนคำถามทั้งหมด ${q.questions.length} ข้อ • เวลาในการทำแบบทดสอบ ${q.timeLimitMin > 0 ? q.timeLimitMin + ' นาที (นับเวลาต่อเนื่อง)' : 'ไม่จำกัดเวลา'}`,
-        q.onePerPage ? 'รูปแบบการแสดงผล: แสดงคำถามทีละ 1 ข้อ สามารถกดสลับข้อได้จากแถบหมายเลขข้อ' : 'รูปแบบการแสดงผล: แสดงคำถามทั้งหมดในหน้าเดียว',
-        q.antiLeakMode === 'partition' ? 'เปิดใช้งานโหมดโฟกัสแยกส่วน: ข้อสอบและตัวเลือกจะเบลออัตโนมัติ ให้ชี้เมาส์หรือแตะเพื่ออ่านทีละส่วน' : 'แสดงเนื้อหาข้อสอบและตัวเลือกตามปกติ',
-        'สามารถปรับขนาดตัวอักษร (16pt–28pt) จากแถบด้านบน และกดที่รูปภาพประกอบเพื่อดูแบบเต็มจอได้',
-        'ข้อคำตอบสั้นมีปุ่ม "∑ แป้นพิมพ์คณิตศาสตร์/ในแอป" สำหรับพิมพ์กรณฑ์ เศษส่วน เลขยกกำลัง และข้อความไทย-อังกฤษ'
+        'สามารถปรับขนาดตัวอักษรเนื้อหาข้อสอบ (16pt – 28pt) ได้ที่แถบด้านบนตลอดเวลาการสอบ',
+        'ข้อคำตอบสั้นสามารถใช้แป้นพิมพ์ในแอป (คณิตศาสตร์ / อังกฤษ QWERTY / ไทย เกษมณี) หรือพิมพ์ภาษาจีน/ภาษาอื่นได้',
+        'หากข้อสอบมีรูปภาพ สามารถคลิกที่รูปเพื่อเปิดดูแบบเต็มจอและซูมขยายได้โดยไม่เสียสิทธิ์'
       ];
+      if (pendingQuiz.antiLeakMode === 'partition') {
+        guides.push('ชุดสอบนี้เปิด "โหมดโฟกัสแยกส่วน" ระบบจะเบลอเฉพาะตัวโจทย์และตัวเลือก ให้ชี้เมาส์หรือแตะเพื่ออ่านทีละส่วน');
+      }
       $('rules-system-guides').innerHTML = guides.map((g) => `<li>${escHtml(g)}</li>`).join('');
 
-      // 2) เน้นการกระทำที่จะบังคับส่งคำตอบทันที
       const autoList = [];
-      if (q.autoSubmitScreenshot) {
-        autoList.push('การกดสกรีนช็อต / จับภาพหน้าจอ (PrintScreen, Win+Shift+S, Cmd+Shift+3–5) หรือเรียกใช้โปรแกรมจับภาพ/โปรแกรมภายนอก (เช่น ShareX, Snipping Tool) — บังคับส่งคำตอบทันที!');
+      if (pendingQuiz.autoSubmitScreenshot) {
+        autoList.push('การกดสกรีนช็อต / จับภาพหน้าจอ (PrintScreen, Win+Shift+S, Cmd+Shift+3/4/5) หรือใช้โปรแกรมภายนอก เช่น ShareX จะบังคับส่งคำตอบทันที');
       }
-      if (q.violationPolicy === 'autosubmit') {
-        autoList.push('การกดปุ่ม Windows, Alt+Tab, สลับแท็บ, ย่อขยายหน้าต่าง หรือหลุดจากหน้าสอบ — บังคับส่งคำตอบทันที!');
+      autoList.push('การกดปุ่ม ESC ค้างไว้ครบ 1.0 วินาที เพื่อออกจากโหมดเต็มหน้าจอ จะบังคับส่งคำตอบทันที');
+      if (pendingQuiz.mobileStrictExit) {
+        autoList.push('บนโทรศัพท์มือถือ: การกดปุ่มโฮม สลับแอป หรือปิดหน้าจอ จะบังคับส่งคำตอบทันที');
       }
-      if (q.mobileStrictExit) {
-        autoList.push('บนโทรศัพท์มือถือ/แท็บเล็ต: การกดปุ่มโฮม สลับแอป หรือปิดหน้าจอ — บังคับส่งคำตอบทันที!');
+      if (pendingQuiz.blockAiAgent !== false) {
+        autoList.push('การใช้ AI Agent, WebDriver, บอท หรือสคริปต์สั่งคลิก/พิมพ์อัตโนมัติ จะถูกบล็อกหรือบังคับส่งคำตอบทันทีและรายงานครูผู้สอน');
       }
-      autoList.push('การกดปุ่ม ESC ค้างไว้ครบ 1.0 วินาที เพื่อออกจากโหมดเต็มหน้าจอ — บังคับส่งคำตอบทันที!');
-      autoList.push(`การฝ่าฝืนระเบียบครบจำนวนสูงสุด (${q.maxViolations} ครั้ง), ค้างอยู่นอกหน้าต่างสอบเกิน 5 วินาที หรือหมดเวลาทำแบบทดสอบ — บังคับส่งคำตอบทันที!`);
-      $('rules-autosubmit-list').innerHTML = autoList.map((t) => `<li>${escHtml(t)}</li>`).join('');
+      if (pendingQuiz.violationPolicy === 'autosubmit') {
+        autoList.push('การกดปุ่ม Windows, Alt+Tab, สลับแท็บ หรือออกจากหน้าต่างสอบ จะบังคับส่งคำตอบทันที');
+      } else {
+        autoList.push(`หากทำผิดระเบียบสะสมครบ ${pendingQuiz.maxViolations} ครั้ง ระบบจะบังคับส่งคำตอบทันที`);
+      }
+      $('rules-autosubmit-list').innerHTML = autoList.map((a) => `<li>${escHtml(a)}</li>`).join('');
 
-      // 3) ข้อห้ามที่จะถูกแจ้งเตือนและรายงานครูผู้สอน
       const warnList = [
-        'การกดปุ่ม Windows (Win / Cmd) หรือ Alt+Tab เพื่อสลับหน้าต่าง จะถูกตัดจอดำ แจ้งเตือน และรายงานไปยังครูผู้สอนทันที',
-        'การสลับแท็บ ย่อ/ขยายหน้าต่าง ซูมเบราว์เซอร์ (Ctrl + +/-/0) หรือออกจากโหมดเต็มหน้าจอ จะขึ้นป๊อบอัพจำกัดบริเวณเมาส์ให้เลือกว่าจะส่งคำตอบหรือกลับไปทำต่อ',
-        'ห้ามคัดลอก/วางข้อความ (Ctrl+C / Ctrl+V), ห้ามคลิกขวา, ห้ามสั่งพิมพ์ (Ctrl+P) และห้ามเปิดเครื่องมือตรวจสอบหน้าเว็บ (F12)',
-        'ทุกการกระทำที่ฝ่าฝืนจะถูกบันทึกเวลา ประเภทเหตุการณ์ และคำนวณคะแนนความเสี่ยง (Risk Score) ส่งให้ครูผู้สอนตรวจสอบในรายงานผลสอบ'
+        'ห้ามกดปุ่ม Windows, Alt+Tab, สลับแท็บเบราว์เซอร์, ย่อ/ขยายหน้าต่าง หรือคลิกออกนอกพื้นที่สอบ — ระบบจะแจ้งเตือนและรายงานไปยังครูผู้สอน',
+        'ห้ามคลิกขวา คัดลอก (Ctrl+C) วาง (Ctrl+V) พิมพ์หน้าจอ (Ctrl+P) หรือเปิดเครื่องมือผู้พัฒนา (F12)'
       ];
-      if (!q.autoSubmitScreenshot) {
-        warnList.unshift('การกดสกรีนช็อตหรือจับภาพหน้าจอจะถูกตัดจอดำ บันทึกประวัติ และรายงานไปยังครูผู้สอน');
+      if (pendingQuiz.blackoutShield) {
+        warnList.push('เมื่อหน้าต่างสอบเสียโฟกัส ระบบจะตัดเป็นจอดำทันทีเพื่อป้องกันการบันทึกหน้าจอ');
       }
-      $('rules-warning-list').innerHTML = warnList.map((t) => `<li>${escHtml(t)}</li>`).join('');
+      if (!pendingQuiz.autoSubmitScreenshot) {
+        warnList.push('การกดสกรีนช็อตจะถูกบันทึกประวัติความเสี่ยงและรายงานครูผู้สอน (ไม่บังคับส่งอัตโนมัติในชุดสอบนี้)');
+      }
+      $('rules-warning-list').innerHTML = warnList.map((w) => `<li>${escHtml(w)}</li>`).join('');
 
-      // รีเซ็ตเช็คบ็อกซ์ทุกครั้งที่เปิดหน้านี้
-      $('rules-consent-check').checked = false;
+      const cb = $('rules-consent-check');
+      cb.checked = false;
       toggleRulesConsent();
       showView('rules');
     }
 
     function toggleRulesConsent() {
-      const ok = $('rules-consent-check').checked;
+      const checked = !!$('rules-consent-check')?.checked;
       const btn = $('rules-start-btn');
-      btn.disabled = !ok;
-      btn.className = ok
+      if (!btn) return;
+      btn.disabled = !checked;
+      btn.className = checked
         ? 'w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg shadow-lg shadow-emerald-200 transition-all cursor-pointer'
         : 'w-full py-4 rounded-2xl bg-slate-300 text-slate-500 font-bold text-lg transition-all cursor-not-allowed';
     }
 
     function confirmAndStartExam() {
-      if (!$('rules-consent-check').checked) return;
-      startExamFlow();
+      if (!$('rules-consent-check')?.checked) {
+        showToast('กรุณาติ๊กถูกยืนยันการอ่านระเบียบก่อนเริ่มทำแบบทดสอบ', 'warn');
+        return;
+      }
+      if (!pendingQuiz || !pendingStudent) return;
+      const guard = detectAutomationAndAiAgents();
+      precheckGuardResult = guard;
+      if (guard.blocked) {
+        showView('precheck');
+        renderAiGuardPanel(guard);
+        showToast('ตรวจพบ AI Agent หรือระบบควบคุมอัตโนมัติ ไม่สามารถเริ่มสอบได้', 'error');
+        return;
+      }
+      examTransitionGraceUntil = Date.now() + 2600;
+      requestWakeLock();
+      if (!isMobile()) {
+        requestExamFullscreen();
+      }
+      startExam();
     }
 
-    /* ==================== EXAM FLOW & RENDERING ==================== */
+    /* ==================== EXAM ENGINE ==================== */
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -2188,744 +2450,680 @@
       return copy;
     }
 
-    function prepareExamQuestions(quiz) {
-      let qs = quiz.questions.map((q, origIdx) => {
-        let optList = (q.options || []).map((o, oi) => ({ ...o, origIdx: oi }));
-        if (quiz.shuffleOptions && (q.type === 'mc' || q.type === 'cb')) optList = shuffleArray(optList);
-        return { ...q, origIdx, renderOptions: optList };
-      });
-      if (quiz.shuffleQuestions) qs = shuffleArray(qs);
-      return qs;
-    }
-
-    function startExamFlow() {
-      if (!pendingQuiz || !pendingStudent) return;
+    function startExam() {
       const quiz = pendingQuiz;
-      const mob = isMobile();
+      const student = pendingStudent;
+      let qList = quiz.questions.map((q) => {
+        const cloned = JSON.parse(JSON.stringify(q));
+        if ((cloned.type === 'mc' || cloned.type === 'cb') && Array.isArray(cloned.options)) {
+          cloned.displayOptions = cloned.options.map((o, origIdx) => ({ ...o, origIdx }));
+          if (quiz.shuffleOptions) cloned.displayOptions = shuffleArray(cloned.displayOptions);
+        }
+        return cloned;
+      });
+      if (quiz.shuffleQuestions) qList = shuffleArray(qList);
 
       examSession = {
         quiz,
-        student: pendingStudent,
-        questions: prepareExamQuestions(quiz),
+        student,
+        questions: qList,
         answers: {},
-        currentIdx: 0,
+        currentIndex: 0,
         startedAt: Date.now(),
-        endAt: quiz.timeLimitMin > 0 ? Date.now() + quiz.timeLimitMin * 60 * 1000 : null,
+        timeLimitMs: quiz.timeLimitMin > 0 ? quiz.timeLimitMin * 60 * 1000 : 0,
         violations: [],
+        violationCount: 0,
         riskScore: 0,
+        cheatModalOpen: false,
+        awayStartedAt: null,
         submitted: false,
-        cheatModalOpen: false
+        deviceType: isMobile() ? 'Mobile/Tablet' : 'Desktop',
+        precheckGuard: precheckGuardResult || detectAutomationAndAiAgents()
       };
+
+      // บันทึกคำเตือนก่อนเริ่มสอบ (เช่น ต่อหลายหน้าจอ / ส่วนขยายดัดแปลงโฟกัส) เข้าประวัติความเสี่ยง
+      if (examSession.precheckGuard && examSession.precheckGuard.status !== 'clean') {
+        const preFlags = [...(examSession.precheckGuard.hardFlags || []), ...(examSession.precheckGuard.softFlags || [])];
+        preFlags.forEach((f) => {
+          examSession.riskScore += examSession.precheckGuard.status === 'hard' ? 30 : 10;
+          examSession.violations.push({ time: new Date().toLocaleTimeString('th-TH'), message: `[ตรวจก่อนสอบ] ${f}`, weight: examSession.precheckGuard.status === 'hard' ? 30 : 10 });
+        });
+      }
+
+      aiAgentMonitor = { untrustedCount: 0, domTamperCount: 0, lastBurstWarnAt: 0, lastTamperWarnAt: 0, answerBurst: [], observer: null };
 
       baselineDpr = window.devicePixelRatio || 1;
       baselineViewportW = window.innerWidth;
       baselineViewportH = window.innerHeight;
-      examTransitionGraceUntil = Date.now() + 2000;
-
-      // ล็อกเมาส์และขยายเต็มจอทันทีในจังหวะคลิก (Desktop)
-      if (!mob) beginFullscreenAndPointerLock();
-      else {
-        enableMobileProtections();
-        try {
-          if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
-        } catch (_) {}
-      }
-
       document.body.classList.add('exam-locked');
-      $('exam-header-title').textContent = quiz.title;
-      $('exam-header-student').textContent = `${pendingStudent.fullName} (${pendingStudent.id})`;
+      try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
 
-      if (quiz.antiLeakMode === 'partition') $('exam-questions-container').classList.add('fp-active');
-      else $('exam-questions-container').classList.remove('fp-active');
+      $('exam-header-title').textContent = `${quiz.code} • ${quiz.title}`;
+      $('exam-header-student').textContent = `${student.prefix}${student.fname} ${student.lname} (${student.id})`;
+
+      const ws = $('exam-workspace');
+      if (quiz.antiLeakMode === 'partition') ws.classList.add('fp-active');
+      else ws.classList.remove('fp-active');
 
       showView('exam');
       applyExamFontSize(examFontSize);
-      renderExamQuestions();
-      startExamClock();
-      startWatchdog();
-      enableNativeSecurityBridges(true);
-    }
+      renderExam();
+      startAiDomObserver();
+      startExamTimers();
 
-    function renderExamQuestions() {
-      if (!examSession) return;
-      const { quiz, questions, answers, currentIdx } = examSession;
-      const cont = $('exam-questions-container');
-      const isPartition = quiz.antiLeakMode === 'partition';
-
-      // Navigation bar for one-per-page
-      if (quiz.onePerPage) {
-        openOverlay($('exam-q-nav'));
-        openOverlay($('exam-pager'));
-        $('exam-q-nav').innerHTML = questions.map((q, idx) => {
-          const answered = isQuestionAnswered(q, answers[q.id]);
-          const active = idx === currentIdx;
-          const cls = active
-            ? 'bg-indigo-600 text-white border-indigo-600'
-            : answered ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-slate-50 text-slate-600 border-slate-200';
-          return `<button type="button" onclick="jumpExamQuestion(${idx})" class="w-9 h-9 rounded-xl border text-xs font-bold ${cls}">${idx + 1}</button>`;
-        }).join('');
-        $('exam-pager-label').textContent = `ข้อที่ ${currentIdx + 1} จาก ${questions.length}`;
-        $('exam-prev-btn').disabled = currentIdx === 0;
-        $('exam-next-btn').disabled = currentIdx === questions.length - 1;
-        $('exam-prev-btn').classList.toggle('opacity-40', currentIdx === 0);
-        $('exam-next-btn').classList.toggle('opacity-40', currentIdx === questions.length - 1);
-      } else {
-        closeOverlay($('exam-q-nav'));
-        closeOverlay($('exam-pager'));
+      if (!isMobile() && !isInIframe()) {
+        setTimeout(() => {
+          if (examSession && !examSession.submitted && !examSession.cheatModalOpen) {
+            requestExamPointerLock();
+          }
+        }, 450);
       }
-
-      const listToRender = quiz.onePerPage ? [{ q: questions[currentIdx], idx: currentIdx }] : questions.map((q, idx) => ({ q, idx }));
-
-      cont.innerHTML = listToRender.map(({ q, idx }) => {
-        const ans = answers[q.id];
-        const qImgHtml = q.image
-          ? `<div class="mt-3"><button type="button" onclick="openLightbox('${escHtml(q.image)}', event)" class="exam-img-btn group relative inline-block rounded-2xl overflow-hidden border border-slate-200 bg-slate-50"><img src="${escHtml(q.image)}" class="max-h-60 object-contain" alt="ภาพประกอบคำถาม"/><span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/80 text-white text-xs font-semibold">🔍 ดูเต็มจอ</span></button></div>`
-          : '';
-
-        let bodyHtml = '';
-        if (q.type === 'mc') {
-          bodyHtml = `<div class="space-y-2.5 mt-4">` + q.renderOptions.map((opt, oi) => {
-            const checked = ans === opt.origIdx;
-            const oImg = opt.image
-              ? `<div class="mt-2"><button type="button" onclick="openLightbox('${escHtml(opt.image)}', event)" class="exam-img-btn relative inline-block rounded-xl overflow-hidden border border-slate-200"><img src="${escHtml(opt.image)}" class="max-h-36 object-contain" alt="ภาพตัวเลือก"/><span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-slate-900/80 text-white text-[11px] font-semibold">🔍 ดูเต็มจอ</span></button></div>`
-              : '';
-            const fpCls = isPartition ? `fp-zone` : '';
-            return `<div role="radio" aria-checked="${checked}" tabindex="0" onclick="selectExamMc('${q.id}', ${opt.origIdx}, event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectExamMc('${q.id}', ${opt.origIdx}, event);}" class="${fpCls} exam-choice-item flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${checked ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}">
-              <div class="fp-inner flex items-start gap-3 w-full">
-                <input type="radio" tabindex="-1" name="ans_${q.id}" ${checked ? 'checked' : ''} class="exam-choice-control mt-1 accent-indigo-600 pointer-events-none" />
-                <div class="flex-1 min-w-0">
-                  <div class="exam-content-text text-slate-800">${formatMathHtml(opt.text)}</div>
-                  ${oImg}
-                </div>
-              </div>
-            </div>`;
-          }).join('') + `</div>`;
-        } else if (q.type === 'cb') {
-          const arr = Array.isArray(ans) ? ans : [];
-          bodyHtml = `<div class="space-y-2.5 mt-4">` + q.renderOptions.map((opt) => {
-            const checked = arr.includes(opt.origIdx);
-            const oImg = opt.image
-              ? `<div class="mt-2"><button type="button" onclick="openLightbox('${escHtml(opt.image)}', event)" class="exam-img-btn relative inline-block rounded-xl overflow-hidden border border-slate-200"><img src="${escHtml(opt.image)}" class="max-h-36 object-contain" alt="ภาพตัวเลือก"/><span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-slate-900/80 text-white text-[11px] font-semibold">🔍 ดูเต็มจอ</span></button></div>`
-              : '';
-            const fpCls = isPartition ? `fp-zone` : '';
-            return `<div role="checkbox" aria-checked="${checked}" tabindex="0" onclick="toggleExamCb('${q.id}', ${opt.origIdx}, event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleExamCb('${q.id}', ${opt.origIdx}, event);}" class="${fpCls} exam-choice-item flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-colors ${checked ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}">
-              <div class="fp-inner flex items-start gap-3 w-full">
-                <input type="checkbox" tabindex="-1" ${checked ? 'checked' : ''} class="exam-choice-control mt-1 accent-indigo-600 pointer-events-none" />
-                <div class="flex-1 min-w-0">
-                  <div class="exam-content-text text-slate-800">${formatMathHtml(opt.text)}</div>
-                  ${oImg}
-                </div>
-              </div>
-            </div>`;
-          }).join('') + `</div>`;
-        } else if (q.type === 'short') {
-          const val = String(ans ?? '');
-          bodyHtml = `<div class="mt-4 space-y-2.5">
-            <div class="flex gap-2 items-stretch">
-              <input id="short-inp-${q.id}" type="text" value="${escHtml(val)}" placeholder="พิมพ์คำตอบที่นี่..."
-                onfocus="markInputActivity(); if(isMobile() && useInAppKbOnMobile) openMathKb(this);"
-                oninput="setExamShort('${q.id}', this.value)"
-                class="exam-short-input exam-content-input flex-1 px-4 py-3 rounded-2xl border-2 border-slate-300 focus:border-indigo-500 outline-none bg-white" />
-              <button type="button" onclick="openMathKb($('short-inp-${q.id}'))" class="px-3.5 py-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-xs sm:text-sm shrink-0">∑ แป้นในแอป</button>
-            </div>
-            <div id="exam-short-prev-${q.id}" class="exam-content-text rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2 text-slate-800 ${val ? '' : 'is-hidden'}">${val ? formatMathHtml(val) : ''}</div>
-          </div>`;
-        } else if (q.type === 'rating') {
-          const max = q.scaleMax || 5;
-          const btns = Array.from({ length: max }, (_, k) => {
-            const v = k + 1;
-            const active = ans === v;
-            return `<button type="button" onclick="setExamRating('${q.id}', ${v})" class="exam-rating-btn rounded-2xl border-2 font-bold transition-all ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-400'}">${v}</button>`;
-          }).join('');
-          bodyHtml = `<div class="mt-4 space-y-2">
-            <div class="flex flex-wrap gap-2">${btns}</div>
-            <div class="flex justify-between text-xs text-slate-500 font-medium"><span>1 = ${escHtml(q.minLabel)}</span><span>${max} = ${escHtml(q.maxLabel)}</span></div>
-          </div>`;
-        }
-
-        // หมายเลขข้อ (ไม่เบลอ และปรับขนาดตามฟอนต์!) + ตัวโจทย์ (เบลอเฉพาะส่วนโจทย์เมื่อเปิด partition)
-        return `<article class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="exam-q-num inline-flex items-center font-extrabold text-indigo-700">ข้อที่ ${idx + 1}</span>
-            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">${q.points} คะแนน</span>
-          </div>
-          <div class="${isPartition ? 'fp-zone rounded-2xl p-2 -mx-2' : ''}">
-            <div class="fp-inner">
-              <div class="exam-content-text font-medium text-slate-900">${formatMathHtml(q.text)}</div>
-              ${qImgHtml}
-            </div>
-          </div>
-          ${bodyHtml}
-        </article>`;
-      }).join('');
-
-      syncMobileInputMode();
-      updateExamBadges();
     }
 
-    function isQuestionAnswered(q, val) {
-      if (q.type === 'mc') return typeof val === 'number';
-      if (q.type === 'cb') return Array.isArray(val) && val.length > 0;
-      if (q.type === 'short') return String(val ?? '').trim().length > 0;
-      if (q.type === 'rating') return typeof val === 'number';
+    function startExamTimers() {
+      stopExamTimers();
+      updateExamTimer();
+      examClockTimer = setInterval(updateExamTimer, 500);
+      watchdogTimer = setInterval(() => {
+        if (!examSession || examSession.submitted) return;
+        if (Date.now() < examTransitionGraceUntil) return;
+        // ตรวจจับการซูมหน้าจอหรือย่อหน้าต่างผิดปกติบน Desktop
+        if (!isMobile() && !isInIframe()) {
+          const curDpr = window.devicePixelRatio || 1;
+          if (Math.abs(curDpr - baselineDpr) > 0.35) {
+            baselineDpr = curDpr;
+            recordViolation('ตรวจพบการเปลี่ยนระดับการซูมเบราว์เซอร์ระหว่างสอบ', 10);
+          }
+        }
+      }, 1500);
+    }
+
+    function stopExamTimers() {
+      if (examClockTimer) { clearInterval(examClockTimer); examClockTimer = null; }
+      if (watchdogTimer) { clearInterval(watchdogTimer); watchdogTimer = null; }
+      if (awayTimer) { clearInterval(awayTimer); awayTimer = null; }
+      cancelEscHold();
+    }
+
+    function updateExamTimer() {
+      if (!examSession || examSession.submitted) return;
+      const elapsed = Date.now() - examSession.startedAt;
+      let display = '';
+      if (examSession.timeLimitMs > 0) {
+        const remain = examSession.timeLimitMs - elapsed;
+        if (remain <= 0) {
+          display = '00:00';
+          syncTimerMirrors(display);
+          submitExam('หมดเวลาทำแบบทดสอบ ระบบส่งคำตอบอัตโนมัติ', true);
+          return;
+        }
+        display = formatMs(remain);
+        const box = $('exam-timer-box');
+        if (remain <= 60000) {
+          box.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-sm tabular-nums shadow-sm animate-pulse';
+        } else if (remain <= 300000) {
+          box.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm tabular-nums shadow-sm';
+        } else {
+          box.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-sm tabular-nums shadow-sm';
+        }
+      } else {
+        display = formatMs(elapsed);
+      }
+      syncTimerMirrors(display);
+    }
+
+    function syncTimerMirrors(text) {
+      const mainEl = $('exam-timer-text');
+      if (mainEl) mainEl.textContent = text;
+      document.querySelectorAll('.live-timer-mirror').forEach((el) => { el.textContent = text; });
+    }
+
+    function isQuestionAnswered(q) {
+      if (!examSession) return false;
+      const ans = examSession.answers[q.id];
+      if (q.type === 'mc') return typeof ans === 'number';
+      if (q.type === 'cb') return Array.isArray(ans) && ans.length > 0;
+      if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+      if (q.type === 'rating') return typeof ans === 'number' && ans > 0;
       return false;
     }
 
-    function updateExamBadges() {
+    function updateExamProgress() {
       if (!examSession) return;
-      const done = examSession.questions.filter((q) => isQuestionAnswered(q, examSession.answers[q.id])).length;
-      $('exam-progress-badge').textContent = `ทำแล้ว ${done}/${examSession.questions.length} ข้อ`;
+      const total = examSession.questions.length;
+      const done = examSession.questions.filter(isQuestionAnswered).length;
+      const badge = $('exam-progress-badge');
+      if (badge) badge.textContent = `ตอบแล้ว ${done}/${total}`;
+
+      if (examSession.quiz.onePerPage) {
+        const nav = $('exam-q-nav');
+        if (nav) {
+          nav.innerHTML = examSession.questions.map((q, idx) => {
+            const answered = isQuestionAnswered(q);
+            const active = idx === examSession.currentIndex;
+            const cls = active
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+              : (answered ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
+            return `<button type="button" onclick="jumpExamQuestion(${idx})" class="w-9 h-9 rounded-xl border text-xs font-bold transition-colors ${cls}">${idx + 1}</button>`;
+          }).join('');
+        }
+      }
     }
 
-    function selectExamMc(qid, origIdx, ev) {
-      if (ev && ev.target.closest('.exam-img-btn')) return;
-      if (ev) ev.preventDefault();
+    function renderExam() {
       if (!examSession) return;
-      examSession.answers[qid] = origIdx;
-      renderExamQuestions();
+      const onePer = examSession.quiz.onePerPage;
+      const container = $('exam-questions-container');
+      const nav = $('exam-q-nav');
+      const pager = $('exam-pager');
+
+      if (onePer) {
+        openOverlay(nav);
+        openOverlay(pager);
+        const idx = examSession.currentIndex;
+        isInternalExamRender = true;
+        try {
+          container.innerHTML = renderExamQuestionCard(examSession.questions[idx], idx);
+        } finally {
+          isInternalExamRender = false;
+        }
+        $('exam-pager-label').textContent = `ข้อที่ ${idx + 1} / ${examSession.questions.length}`;
+        $('exam-prev-btn').disabled = idx <= 0;
+        $('exam-prev-btn').classList.toggle('opacity-40', idx <= 0);
+        $('exam-next-btn').disabled = idx >= examSession.questions.length - 1;
+        $('exam-next-btn').classList.toggle('opacity-40', idx >= examSession.questions.length - 1);
+      } else {
+        closeOverlay(nav);
+        closeOverlay(pager);
+        isInternalExamRender = true;
+        try {
+          container.innerHTML = examSession.questions.map((q, idx) => renderExamQuestionCard(q, idx)).join('');
+        } finally {
+          isInternalExamRender = false;
+        }
+      }
+      updateExamProgress();
+      syncMobileInputMode();
     }
-    function toggleExamCb(qid, origIdx, ev) {
-      if (ev && ev.target.closest('.exam-img-btn')) return;
-      if (ev) ev.preventDefault();
-      if (!examSession) return;
+
+    function renderExamQuestionCard(q, idx) {
+      const ans = examSession.answers[q.id];
+      const useFp = examSession.quiz.antiLeakMode === 'partition';
+      const fpWrap = (innerHtml, extraCls = '') => useFp
+        ? `<div class="fp-zone rounded-2xl ${extraCls}" onmouseenter="revealFpZone(this)" onclick="revealFpZone(this)"><div class="fp-inner">${innerHtml}</div></div>`
+        : `<div class="${extraCls}">${innerHtml}</div>`;
+
+      const qImgHtml = q.image
+        ? `<div class="mt-3"><img src="${q.image}" alt="รูปประกอบโจทย์" onclick="openLightbox(this.src, event)" class="max-h-72 rounded-2xl border border-slate-200 cursor-zoom-in hover:opacity-95 shadow-sm" /></div>`
+        : '';
+
+      const stemHtml = fpWrap(
+        `<div class="exam-content-text text-slate-900 font-medium">${formatMathHtml(q.text)}</div>${qImgHtml}`,
+        'p-3 bg-slate-50/70 border border-slate-200/80 rounded-2xl'
+      );
+
+      let bodyHtml = '';
+      if (q.type === 'mc' || q.type === 'cb') {
+        const opts = q.displayOptions || q.options.map((o, origIdx) => ({ ...o, origIdx }));
+        const isCb = q.type === 'cb';
+        bodyHtml = `<div class="space-y-2.5 mt-4">${opts.map((opt) => {
+          const selected = isCb
+            ? (Array.isArray(ans) && ans.includes(opt.origIdx))
+            : (ans === opt.origIdx);
+          const optImg = opt.image
+            ? `<div class="mt-2"><img src="${opt.image}" alt="รูปตัวเลือก" onclick="openLightbox(this.src, event)" class="max-h-44 rounded-xl border border-slate-200 cursor-zoom-in" /></div>`
+            : '';
+          const indicator = isCb
+            ? `<span class="exam-choice-control rounded-md border-2 flex items-center justify-center text-xs font-bold ${selected ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 bg-white'}">${selected ? '✓' : ''}</span>`
+            : `<span class="exam-choice-control rounded-full border-2 flex items-center justify-center ${selected ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300 bg-white'}">${selected ? '<span class="w-2.5 h-2.5 rounded-full bg-white"></span>' : ''}</span>`;
+          const innerChoice = `<div class="flex items-start gap-3">
+            <div class="pt-1">${indicator}</div>
+            <div class="flex-1 min-w-0">
+              <div class="exam-content-text text-slate-800">${formatMathHtml(opt.text)}</div>
+              ${optImg}
+            </div>
+          </div>`;
+          const clickHandler = isCb
+            ? `toggleCbOption('${escHtml(q.id)}', ${opt.origIdx})`
+            : `selectMcOption('${escHtml(q.id)}', ${opt.origIdx})`;
+          const roleAttr = isCb ? 'checkbox' : 'radio';
+          const cardCls = selected
+            ? 'border-2 border-indigo-500 bg-indigo-50/60 shadow-sm'
+            : 'border border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50/70';
+
+          if (useFp) {
+            return `<div role="${roleAttr}" aria-checked="${selected}" tabindex="0" onmouseenter="revealFpZone(this)" onclick="revealFpZone(this); ${clickHandler}" class="fp-zone rounded-2xl p-3.5 cursor-pointer transition-colors ${cardCls}">
+              <div class="fp-inner">${innerChoice}</div>
+            </div>`;
+          }
+          return `<div role="${roleAttr}" aria-checked="${selected}" tabindex="0" onclick="${clickHandler}" class="rounded-2xl p-3.5 cursor-pointer transition-colors ${cardCls}">
+            ${innerChoice}
+          </div>`;
+        }).join('')}</div>`;
+      } else if (q.type === 'short') {
+        const val = typeof ans === 'string' ? ans : '';
+        const inputId = `exam-short-${q.id}`;
+        const prevId = `exam-short-prev-${q.id}`;
+        bodyHtml = `<div class="mt-4 space-y-2.5">
+          <div class="flex gap-2 items-stretch">
+            <input id="${escHtml(inputId)}" type="text" value="${escHtml(val)}"
+              onfocus="markInputActivity(); if(isMobile() && useInAppKbOnMobile) openMathKb(this);"
+              oninput="setShortAnswer('${escHtml(q.id)}', this.value, '${escHtml(prevId)}')"
+              placeholder="พิมพ์คำตอบหรือกดปุ่มแป้นพิมพ์ในแอป..."
+              class="exam-short-input exam-content-input flex-1 px-4 py-3 rounded-2xl border-2 border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none bg-white" />
+            <button type="button" onmousedown="event.preventDefault()" onclick="openMathKb($('${escHtml(inputId)}'))" class="px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shrink-0 shadow-sm">
+              ∑ แป้นในแอป
+            </button>
+          </div>
+          <div id="${escHtml(prevId)}" class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2 text-slate-700 exam-content-text min-h-[42px]">
+            ${val ? formatMathHtml(val) : '<span class="text-xs text-slate-400">พรีวิวคำตอบ/สมการจะแสดงที่นี่</span>'}
+          </div>
+        </div>`;
+      } else if (q.type === 'rating') {
+        const max = q.scaleMax || 5;
+        const btns = [];
+        for (let n = 1; n <= max; n++) {
+          const active = ans === n;
+          btns.push(`<button type="button" onclick="setRatingAnswer('${escHtml(q.id)}', ${n})" class="exam-rating-btn rounded-2xl font-bold border-2 transition-colors ${active ? 'bg-indigo-600 border-indigo-600 text-white shadow-md' : 'bg-white border-slate-300 text-slate-700 hover:border-indigo-400'}">${n}</button>`);
+        }
+        bodyHtml = `<div class="mt-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-center gap-2.5">${btns.join('')}</div>
+          <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+            <span>1 = ${escHtml(q.minLabel || 'น้อยที่สุด')}</span>
+            <span>${max} = ${escHtml(q.maxLabel || 'มากที่สุด')}</span>
+          </div>
+        </div>`;
+      }
+
+      const typeHint = q.type === 'cb' ? 'เลือกได้มากกว่า 1 ข้อ' : q.type === 'short' ? 'พิมพ์คำตอบสั้น/สมการ' : q.type === 'rating' ? 'เลือกระดับคะแนน' : 'เลือก 1 คำตอบ';
+      return `<article class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span class="exam-q-num inline-flex items-center justify-center px-3 py-1 rounded-xl bg-indigo-600 text-white font-extrabold">ข้อที่ ${idx + 1}</span>
+            <span class="text-xs font-semibold text-slate-500">${typeHint}</span>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">${q.points} คะแนน</span>
+        </div>
+        ${stemHtml}
+        ${bodyHtml}
+      </article>`;
+    }
+
+    function revealFpZone(el) {
+      if (!el || !examSession || examSession.quiz.antiLeakMode !== 'partition') return;
+      document.querySelectorAll('#exam-workspace .fp-zone.fp-revealed').forEach((z) => {
+        if (z !== el) z.classList.remove('fp-revealed');
+      });
+      el.classList.add('fp-revealed');
+    }
+
+    function selectMcOption(qid, origIdx) {
+      if (!examSession || examSession.submitted) return;
+      checkAnswerBurst(qid);
+      examSession.answers[qid] = origIdx;
+      renderExam();
+    }
+
+    function toggleCbOption(qid, origIdx) {
+      if (!examSession || examSession.submitted) return;
+      checkAnswerBurst(qid);
       const cur = Array.isArray(examSession.answers[qid]) ? [...examSession.answers[qid]] : [];
       const pos = cur.indexOf(origIdx);
       if (pos >= 0) cur.splice(pos, 1); else cur.push(origIdx);
       examSession.answers[qid] = cur;
-      renderExamQuestions();
+      renderExam();
     }
-    function setExamShort(qid, val) {
-      if (!examSession) return;
+
+    function setShortAnswer(qid, value, prevId) {
+      if (!examSession || examSession.submitted) return;
       markInputActivity();
-      examSession.answers[qid] = val;
-      const prev = $('exam-short-prev-' + qid);
-      if (prev) {
-        if (val.trim()) { prev.innerHTML = formatMathHtml(val); prev.classList.remove('is-hidden'); }
-        else { prev.innerHTML = ''; prev.classList.add('is-hidden'); }
+      examSession.answers[qid] = value;
+      const prevEl = $(prevId);
+      if (prevEl) {
+        prevEl.innerHTML = value ? formatMathHtml(value) : '<span class="text-xs text-slate-400">พรีวิวคำตอบ/สมการจะแสดงที่นี่</span>';
       }
-      updateExamBadges();
+      updateMathKbPreview();
+      updateExamProgress();
     }
-    function setExamRating(qid, val) {
-      if (!examSession) return;
-      examSession.answers[qid] = val;
-      renderExamQuestions();
+
+    function setRatingAnswer(qid, num) {
+      if (!examSession || examSession.submitted) return;
+      checkAnswerBurst(qid);
+      examSession.answers[qid] = num;
+      renderExam();
     }
+
     function navExamQuestion(delta) {
       if (!examSession) return;
-      const next = examSession.currentIdx + delta;
-      if (next >= 0 && next < examSession.questions.length) {
-        examSession.currentIdx = next;
-        renderExamQuestions();
-        $('exam-workspace').scrollTop = 0;
-      }
-    }
-    function jumpExamQuestion(idx) {
-      if (!examSession) return;
-      examSession.currentIdx = idx;
-      renderExamQuestions();
+      const next = examSession.currentIndex + delta;
+      if (next < 0 || next >= examSession.questions.length) return;
+      examSession.currentIndex = next;
+      closeMathKb();
+      renderExam();
       $('exam-workspace').scrollTop = 0;
     }
 
-    /* ==================== FOCUS-PARTITION REVEAL ==================== */
-    function revealPartitionAt(x, y) {
-      if (!examSession || examSession.quiz.antiLeakMode !== 'partition' || examSession.cheatModalOpen) return;
-      const el = document.elementFromPoint(x, y);
-      const zone = el ? el.closest('.fp-zone') : null;
-      document.querySelectorAll('.fp-zone.fp-revealed').forEach((z) => {
-        if (z !== zone) z.classList.remove('fp-revealed');
-      });
-      if (zone) zone.classList.add('fp-revealed');
-    }
-    function clearAllPartitions() {
-      document.querySelectorAll('.fp-zone.fp-revealed').forEach((z) => z.classList.remove('fp-revealed'));
-    }
-
-    /* ==================== EXAM CLOCK & GRADING ==================== */
-    function startExamClock() {
-      stopExamClock();
-      tickExamClock();
-      examClockTimer = setInterval(tickExamClock, 250);
-    }
-    function stopExamClock() {
-      if (examClockTimer) { clearInterval(examClockTimer); examClockTimer = null; }
-    }
-    function tickExamClock() {
-      if (!examSession || examSession.submitted) return;
-      const now = Date.now();
-      let display = '';
-      if (examSession.endAt) {
-        const rem = examSession.endAt - now;
-        display = formatMs(rem);
-        const box = $('exam-timer-box');
-        if (rem <= 60000) box.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-sm tabular-nums shadow-sm animate-pulse';
-        else box.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-sm tabular-nums shadow-sm';
-        if (rem <= 0) {
-          submitExam('หมดเวลาทำแบบทดสอบ (ส่งคำตอบอัตโนมัติ)', true);
-          return;
-        }
-      } else {
-        display = formatMs(now - examSession.startedAt);
-      }
-      $('exam-timer-text').textContent = display;
-      document.querySelectorAll('.live-timer-mirror').forEach((el) => { el.textContent = display; });
-    }
-
-    function gradeExam(session) {
-      let score = 0, maxScore = 0, correctCount = 0;
-      const norm = (t) => String(t ?? '').trim().toLowerCase().replace(/[\s\u3000]+/g, '');
-      const answerDetails = [];
-
-      session.questions.forEach((q, idx) => {
-        maxScore += q.points;
-        const ans = session.answers[q.id];
-        let earned = 0;
-        let isCorrect = false;
-        let studentAnswer = '-';
-        let correctAnswer = '-';
-
-        if (q.type === 'mc') {
-          studentAnswer = typeof ans === 'number' ? (q.options[ans]?.text || `ตัวเลือกที่ ${ans + 1}`) : 'ไม่ได้ตอบ';
-          correctAnswer = q.options[q.correctIndex]?.text || `ตัวเลือกที่ ${q.correctIndex + 1}`;
-          if (ans === q.correctIndex) { earned = q.points; isCorrect = true; }
-        } else if (q.type === 'cb') {
-          const expected = [...(q.correctIndices || [])].sort((a, b) => a - b);
-          const got = Array.isArray(ans) ? [...ans].sort((a, b) => a - b) : [];
-          studentAnswer = got.length ? got.map((i) => q.options[i]?.text || `ตัวเลือกที่ ${i + 1}`).join(', ') : 'ไม่ได้ตอบ';
-          correctAnswer = expected.length ? expected.map((i) => q.options[i]?.text || `ตัวเลือกที่ ${i + 1}`).join(', ') : '-';
-          if (expected.length === got.length && expected.every((v, i) => v === got[i])) { earned = q.points; isCorrect = true; }
-        } else if (q.type === 'short') {
-          const rawTxt = String(ans ?? '').trim();
-          studentAnswer = rawTxt || 'ไม่ได้ตอบ';
-          correctAnswer = String(q.correctText || '-');
-          const accepted = String(q.correctText || '').split('|').map(norm).filter(Boolean);
-          if (accepted.length && accepted.includes(norm(rawTxt))) { earned = q.points; isCorrect = true; }
-        } else if (q.type === 'rating') {
-          studentAnswer = typeof ans === 'number' ? `${ans} / ${q.scaleMax || 5}` : 'ไม่ได้ประเมิน';
-          correctAnswer = `ประเมินระดับ 1–${q.scaleMax || 5}`;
-          if (typeof ans === 'number') { earned = q.points; isCorrect = true; }
-        }
-
-        score += earned;
-        if (isCorrect) correctCount++;
-        answerDetails.push({
-          qNo: idx + 1,
-          qId: q.id,
-          type: q.type,
-          text: q.text,
-          points: q.points,
-          earned,
-          isCorrect,
-          studentAnswer,
-          correctAnswer
-        });
-      });
-
-      return { score, maxScore, correctCount, totalQuestions: session.questions.length, answerDetails };
+    function jumpExamQuestion(idx) {
+      if (!examSession || idx < 0 || idx >= examSession.questions.length) return;
+      examSession.currentIndex = idx;
+      closeMathKb();
+      renderExam();
+      $('exam-workspace').scrollTop = 0;
     }
 
     function openSubmitConfirm() {
       if (!examSession || examSession.submitted) return;
-      const done = examSession.questions.filter((q) => isQuestionAnswered(q, examSession.answers[q.id])).length;
       const total = examSession.questions.length;
-      $('submit-confirm-msg').textContent = done < total
-        ? `คุณทำข้อสอบไปแล้ว ${done} จาก ${total} ข้อ (ยังเหลืออีก ${total - done} ข้อ) ยืนยันที่จะส่งเลยหรือไม่?`
-        : `คุณทำข้อสอบครบทั้ง ${total} ข้อแล้ว ยืนยันการส่งคำตอบหรือไม่?`;
+      const done = examSession.questions.filter(isQuestionAnswered).length;
+      const remain = total - done;
+      $('submit-confirm-msg').textContent = remain > 0
+        ? `คุณตอบไปแล้ว ${done} จาก ${total} ข้อ (ยังไม่ได้ตอบ ${remain} ข้อ) ต้องการส่งคำตอบเลยหรือไม่?`
+        : `คุณตอบครบทั้ง ${total} ข้อแล้ว ยืนยันการส่งแบบทดสอบใช่หรือไม่?`;
       openOverlay($('submit-confirm-modal'));
+    }
+
+    function normalizeAnswerText(str) {
+      return String(str ?? '')
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/−/g, '-')
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .toLowerCase();
+    }
+
+    function gradeExam(session) {
+      let score = 0;
+      let maxScore = 0;
+      let correctCount = 0;
+      const answerDetails = [];
+
+      session.questions.forEach((q, idx) => {
+        const pts = Number(q.points) > 0 ? Number(q.points) : 1;
+        maxScore += pts;
+        const ans = session.answers[q.id];
+        let isCorrect = false;
+        let studentAnswer = '(ไม่ได้ตอบ)';
+        let correctAnswer = '-';
+
+        if (q.type === 'mc') {
+          correctAnswer = q.options[q.correctIndex]?.text ?? `ตัวเลือกที่ ${q.correctIndex + 1}`;
+          if (typeof ans === 'number') {
+            studentAnswer = q.options[ans]?.text ?? `ตัวเลือกที่ ${ans + 1}`;
+            isCorrect = ans === q.correctIndex;
+          }
+        } else if (q.type === 'cb') {
+          const expected = [...new Set((q.correctIndices || []).map(Number))].sort((a, b) => a - b);
+          correctAnswer = expected.map((i) => q.options[i]?.text ?? `ตัวเลือกที่ ${i + 1}`).join(', ');
+          if (Array.isArray(ans) && ans.length) {
+            const got = [...new Set(ans.map(Number))].sort((a, b) => a - b);
+            studentAnswer = got.map((i) => q.options[i]?.text ?? `ตัวเลือกที่ ${i + 1}`).join(', ');
+            isCorrect = got.length === expected.length && got.every((v, k) => v === expected[k]);
+          }
+        } else if (q.type === 'short') {
+          correctAnswer = q.correctText || '-';
+          if (typeof ans === 'string' && ans.trim()) {
+            studentAnswer = ans.trim();
+            const accepted = String(q.correctText || '').split('|').map(normalizeAnswerText).filter(Boolean);
+            isCorrect = accepted.length ? accepted.includes(normalizeAnswerText(ans)) : true;
+          }
+        } else if (q.type === 'rating') {
+          correctAnswer = `ระดับ 1–${q.scaleMax || 5}`;
+          if (typeof ans === 'number' && ans > 0) {
+            studentAnswer = `${ans} / ${q.scaleMax || 5}`;
+            isCorrect = true;
+          }
+        }
+
+        const earned = isCorrect ? pts : 0;
+        if (isCorrect) correctCount++;
+        score += earned;
+        answerDetails.push({
+          qNo: idx + 1,
+          questionId: q.id,
+          type: q.type,
+          text: q.text,
+          studentAnswer,
+          correctAnswer,
+          isCorrect,
+          earned,
+          points: pts
+        });
+      });
+
+      const pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+      return { score, maxScore, pct, correctCount, totalQuestions: session.questions.length, answerDetails };
     }
 
     function submitExam(reason = 'ส่งคำตอบตามปกติ', forced = false) {
       if (!examSession || examSession.submitted) return;
       examSession.submitted = true;
-      stopExamClock();
-      stopWatchdog();
-      cancelEscHold();
-      stopAwayTimer();
-      hideBlackout();
-      closeOverlay($('cheat-modal'));
-      closeOverlay($('submit-confirm-modal'));
-      closeOverlay($('pointer-lock-shield'));
-      closeOverlay($('fs-expanding-overlay'));
+      stopExamTimers();
+      stopAiDomObserver();
+      releaseExamPointerLock();
+      exitExamFullscreen();
+      releaseWakeLock();
+      setBlackout(false);
       closeMathKb();
       closeLightbox();
-      releaseLocksAndSecurity();
+      closeOverlay($('submit-confirm-modal'));
+      closeOverlay($('cheat-modal'));
+      closeOverlay($('pointer-lock-shield'));
+      closeOverlay($('fs-expanding-overlay'));
+      closeOverlay($('esc-countdown-overlay'));
+      document.body.classList.remove('exam-locked', 'exam-blackout', 'cheat-modal-open', 'pointer-lock-active', 'pointer-lock-pending');
+      document.documentElement.classList.remove('exam-blackout');
 
       const elapsedMs = Date.now() - examSession.startedAt;
-      const { score, maxScore, correctCount, totalQuestions, answerDetails } = gradeExam(examSession);
-      const pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
-      const creatorUser = users.find((u) => u.username === examSession.quiz.createdBy);
+      const graded = gradeExam(examSession);
+      const q = examSession.quiz;
+      const stu = examSession.student;
 
-      const rec = {
-        id: 'sub_' + Date.now(),
-        startedAt: new Date(examSession.startedAt).toISOString(),
-        submittedAt: new Date().toISOString(),
-        quizId: examSession.quiz.id,
-        quizCode: examSession.quiz.code,
-        quizTitle: examSession.quiz.title,
-        teacherUsername: examSession.quiz.createdBy || creatorUser?.username || 'npwadmin',
-        teacherCode: examSession.quiz.teacherCode || creatorUser?.teacherCode || 'ADM-001',
-        teacherName: examSession.quiz.teacherName || creatorUser?.name || 'ผู้ดูแลระบบ',
-        attemptNo: examSession.student.attemptNo || 1,
-        maxAttempts: examSession.quiz.maxAttempts || 1,
-        deviceType: isMobile() ? 'มือถือ/แท็บเล็ต' : 'คอมพิวเตอร์',
-        studentId: examSession.student.id,
-        prefix: examSession.student.prefix,
-        fname: examSession.student.fname,
-        lname: examSession.student.lname,
-        score, maxScore, pct,
-        correctCount, totalQuestions,
-        answerDetails,
+      const record = {
+        id: 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        quizId: q.id,
+        quizCode: q.code,
+        quizTitle: q.title,
+        teacherCode: q.teacherCode || 'ADM-001',
+        teacherName: q.teacherName || 'ผู้ดูแลระบบ',
+        teacherUsername: q.createdBy || 'npwadmin',
+        maxAttempts: q.maxAttempts || 1,
+        attemptNo: stu.attemptNo || 1,
+        studentId: stu.id,
+        prefix: stu.prefix,
+        fname: stu.fname,
+        lname: stu.lname,
+        score: graded.score,
+        maxScore: graded.maxScore,
+        pct: graded.pct,
+        correctCount: graded.correctCount,
+        totalQuestions: graded.totalQuestions,
+        answerDetails: graded.answerDetails,
         elapsedMs,
-        forced,
-        reason,
-        violationCount: examSession.violations.length,
+        deviceType: examSession.deviceType,
+        violations: examSession.violations,
+        violationCount: examSession.violationCount,
         riskScore: examSession.riskScore,
-        violations: examSession.violations
+        precheckGuard: examSession.precheckGuard || { status: 'clean', hardFlags: [], softFlags: [] },
+        forced: !!forced,
+        reason,
+        submittedAt: Date.now()
       };
-      submissions.unshift(rec);
+      submissions.unshift(record);
       saveState();
 
-      // Render Result View
       $('res-icon').textContent = forced ? '🚨' : '✅';
       $('res-icon').className = forced
         ? 'w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl bg-rose-100 text-rose-700'
         : 'w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl bg-emerald-100 text-emerald-700';
-      $('res-title').textContent = forced ? 'ระบบบังคับส่งแบบทดสอบอัตโนมัติ' : 'ส่งแบบทดสอบเรียบร้อยแล้ว';
-      $('res-subtitle').textContent = `${rec.quizTitle} • ${rec.prefix}${rec.fname} ${rec.lname} (${rec.studentId})`;
+      $('res-title').textContent = forced ? 'ระบบบังคับส่งคำตอบอัตโนมัติ' : 'ส่งแบบทดสอบเรียบร้อยแล้ว';
+      $('res-subtitle').textContent = `${q.code} • ${q.title} — ${stu.prefix}${stu.fname} ${stu.lname} (${stu.id})`;
+      const banner = $('res-reason-banner');
       if (forced) {
-        $('res-reason-banner').textContent = 'สาเหตุ: ' + reason;
-        openOverlay($('res-reason-banner'));
+        banner.textContent = `สาเหตุ: ${reason}`;
+        openOverlay(banner);
       } else {
-        closeOverlay($('res-reason-banner'));
+        closeOverlay(banner);
       }
-      $('res-score').textContent = `${score}/${maxScore}`;
-      $('res-pct').textContent = `${pct}%`;
+      $('res-score').textContent = `${graded.score}/${graded.maxScore}`;
+      $('res-pct').textContent = `${graded.pct}%`;
       $('res-time').textContent = formatMs(elapsedMs);
-      $('res-risk').textContent = `${rec.violationCount} ครั้ง / ${rec.riskScore}`;
+      $('res-risk').textContent = `${record.violationCount} / ${record.riskScore}`;
 
       examSession = null;
       showView('result');
     }
 
-    /* ==================== SECURITY / FULLSCREEN / POINTER LOCK / CURSOR ==================== */
-    function beginFullscreenAndPointerLock() {
-      isFsExpanding = true;
-      document.body.classList.add('pointer-lock-pending');
-      openOverlay($('fs-expanding-overlay'));
-      vCursorX = Math.round(window.innerWidth / 2);
-      vCursorY = Math.round(window.innerHeight / 2);
-
-      // 1) ขอ Pointer Lock ทันทีในจังหวะคลิก
-      requestPointerLockSafe();
-
-      // 2) ขอ Fullscreen + Keyboard Lock
-      const root = document.documentElement;
-      const fsFn = root.requestFullscreen || root.webkitRequestFullscreen;
-      if (fsFn) {
-        try {
-          const p = fsFn.call(root);
-          if (p && p.catch) p.catch(() => {});
-        } catch (_) {}
-      }
+    /* ==================== SECURITY, BLACKOUT & POINTER LOCK ==================== */
+    async function requestWakeLock() {
       try {
-        if (navigator.keyboard && navigator.keyboard.lock) {
-          navigator.keyboard.lock(['Escape', 'PrintScreen', 'Tab', 'MetaLeft', 'MetaRight', 'AltLeft', 'AltRight']).catch(() => {});
+        if ('wakeLock' in navigator) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
         }
       } catch (_) {}
-
-      // 3) รีไทร์ล็อกเมาส์อัตโนมัติหลังแอนิเมชันขยายเต็มจอ
-      [80, 220, 450, 750].forEach((ms) => {
-        setTimeout(() => {
-          if (examSession && !examSession.submitted && !isPointerLocked && !isMobile()) {
-            requestPointerLockSafe();
-          }
-        }, ms);
-      });
-
-      setTimeout(() => {
-        isFsExpanding = false;
-        document.body.classList.remove('pointer-lock-pending');
-        closeOverlay($('fs-expanding-overlay'));
-        vCursorX = Math.round(window.innerWidth / 2);
-        vCursorY = Math.round(window.innerHeight / 2);
-        ensureVirtualCursorState();
-        schedulePointerLockCheck();
-      }, 240);
+    }
+    function releaseWakeLock() {
+      try { if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; } } catch (_) {}
     }
 
-    function requestPointerLockSafe() {
-      if (isMobile() || pointerLockRequestPending) return;
+    function requestExamFullscreen() {
       const el = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      isFsExpanding = true;
+      openOverlay($('fs-expanding-overlay'));
+      const finishFs = () => {
+        isFsExpanding = false;
+        closeOverlay($('fs-expanding-overlay'));
+      };
+      try {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          const p = req.call(el);
+          if (p && typeof p.then === 'function') p.then(() => setTimeout(finishFs, 350)).catch(finishFs);
+          else setTimeout(finishFs, 450);
+        } else {
+          finishFs();
+        }
+      } catch (_) {
+        finishFs();
+      }
+    }
+
+    function exitExamFullscreen() {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+      } catch (_) {}
+    }
+
+    function setBlackout(on) {
+      if (!examSession || !examSession.quiz.blackoutShield) on = false;
+      const curtain = $('privacy-curtain');
+      if (on) {
+        document.documentElement.classList.add('exam-blackout');
+        document.body.classList.add('exam-blackout');
+        openOverlay(curtain);
+      } else {
+        document.documentElement.classList.remove('exam-blackout');
+        document.body.classList.remove('exam-blackout');
+        closeOverlay(curtain);
+      }
+    }
+
+    function requestExamPointerLock() {
+      if (!examSession || examSession.submitted || isMobile() || isInIframe()) return;
+      if (document.pointerLockElement) return;
+      const el = document.body;
       if (!el.requestPointerLock) return;
       pointerLockRequestPending = true;
+      document.body.classList.add('pointer-lock-pending');
       try {
         const res = el.requestPointerLock();
-        if (res && res.catch) res.catch(() => {});
-      } catch (_) {}
-      setTimeout(() => { pointerLockRequestPending = false; }, 120);
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {
+            pointerLockRequestPending = false;
+            document.body.classList.remove('pointer-lock-pending');
+          });
+        }
+      } catch (_) {
+        pointerLockRequestPending = false;
+        document.body.classList.remove('pointer-lock-pending');
+      }
     }
 
-    function schedulePointerLockCheck() {
-      if (isMobile() || isInIframe()) return;
-      setTimeout(() => {
-        if (!examSession || examSession.submitted || examSession.cheatModalOpen) return;
-        ensureVirtualCursorState();
-        if (!isPointerLocked && document.documentElement.requestPointerLock) {
-          openOverlay($('pointer-lock-shield'));
-        }
-      }, 1300);
+    function releaseExamPointerLock() {
+      pointerLockRequestPending = false;
+      isPointerLocked = false;
+      document.body.classList.remove('pointer-lock-active', 'pointer-lock-pending');
+      closeOverlay($('virtual-cursor'));
+      clearVirtualHover();
+      try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
     }
 
     function handlePointerLockShieldClick() {
       closeOverlay($('pointer-lock-shield'));
-      examTransitionGraceUntil = Date.now() + 1200;
-      requestPointerLockSafe();
-      try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-      } catch (_) {}
-      ensureVirtualCursorState();
+      if (!isMobile()) requestExamFullscreen();
+      requestExamPointerLock();
     }
 
-    function ensureVirtualCursorState() {
-      const lockedNow = !!document.pointerLockElement;
-      isPointerLocked = lockedNow;
-      const vc = $('virtual-cursor');
-      if (lockedNow && examSession && !examSession.submitted) {
-        document.body.classList.add('pointer-lock-active');
-        openOverlay(vc);
-        updateVirtualCursorPos(0, 0);
-      } else {
-        document.body.classList.remove('pointer-lock-active');
-        closeOverlay(vc);
-        if (lastHoverEl) { lastHoverEl.classList.remove('v-hover'); lastHoverEl = null; }
-      }
+    function clearVirtualHover() {
+      if (lastHoverEl) { lastHoverEl.classList.remove('v-hover'); lastHoverEl = null; }
     }
 
-    function updateVirtualCursorPos(dx, dy) {
-      let minX = 4, minY = 4, maxX = window.innerWidth - 6, maxY = window.innerHeight - 6;
-      if (examSession && examSession.cheatModalOpen) {
-        const card = $('cheat-modal-card');
-        if (card) {
-          const r = card.getBoundingClientRect();
-          if (r.width > 0) {
-            minX = r.left + 6; maxX = r.right - 6;
-            minY = r.top + 6; maxY = r.bottom - 6;
-          }
-        }
-      }
-      vCursorX = Math.max(minX, Math.min(maxX, vCursorX + dx));
-      vCursorY = Math.max(minY, Math.min(maxY, vCursorY + dy));
+    function updateVirtualCursor(x, y) {
+      vCursorX = Math.max(2, Math.min(window.innerWidth - 2, x));
+      vCursorY = Math.max(2, Math.min(window.innerHeight - 2, y));
       const vc = $('virtual-cursor');
       vc.style.transform = `translate3d(${vCursorX}px, ${vCursorY}px, 0)`;
 
+      const under = document.elementFromPoint(vCursorX, vCursorY);
+      if (under && examSession && examSession.quiz.antiLeakMode === 'partition') {
+        const fp = under.closest('.fp-zone');
+        if (fp) revealFpZone(fp);
+      }
+      const interactive = under ? under.closest('button, [role="button"], [role="radio"], [role="checkbox"], input, textarea, select, label, img.cursor-zoom-in') : null;
+      if (interactive !== lastHoverEl) {
+        clearVirtualHover();
+        if (interactive) {
+          interactive.classList.add('v-hover');
+          lastHoverEl = interactive;
+        }
+      }
+    }
+
+    function dispatchVirtualClick() {
       const target = document.elementFromPoint(vCursorX, vCursorY);
-      const interactive = target ? target.closest('button, a, label, input, select, [role="radio"], [role="checkbox"], .exam-img-btn') : null;
-      if (lastHoverEl && lastHoverEl !== interactive) lastHoverEl.classList.remove('v-hover');
-      if (interactive) { interactive.classList.add('v-hover'); lastHoverEl = interactive; }
-      else lastHoverEl = null;
-
-      revealPartitionAt(vCursorX, vCursorY);
-    }
-
-    function virtualClickAt(x, y) {
-      const target = document.elementFromPoint(x, y);
       if (!target) return;
-      const btn = target.closest('button, a, [role="radio"], [role="checkbox"], label, input, textarea, select');
-      if (btn) {
-        if (btn.disabled) return;
-        if (btn.tagName === 'INPUT' || btn.tagName === 'TEXTAREA') { btn.focus(); btn.click(); }
-        else btn.click();
-      } else {
+      isInternalVirtualClick = true;
+      try {
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
+          target.focus();
+        }
         target.click();
+      } finally {
+        isInternalVirtualClick = false;
       }
     }
 
-    function showBlackout() {
-      if (!examSession || examSession.submitted) return;
-      clearAllPartitions();
-      document.documentElement.classList.add('exam-blackout');
-      document.body.classList.add('exam-blackout');
-      const meta = $('meta-theme-color');
-      if (meta) meta.setAttribute('content', '#000000');
-      openOverlay($('privacy-curtain'));
-    }
-    function hideBlackout() {
-      document.documentElement.classList.remove('exam-blackout');
-      document.body.classList.remove('exam-blackout');
-      const meta = $('meta-theme-color');
-      if (meta) meta.setAttribute('content', '#f8fafc');
-      closeOverlay($('privacy-curtain'));
-    }
+    // Event Listeners สำหรับป้องกันทุจริตและควบคุมเคอร์เซอร์จำลอง
+    document.addEventListener('compositionstart', () => { isComposingIme = true; markInputActivity(); });
+    document.addEventListener('compositionend', () => { isComposingIme = false; markInputActivity(); });
 
-    function enableMobileProtections() {
-      try {
-        if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then((s) => { wakeLockSentinel = s; }).catch(() => {});
-      } catch (_) {}
-      try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
-    }
-
-    function enableNativeSecurityBridges(enable) {
-      try { window.AndroidExamBridge?.setSecureMode?.(enable); } catch (_) {}
-      try { window.webkit?.messageHandlers?.secureExamBridge?.postMessage({ secure: enable }); } catch (_) {}
-      try { window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'SECURE_MODE', enable })); } catch (_) {}
-      try {
-        const ps = window.Capacitor?.Plugins?.PrivacyScreen;
-        if (ps) enable ? ps.enable() : ps.disable();
-      } catch (_) {}
-    }
-
-    function releaseLocksAndSecurity() {
-      document.body.classList.remove('exam-locked', 'pointer-lock-active', 'pointer-lock-pending', 'cheat-modal-open');
-      closeOverlay($('virtual-cursor'));
-      enableNativeSecurityBridges(false);
-      try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
-      try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (_) {}
-      try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (_) {}
-      try { if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; } } catch (_) {}
-    }
-
-    /* ==================== VIOLATIONS & WATCHDOG ==================== */
-    function triggerViolation(code, message, riskWeight = 15, opts = {}) {
-      if (!examSession || examSession.submitted) return;
-      const q = examSession.quiz;
-      const now = Date.now();
-      const last = examSession.violations[examSession.violations.length - 1];
-      if (last && last.code === code && now - last.ts < 800 && !opts.forceImmediate) return;
-
-      examSession.violations.push({ ts: now, time: new Date(now).toLocaleTimeString('th-TH'), code, message });
-      examSession.riskScore += riskWeight;
-
-      if (q.blackoutShield) showBlackout();
-
-      const shouldAutoSubmit =
-        opts.forceImmediate ||
-        (opts.isScreenshotOrExternal && q.autoSubmitScreenshot) ||
-        (opts.isMobileExit && q.mobileStrictExit) ||
-        q.violationPolicy === 'autosubmit' ||
-        examSession.violations.length >= q.maxViolations;
-
-      if (shouldAutoSubmit) {
-        submitExam(`${message} (ฝ่าฝืน ${examSession.violations.length} ครั้ง / คะแนนความเสี่ยง ${examSession.riskScore})`, true);
-        return;
-      }
-
-      openCheatModal(message, opts.startAwayCountdown);
-    }
-
-    function openCheatModal(message, startAway = false) {
-      if (!examSession || examSession.submitted) return;
-      examSession.cheatModalOpen = true;
-      document.body.classList.add('cheat-modal-open');
-      $('cheat-modal-msg').textContent = message;
-      $('cheat-modal-count').textContent = `${examSession.violations.length}/${examSession.quiz.maxViolations}`;
-      $('cheat-modal-risk').textContent = String(examSession.riskScore);
-      openOverlay($('cheat-modal'));
-      closeOverlay($('pointer-lock-shield'));
-
-      // ย้ายเคอร์เซอร์จำลองเข้ากลางกรอบป๊อบอัพทันที
-      setTimeout(() => {
-        const card = $('cheat-modal-card');
-        if (card) {
-          const r = card.getBoundingClientRect();
-          vCursorX = Math.round(r.left + r.width / 2);
-          vCursorY = Math.round(r.top + r.height / 2);
-          ensureVirtualCursorState();
-        }
-      }, 20);
-
-      if (startAway) startAwayCountdown();
-      else stopAwayTimer();
-    }
-
-    function startAwayCountdown() {
-      stopAwayTimer();
-      const banner = $('cheat-away-banner');
-      let left = 5.0;
-      openOverlay(banner);
-      banner.textContent = `กรุณากลับเข้าสู่หน้าสอบภายใน ${left.toFixed(1)} วินาที มิฉะนั้นระบบจะส่งคำตอบอัตโนมัติ`;
-      awayTimer = setInterval(() => {
-        if (!examSession || examSession.submitted || !examSession.cheatModalOpen) { stopAwayTimer(); return; }
-        if (document.hasFocus() && !document.hidden) { stopAwayTimer(); return; }
-        left = +(left - 0.1).toFixed(1);
-        banner.textContent = `กรุณากลับเข้าสู่หน้าสอบภายใน ${Math.max(0, left).toFixed(1)} วินาที มิฉะนั้นระบบจะส่งคำตอบอัตโนมัติ`;
-        if (left <= 0) {
-          stopAwayTimer();
-          submitExam('ออกจากหน้าต่างสอบไปยังโปรแกรมภายนอกเกิน 5.0 วินาที', true);
-        }
-      }, 100);
-    }
-    function stopAwayTimer() {
-      if (awayTimer) { clearInterval(awayTimer); awayTimer = null; }
-      closeOverlay($('cheat-away-banner'));
-    }
-
-    function resumeFromCheatModal() {
-      if (!examSession || examSession.submitted) return;
-      stopAwayTimer();
-      examSession.cheatModalOpen = false;
-      document.body.classList.remove('cheat-modal-open');
-      closeOverlay($('cheat-modal'));
-      hideBlackout();
-      examTransitionGraceUntil = Date.now() + 1400;
-      if (!isMobile()) {
-        beginFullscreenAndPointerLock();
-      }
-    }
-
-    function startWatchdog() {
-      stopWatchdog();
-      watchdogTimer = setInterval(() => {
-        if (!examSession || examSession.submitted) return;
-        // 1) ซ่อมเคอร์เซอร์อัตโนมัติไม่ให้หาย
-        ensureVirtualCursorState();
-
-        // 2) ตรวจจับการซูมเบราว์เซอร์บนคอมพิวเตอร์
-        if (!isMobile() && Date.now() > examTransitionGraceUntil) {
-          const curDpr = window.devicePixelRatio || 1;
-          if (Math.abs(curDpr - baselineDpr) > 0.08) {
-            baselineDpr = curDpr;
-            triggerViolation('zoom', 'ตรวจพบการซูมหน้าต่างเบราว์เซอร์ระหว่างทำข้อสอบ', 15);
-          }
-        }
-      }, 150);
-    }
-    function stopWatchdog() {
-      if (watchdogTimer) { clearInterval(watchdogTimer); watchdogTimer = null; }
-    }
-
-    /* ==================== ESC 1.0s HOLD ==================== */
-    function startEscHold() {
-      if (escHoldTimer || !examSession || examSession.submitted) return;
-      escHoldStart = Date.now();
-      openOverlay($('esc-countdown-overlay'));
-      $('esc-countdown-num').textContent = '1.0s';
-      escHoldTimer = setInterval(() => {
-        const elapsed = Date.now() - escHoldStart;
-        const left = Math.max(0, (1000 - elapsed) / 1000);
-        $('esc-countdown-num').textContent = left.toFixed(1) + 's';
-        if (elapsed >= 1000) {
-          cancelEscHold();
-          submitExam('กดปุ่ม ESC ค้างไว้ครบ 1.0 วินาที เพื่อออกจากโหมดเต็มหน้าจอ', true);
-        }
-      }, 50);
-    }
-    function cancelEscHold() {
-      if (escHoldTimer) { clearInterval(escHoldTimer); escHoldTimer = null; }
-      closeOverlay($('esc-countdown-overlay'));
-    }
-
-    /* ==================== GLOBAL SECURITY & INTERACTION LISTENERS ==================== */
     document.addEventListener('pointerlockchange', () => {
-      const wasLocked = isPointerLocked;
-      ensureVirtualCursorState();
-      if (isPointerLocked) {
+      const locked = !!document.pointerLockElement;
+      isPointerLocked = locked;
+      pointerLockRequestPending = false;
+      document.body.classList.remove('pointer-lock-pending');
+      if (locked) {
         firstLockFrameSkip = true;
-        closeOverlay($('pointer-lock-shield'));
-      } else if (wasLocked && examSession && !examSession.submitted && !isFsExpanding && Date.now() > examTransitionGraceUntil && !examSession.cheatModalOpen) {
-        if (!document.hasFocus()) {
-          triggerViolation('external_app', 'ตรวจพบการเรียกใช้โปรแกรมภายนอกหรือดึงโฟกัสออกจากห้องสอบ', 35, { isScreenshotOrExternal: true, startAwayCountdown: true });
-        } else {
+        document.body.classList.add('pointer-lock-active');
+        openOverlay($('virtual-cursor'));
+        updateVirtualCursor(window.innerWidth / 2, window.innerHeight / 2);
+      } else {
+        document.body.classList.remove('pointer-lock-active');
+        closeOverlay($('virtual-cursor'));
+        clearVirtualHover();
+        if (examSession && !examSession.submitted && !examSession.cheatModalOpen && Date.now() > examTransitionGraceUntil && !isMobile()) {
           openOverlay($('pointer-lock-shield'));
         }
       }
@@ -2933,259 +3131,357 @@
 
     document.addEventListener('pointerlockerror', () => {
       pointerLockRequestPending = false;
-      ensureVirtualCursorState();
-    });
-
-    document.addEventListener('fullscreenchange', () => {
-      if (!examSession || examSession.submitted || isFsExpanding || Date.now() < examTransitionGraceUntil) return;
-      if (!document.fullscreenElement && !isMobile() && !isInIframe()) {
-        triggerViolation('fullscreen_exit', 'ออกจากโหมดเต็มหน้าจอระหว่างทำแบบทดสอบ', 20);
-      }
+      document.body.classList.remove('pointer-lock-pending');
     });
 
     document.addEventListener('mousemove', (e) => {
-      if (!examSession || examSession.submitted) return;
-      if (document.pointerLockElement) {
-        isPointerLocked = true;
-        if (firstLockFrameSkip) { firstLockFrameSkip = false; return; }
-        updateVirtualCursorPos(e.movementX || 0, e.movementY || 0);
-      } else if (!isMobile()) {
-        revealPartitionAt(e.clientX, e.clientY);
-      }
+      if (!document.pointerLockElement) return;
+      if (firstLockFrameSkip) { firstLockFrameSkip = false; return; }
+      updateVirtualCursor(vCursorX + (e.movementX || 0), vCursorY + (e.movementY || 0));
     });
 
     document.addEventListener('mousedown', (e) => {
-      if (!examSession || examSession.submitted || !e.isTrusted) return;
-      if (e.button !== 0) return;
-      if (document.pointerLockElement) {
-        isPointerLocked = true;
+      if (!document.pointerLockElement) return;
+      if (e.button === 0) {
         e.preventDefault();
-        virtualClickAt(vCursorX, vCursorY);
-      } else if (examSession.cheatModalOpen) {
-        if (!e.target.closest('#cheat-modal-card')) {
-          e.preventDefault();
-          requestPointerLockSafe();
-        }
+        dispatchVirtualClick();
       }
-    }, true);
+    });
 
     document.addEventListener('wheel', (e) => {
-      if (!examSession || examSession.submitted) return;
-      if (e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        triggerViolation('zoom_wheel', 'พยายามซูมหน้าจอด้วยลูกกลิ้งเมาส์', 15);
-        return;
-      }
-      if (isPointerLocked && !examSession.cheatModalOpen) {
-        const ws = $('exam-workspace');
-        if (ws) ws.scrollTop += e.deltaY;
-      }
-    }, { passive: false });
-
-    document.addEventListener('click', (e) => {
-      if (!examSession || examSession.submitted || !isMobile()) return;
-      if (examSession.quiz.antiLeakMode !== 'partition') return;
-      const zone = e.target.closest('.fp-zone');
-      if (zone && !zone.classList.contains('fp-revealed')) {
-        e.preventDefault();
-        e.stopPropagation();
-        clearAllPartitions();
-        zone.classList.add('fp-revealed');
-      }
-    }, true);
+      if (!document.pointerLockElement || !examSession) return;
+      const ws = $('exam-workspace');
+      if (ws) ws.scrollTop += e.deltaY;
+    }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
       if (!examSession || examSession.submitted) return;
-      const k = e.key;
-      const code = e.code;
+      const key = e.key;
 
-      if (k === 'Escape' || code === 'Escape') {
+      // ดักจับสกรีนช็อต
+      const isPrintScreen = key === 'PrintScreen' || e.code === 'PrintScreen';
+      const isWinSnip = (e.metaKey || key === 'Meta') && e.shiftKey && key.toLowerCase() === 's';
+      const isMacShot = e.metaKey && e.shiftKey && ['3', '4', '5'].includes(key);
+      if (isPrintScreen || isWinSnip || isMacShot) {
+        e.preventDefault();
+        if (examSession.quiz.autoSubmitScreenshot) {
+          setBlackout(true);
+          recordViolation('ตรวจพบการกดสกรีนช็อต/จับภาพหน้าจอ', 40, { forceSubmit: true });
+        } else {
+          // ไม่ส่งอัตโนมัติและไม่ดึงหลุดเต็มจอ/Pointer Lock
+          recordViolation('ตรวจพบการกดปุ่มสกรีนช็อต (บันทึกประวัติแล้ว)', 25, { silentLogOnly: true });
+        }
+        return;
+      }
+
+      // ESC ค้าง 1.0 วินาที
+      if (key === 'Escape') {
         e.preventDefault();
         if (!e.repeat) startEscHold();
         return;
       }
 
-      // สกรีนช็อต (PrintScreen / Win+Shift+S / Cmd+Shift+3-6)
-      const isMacSS = e.metaKey && e.shiftKey && ['3', '4', '5', '6'].includes(k);
-      const isWinSnip = (e.metaKey || e.key === 'OS') && e.shiftKey && k.toLowerCase() === 's';
-      if (k === 'PrintScreen' || code === 'PrintScreen' || isMacSS || isWinSnip) {
+      // ปุ่ม Windows / Meta เดี่ยว
+      if (key === 'Meta' || key === 'OS') {
         e.preventDefault();
-        triggerViolation('screenshot', 'ตรวจพบการกดปุ่มสกรีนช็อต / จับภาพหน้าจอ', 50, { isScreenshotOrExternal: true });
+        setBlackout(true);
+        recordViolation('ตรวจพบการกดปุ่ม Windows / Command ระหว่างทำแบบทดสอบ', 20);
         return;
       }
 
-      // ปุ่ม Windows / Command
-      if (k === 'Meta' || k === 'OS' || code === 'MetaLeft' || code === 'MetaRight') {
+      // คีย์ลัดต้องห้าม
+      const lower = key.toLowerCase();
+      if (key === 'F12' || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(lower))) {
         e.preventDefault();
-        triggerViolation('win_key', 'ตรวจพบการกดปุ่ม Windows / Command ระหว่างทำแบบทดสอบ', 25);
+        recordViolation('พยายามเปิดเครื่องมือผู้พัฒนา (DevTools)', 25);
         return;
       }
-
-      // Alt+Tab / Alt shortcuts
-      if (e.altKey && (k === 'Tab' || k === 'F4')) {
+      if ((e.ctrlKey || e.metaKey) && ['c', 'v', 'x', 'p', 's', 'u'].includes(lower)) {
         e.preventDefault();
-        triggerViolation('alt_tab', 'ตรวจพบการกดคีย์ลัดสลับหน้าต่าง (Alt+Tab)', 25);
+        recordViolation(`พยายามใช้คีย์ลัดต้องห้าม (Ctrl+${lower.toUpperCase()})`, 15);
         return;
       }
-
-      // F12 / DevTools / Print / Copy / Paste / Zoom
-      if (k === 'F12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(k.toLowerCase()))) {
+      if (e.altKey && (key === 'Tab' || key === 'F4')) {
         e.preventDefault();
-        triggerViolation('devtools', 'ตรวจพบความพยายามเปิดเครื่องมือผู้พัฒนา (DevTools)', 30);
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && ['p', 's', 'u'].includes(k.toLowerCase())) {
-        e.preventDefault();
-        triggerViolation('shortcut_blocked', `ห้ามใช้คีย์ลัด Ctrl+${k.toUpperCase()} ระหว่างทำแบบทดสอบ`, 15);
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(k)) {
-        e.preventDefault();
-        triggerViolation('zoom_key', 'ห้ามซูมเบราว์เซอร์ระหว่างทำแบบทดสอบ (ใช้ปุ่ม A− / A+ บนแถบด้านบนแทน)', 15);
-        return;
+        setBlackout(true);
+        recordViolation('พยายามสลับหน้าต่างด้วย Alt+Tab / Alt+F4', 25);
       }
     }, true);
 
     document.addEventListener('keyup', (e) => {
-      if (!examSession || examSession.submitted) return;
-      if (e.key === 'Escape' || e.code === 'Escape') cancelEscHold();
-      if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
-        triggerViolation('screenshot', 'ตรวจพบการกดปุ่มสกรีนช็อต (PrintScreen)', 50, { isScreenshotOrExternal: true });
+      if (e.key === 'Escape') cancelEscHold();
+      if (examSession && !examSession.submitted && (e.key === 'PrintScreen' || e.code === 'PrintScreen')) {
+        if (examSession.quiz.autoSubmitScreenshot) {
+          setBlackout(true);
+          recordViolation('ตรวจพบการกดสกรีนช็อต (PrintScreen)', 40, { forceSubmit: true });
+        } else {
+          recordViolation('ตรวจพบการกดปุ่ม PrintScreen (บันทึกประวัติแล้ว)', 25, { silentLogOnly: true });
+        }
       }
     }, true);
 
-    ['contextmenu', 'copy', 'cut', 'paste'].forEach((evName) => {
-      document.addEventListener(evName, (e) => {
+    ['contextmenu', 'copy', 'cut', 'paste'].forEach((evt) => {
+      document.addEventListener(evt, (e) => {
         if (!examSession || examSession.submitted) return;
         e.preventDefault();
-        showToast('ไม่อนุญาตให้คลิกขวาหรือคัดลอก/วางระหว่างทำแบบทดสอบ', 'warn');
+        recordViolation(`พยายาม${evt === 'contextmenu' ? 'คลิกขวา' : 'คัดลอก/วางข้อความ'}ระหว่างสอบ`, 10, { silentLogOnly: true });
       });
     });
 
     document.addEventListener('visibilitychange', () => {
       if (!examSession || examSession.submitted) return;
+      if (Date.now() < examTransitionGraceUntil) return;
       if (document.hidden) {
-        showBlackout();
-        if (isMobile()) {
-          triggerViolation('mobile_exit', 'ตรวจพบการกดปุ่มโฮม สลับแอป หรือปิดหน้าจอบนมือถือ', 40, { isMobileExit: true });
+        setBlackout(true);
+        if (isMobile() && examSession.quiz.mobileStrictExit) {
+          recordViolation('มือถือ: ออกจากหน้าสอบหรือสลับแอปพลิเคชัน', 40, { forceSubmit: true });
         } else {
-          triggerViolation('tab_switch', 'ตรวจพบการสลับแท็บหรือพับหน้าต่างเบราว์เซอร์', 30, { startAwayCountdown: true });
+          examSession.awayStartedAt = Date.now();
+          recordViolation('สลับแท็บหรือออกจากหน้าต่างแบบทดสอบ', 25);
         }
       }
     });
 
     window.addEventListener('blur', () => {
-      if (!examSession || examSession.submitted || isFsExpanding || Date.now() < examTransitionGraceUntil) return;
-      if (isComposingIme) return;
-      if (isMobile() && (isTypingElementActive() || Date.now() - lastInputActivityAt < 900)) return;
-      showBlackout();
-      if (isMobile()) {
-        triggerViolation('mobile_blur', 'หน้าต่างแบบทดสอบเสียโฟกัสบนมือถือ', 20);
-      } else {
-        triggerViolation('window_blur', 'ตรวจพบการสลับหน้าต่างหรือเรียกใช้โปรแกรมภายนอก (Alt+Tab / Overlay)', 30, { isScreenshotOrExternal: true, startAwayCountdown: true });
-      }
+      if (!examSession || examSession.submitted) return;
+      if (Date.now() < examTransitionGraceUntil || isFsExpanding || isComposingIme) return;
+      if (Date.now() - lastInputActivityAt < 400 && isTypingElementActive()) return;
+      setBlackout(true);
+      recordViolation('หน้าต่างแบบทดสอบเสียโฟกัส (อาจสลับหน้าต่างหรือเปิดโปรแกรมภายนอก)', 20);
     });
 
-    // ซิงค์ตำแหน่งเคอร์เซอร์ในพรีวิวเมื่อคลิกหรือกดปุ่มลูกศรบนช่องพิมพ์โดยตรง
-    ['keyup', 'mouseup', 'select', 'input'].forEach((evName) => {
-      document.addEventListener(evName, (e) => {
-        if (mathKbTarget && e.target === mathKbTarget) updateMathKbPreview();
-      });
-    });
-
-    // รองรับการพิมพ์ภาษาจีนและภาษาอื่นผ่าน IME โดยไม่กระทบระบบตรวจสอบ
-    document.addEventListener('compositionstart', () => { isComposingIme = true; markInputActivity(); });
-    document.addEventListener('compositionupdate', () => { isComposingIme = true; markInputActivity(); });
-    document.addEventListener('compositionend', () => {
-      isComposingIme = false;
-      markInputActivity();
-      if (mathKbTarget) updateMathKbPreview();
+    window.addEventListener('focus', () => {
+      if (!examSession || examSession.submitted) return;
+      if (!examSession.cheatModalOpen) setBlackout(false);
     });
 
     window.addEventListener('pagehide', () => {
       if (!examSession || examSession.submitted) return;
-      showBlackout();
-      if (isMobile()) triggerViolation('pagehide', 'ออกจากหน้าต่างแบบทดสอบบนมือถือ', 40, { isMobileExit: true });
-    });
-
-    document.addEventListener('freeze', () => {
-      if (examSession && !examSession.submitted) showBlackout();
-    });
-
-    window.addEventListener('resize', () => {
-      if (!examSession || examSession.submitted || isFsExpanding || Date.now() < examTransitionGraceUntil) return;
-      if (isMobile()) {
-        const sameW = Math.abs(window.innerWidth - baselineViewportW) < 40;
-        if (sameW && (isTypingElementActive() || Date.now() - lastInputActivityAt < 1500)) return;
-        if (!sameW || window.innerHeight < baselineViewportH * 0.55) {
-          triggerViolation('split_screen', 'ตรวจพบการแบ่งครึ่งจอหรือปรับขนาดหน้าต่างบนมือถือ', 25);
-        }
-      } else if (!isInIframe()) {
-        if (Math.abs(window.innerWidth - baselineViewportW) > 120 || Math.abs(window.innerHeight - baselineViewportH) > 120) {
-          triggerViolation('window_resize', 'ตรวจพบการย่อหรือปรับขนาดหน้าต่างเบราว์เซอร์', 20);
-        }
+      if (isMobile() && examSession.quiz.mobileStrictExit) {
+        submitExam('ออกจากหน้าเว็บไซต์ระหว่างทำแบบทดสอบ', true);
       }
     });
-
-    window.addEventListener('touchstart', (e) => {
-      if (!examSession || examSession.submitted) return;
-      if (e.touches && e.touches.length >= 3) {
-        showBlackout();
-        triggerViolation('gesture_3finger', 'ตรวจพบท่าทางแคปหน้าจอ 3 นิ้วบนมือถือ', 45, { isScreenshotOrExternal: true });
-      }
-    }, { passive: true });
 
     window.addEventListener('popstate', () => {
       if (examSession && !examSession.submitted) {
         try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
-        showToast('ไม่สามารถกดปุ่มย้อนกลับระหว่างทำแบบทดสอบได้', 'warn');
+        showToast('ไม่อนุญาตให้กดย้อนกลับระหว่างทำแบบทดสอบ', 'warn');
       }
     });
 
-    window.addEventListener('beforeprint', () => {
-      if (examSession && !examSession.submitted) {
-        showBlackout();
-        triggerViolation('print', 'ตรวจพบความพยายามสั่งพิมพ์หน้าแบบทดสอบ', 30);
+    document.addEventListener('fullscreenchange', () => {
+      if (!examSession || examSession.submitted || isMobile() || isInIframe()) return;
+      if (Date.now() < examTransitionGraceUntil || isFsExpanding) return;
+      if (!document.fullscreenElement) {
+        setBlackout(true);
+        recordViolation('ออกจากโหมดเต็มหน้าจอระหว่างทำแบบทดสอบ', 20);
       }
     });
 
-    // Native App Hooks (Android/iOS WebView)
-    window.onNativeScreenshotAttempt = () => {
-      if (examSession && !examSession.submitted) {
-        showBlackout();
-        triggerViolation('native_screenshot', 'ตรวจพบการแคปหน้าจอจากระบบปฏิบัติการมือถือ', 50, { isScreenshotOrExternal: true });
+    window.addEventListener('resize', () => {
+      if (!examSession || examSession.submitted) return;
+      if (Date.now() < examTransitionGraceUntil || isFsExpanding) return;
+      if (isMobile() && isTypingElementActive()) return;
+      const dw = Math.abs(window.innerWidth - baselineViewportW);
+      const dh = Math.abs(window.innerHeight - baselineViewportH);
+      if (dw > 160 || dh > 160) {
+        baselineViewportW = window.innerWidth;
+        baselineViewportH = window.innerHeight;
+        recordViolation('ตรวจพบการย่อ/ขยายหรือแบ่งหน้าจอระหว่างสอบ', 15);
       }
-    };
-    window.onNativeScreenCaptureChange = (isCaptured) => {
-      if (isCaptured && examSession && !examSession.submitted) {
-        showBlackout();
-        triggerViolation('screen_record', 'ตรวจพบการบันทึกหรือแชร์หน้าจอระหว่างทำแบบทดสอบ', 50, { isScreenshotOrExternal: true });
-      }
-    };
+    });
 
-    /* ==================== TEACHER / ADMIN PANEL ==================== */
-    function isAdminUser() {
-      return !!(currentUser && currentUser.role === 'admin');
+    // ตรวจจับเหตุการณ์สั่งคลิก/พิมพ์อัตโนมัติ (Untrusted Events จาก AI Agent หรือสคริปต์ควบคุมหน้าจอ)
+    ['click', 'pointerdown', 'keydown'].forEach((evtType) => {
+      document.addEventListener(evtType, (e) => {
+        if (!examSession || examSession.submitted) return;
+        if (e.isTrusted || isInternalVirtualClick || isInternalSyntheticInput) return;
+        aiAgentMonitor.untrustedCount++;
+        const forceNow = !!(examSession.quiz.blockAiAgent && aiAgentMonitor.untrustedCount >= 2);
+        recordViolation(`ตรวจพบการสั่งงานหน้าจออัตโนมัติ (${evtType} จากสคริปต์/AI Agent)`, 35, { forceSubmit: forceNow });
+      }, true);
+    });
+
+    /* ==================== VIOLATION HANDLER, ESC HOLD & LIGHTBOX ==================== */
+    function startEscHold() {
+      if (!examSession || examSession.submitted || escHoldTimer) return;
+      escHoldStart = Date.now();
+      const numEl = $('esc-countdown-num');
+      if (numEl) numEl.textContent = '1.0s';
+      openOverlay($('esc-countdown-overlay'));
+      escHoldTimer = setInterval(() => {
+        if (!examSession || examSession.submitted) { cancelEscHold(); return; }
+        const elapsed = Date.now() - escHoldStart;
+        const remain = Math.max(0, 1 - elapsed / 1000);
+        if (numEl) numEl.textContent = remain.toFixed(1) + 's';
+        if (elapsed >= 1000) {
+          cancelEscHold();
+          submitExam('กดปุ่ม ESC ค้างครบ 1.0 วินาที เพื่อออกจากห้องสอบ', true);
+        }
+      }, 50);
     }
-    function canManageQuiz(q) {
-      if (!currentUser || !q) return false;
-      return isAdminUser() || q.createdBy === currentUser.username;
+
+    function cancelEscHold() {
+      if (escHoldTimer) {
+        clearInterval(escHoldTimer);
+        escHoldTimer = null;
+      }
+      closeOverlay($('esc-countdown-overlay'));
+    }
+
+    function recordViolation(message, weight = 15, options = {}) {
+      if (!examSession || examSession.submitted) return;
+      const opts = options || {};
+      const timeStr = new Date().toLocaleTimeString('th-TH');
+      const w = Math.max(0, Number(weight) || 0);
+
+      examSession.riskScore += w;
+      examSession.violations.push({ time: timeStr, message, weight: w });
+
+      // โหมดบันทึกเงียบ (เช่น กดสกรีนช็อตเมื่อปิดบังคับส่งอัตโนมัติ) ไม่ดึงหลุดเต็มจอ/Pointer Lock
+      if (opts.silentLogOnly) {
+        showToast(message, 'warn');
+        return;
+      }
+
+      examSession.violationCount++;
+      const maxViol = examSession.quiz.maxViolations || 3;
+
+      if (opts.forceSubmit || examSession.quiz.violationPolicy === 'autosubmit' || examSession.violationCount >= maxViol) {
+        const finalReason = examSession.violationCount >= maxViol && !opts.forceSubmit
+          ? `${message} (ทำผิดระเบียบครบ ${examSession.violationCount}/${maxViol} ครั้ง)`
+          : message;
+        submitExam(finalReason, true);
+        return;
+      }
+
+      examSession.cheatModalOpen = true;
+      document.body.classList.add('cheat-modal-open');
+      closeOverlay($('pointer-lock-shield'));
+      $('cheat-modal-msg').textContent = message;
+      $('cheat-modal-count').textContent = `${examSession.violationCount}/${maxViol}`;
+      $('cheat-modal-risk').textContent = String(examSession.riskScore);
+
+      const awayBanner = $('cheat-away-banner');
+      if (examSession.awayStartedAt) {
+        const updateAway = () => {
+          if (!examSession || !examSession.awayStartedAt) return;
+          const sec = Math.max(1, Math.round((Date.now() - examSession.awayStartedAt) / 1000));
+          awayBanner.textContent = `คุณออกจากหน้าจอแบบทดสอบไปแล้วประมาณ ${sec} วินาที`;
+          openOverlay(awayBanner);
+        };
+        updateAway();
+        if (awayTimer) clearInterval(awayTimer);
+        awayTimer = setInterval(updateAway, 500);
+      } else {
+        closeOverlay(awayBanner);
+      }
+
+      openOverlay($('cheat-modal'));
+    }
+
+    function resumeFromCheatModal() {
+      if (!examSession || examSession.submitted) return;
+      examSession.cheatModalOpen = false;
+      examSession.awayStartedAt = null;
+      if (awayTimer) { clearInterval(awayTimer); awayTimer = null; }
+      closeOverlay($('cheat-away-banner'));
+      closeOverlay($('cheat-modal'));
+      document.body.classList.remove('cheat-modal-open');
+      setBlackout(false);
+      examTransitionGraceUntil = Date.now() + 2000;
+      if (!isMobile()) {
+        requestExamFullscreen();
+        if (!isInIframe()) requestExamPointerLock();
+      }
+    }
+
+    function openLightbox(src, ev) {
+      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+      if (!src) return;
+      lightboxScale = 1;
+      const img = $('lb-img');
+      if (img) {
+        img.src = src;
+        img.style.transform = 'scale(1)';
+      }
+      const lbl = $('lb-zoom-label');
+      if (lbl) lbl.textContent = '100%';
+      const tw = $('lb-timer-wrap');
+      if (tw) {
+        if (examSession && !examSession.submitted) openOverlay(tw);
+        else closeOverlay(tw);
+      }
+      openOverlay($('img-lightbox'));
+    }
+
+    function zoomLightbox(delta) {
+      lightboxScale = Math.max(0.5, Math.min(3.5, Number((lightboxScale + delta).toFixed(2))));
+      const img = $('lb-img');
+      if (img) img.style.transform = `scale(${lightboxScale})`;
+      const lbl = $('lb-zoom-label');
+      if (lbl) lbl.textContent = `${Math.round(lightboxScale * 100)}%`;
+    }
+
+    function resetLightboxZoom() {
+      lightboxScale = 1;
+      const img = $('lb-img');
+      if (img) img.style.transform = 'scale(1)';
+      const lbl = $('lb-zoom-label');
+      if (lbl) lbl.textContent = '100%';
+    }
+
+    function closeLightbox() {
+      closeOverlay($('img-lightbox'));
+      const img = $('lb-img');
+      if (img) img.src = '';
+    }
+
+    /* ==================== IN-APP CONFIRM MODAL ==================== */
+    let appConfirmCallback = null;
+    function openAppConfirm(message, onOk) {
+      appConfirmCallback = typeof onOk === 'function' ? onOk : null;
+      $('app-confirm-msg').textContent = message;
+      const okBtn = $('app-confirm-ok');
+      okBtn.onclick = () => {
+        const cb = appConfirmCallback;
+        closeAppConfirm();
+        if (cb) cb();
+      };
+      openOverlay($('app-confirm-modal'));
+    }
+    function closeAppConfirm() {
+      appConfirmCallback = null;
+      closeOverlay($('app-confirm-modal'));
+    }
+
+    /* ==================== TEACHER / ADMIN AUTH & PERMISSIONS ==================== */
+    function isAdminUser() {
+      return !!(currentUser && (currentUser.role === 'admin' || currentUser.username === 'npwadmin'));
+    }
+    function canManageQuiz(quiz) {
+      if (!currentUser || !quiz) return false;
+      if (isAdminUser()) return true;
+      return quiz.createdBy === currentUser.username;
     }
     function getVisibleQuizzes() {
       if (!currentUser) return [];
-      return isAdminUser() ? quizzes : quizzes.filter((q) => q.createdBy === currentUser.username);
+      if (isAdminUser()) return quizzes;
+      return quizzes.filter((q) => q.createdBy === currentUser.username);
     }
     function getVisibleSubmissions() {
       if (!currentUser) return [];
       if (isAdminUser()) return submissions;
-      const ownQuizIds = new Set(getVisibleQuizzes().map((q) => q.id));
-      return submissions.filter((s) => ownQuizIds.has(s.quizId) || s.teacherUsername === currentUser.username);
+      const myQuizIds = new Set(getVisibleQuizzes().map((q) => q.id));
+      return submissions.filter((s) => myQuizIds.has(s.quizId) || s.teacherUsername === currentUser.username);
     }
 
     function openTeacherLogin() {
       closeOverlay($('teacher-login-err'));
       $('login-username').value = '';
       $('login-password').value = '';
+      $('login-password').type = 'password';
+      $('toggle-pwd-btn').textContent = 'แสดง';
       showView('teacher-login');
     }
 
@@ -3194,7 +3490,7 @@
       const errEl = $('teacher-login-err');
       closeOverlay(errEl);
       const u = $('login-username').value.trim();
-      const p = $('login-password').value;
+      const p = $('login-password').value.trim();
       const found = users.find((x) => x.username === u && x.password === p);
       if (!found) {
         errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
@@ -3202,10 +3498,8 @@
         return;
       }
       currentUser = found;
-      editingQuizId = null;
-      $('teacher-welcome').textContent = `${found.name} (${found.teacherCode || '-'}) • สิทธิ์: ${found.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้สอน'}`;
-      if (found.role === 'admin') openOverlay($('tab-btn-users'));
-      else closeOverlay($('tab-btn-users'));
+      $('teacher-welcome').textContent = `${found.name} (${found.teacherCode || '-'}) • สิทธิ์: ${isAdminUser() ? 'ผู้ดูแลระบบ' : 'ผู้สอน'}`;
+      if (isAdminUser()) openOverlay($('tab-btn-users')); else closeOverlay($('tab-btn-users'));
       showView('teacher');
       switchTeacherTab('quizzes');
     }
@@ -3217,88 +3511,73 @@
     }
 
     function handleEditorTabClick() {
-      const editorPanel = $('teacher-tab-editor');
-      const alreadyOpen = editorPanel && !editorPanel.classList.contains('is-hidden');
-      if (!alreadyOpen) {
-        openQuizEditor(null);
-      }
+      if (!editingQuizId) openQuizEditor(null);
+      else switchTeacherTab('editor');
     }
 
     function switchTeacherTab(tab) {
-      if (tab === 'users' && !isAdminUser()) {
-        showToast('เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถจัดการผู้ใช้งานได้', 'error');
-        return;
-      }
+      if (tab === 'users' && !isAdminUser()) tab = 'quizzes';
       ['quizzes', 'editor', 'results', 'users'].forEach((t) => {
         const panel = $('teacher-tab-' + t);
         if (t === tab) openOverlay(panel); else closeOverlay(panel);
       });
-      const edTabBtn = $('tab-btn-editor');
-      if (edTabBtn) {
-        edTabBtn.textContent = (tab === 'editor' && editingQuizId) ? '✏️ แก้ไขชุดข้อสอบ' : '➕ สร้างชุดข้อสอบ';
-      }
-      document.querySelectorAll('.t-tab').forEach((b) => {
-        const active = b.dataset.tab === tab;
-        b.className = active
-          ? 't-tab px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm'
+      document.querySelectorAll('.t-tab').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 't-tab px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm'
           : 't-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
       });
-      if (tab === 'quizzes') renderQuizzesList();
-      if (tab === 'results') { populateResultsFilter(); renderResultsTable(); }
-      if (tab === 'users') renderUsersTable();
-    }
+      const edTabBtn = $('tab-btn-editor');
+      if (edTabBtn) {
+        edTabBtn.textContent = editingQuizId ? '✏️ แก้ไขชุดข้อสอบ' : '➕ สร้างชุดข้อสอบ';
+      }
 
-    let pendingAppConfirmAction = null;
-    function openAppConfirm(message, onConfirm) {
-      $('app-confirm-msg').textContent = message;
-      pendingAppConfirmAction = onConfirm;
-      $('app-confirm-ok').onclick = () => {
-        const fn = pendingAppConfirmAction;
-        closeAppConfirm();
-        if (typeof fn === 'function') fn();
-      };
-      openOverlay($('app-confirm-modal'));
-    }
-    function closeAppConfirm() {
-      pendingAppConfirmAction = null;
-      closeOverlay($('app-confirm-modal'));
+      if (tab === 'quizzes') renderQuizzesList();
+      else if (tab === 'results') { populateResultsFilter(); renderResultsTable(); }
+      else if (tab === 'users') renderUsersTable();
     }
 
     function renderQuizzesList() {
-      const el = $('quizzes-list');
-      const visible = getVisibleQuizzes();
-      const admin = isAdminUser();
-      if ($('quizzes-heading')) $('quizzes-heading').textContent = admin ? 'รายการชุดแบบทดสอบทั้งหมด (ทุกผู้สอน)' : 'รายการชุดแบบทดสอบของฉัน';
-      if ($('quizzes-subheading')) $('quizzes-subheading').textContent = admin
-        ? 'สิทธิ์ผู้ดูแลระบบ: มองเห็น แก้ไข และลบชุดแบบทดสอบได้ทุกบัญชีผู้สอน'
-        : 'แสดงเฉพาะชุดแบบทดสอบที่คุณเป็นผู้สร้างเท่านั้น กดแถบ "➕ สร้างชุดข้อสอบ" ด้านบนเพื่อสร้างชุดใหม่';
-      if ($('quizzes-count-badge')) $('quizzes-count-badge').textContent = `${visible.length} ชุด`;
+      const list = getVisibleQuizzes();
+      $('quizzes-heading').textContent = isAdminUser() ? 'รายการชุดแบบทดสอบทั้งหมด (ทุกผู้สอน)' : 'ชุดแบบทดสอบของคุณ';
+      $('quizzes-subheading').textContent = isAdminUser()
+        ? 'สิทธิ์ผู้ดูแลระบบ: สามารถดู แก้ไข และลบชุดแบบทดสอบได้ทั้งหมด'
+        : 'แสดงเฉพาะชุดแบบทดสอบที่สร้างโดยบัญชีของคุณเท่านั้น';
+      $('quizzes-count-badge').textContent = `${list.length} ชุด`;
 
-      if (!visible.length) {
-        el.innerHTML = '<div class="col-span-2 text-center py-10 text-slate-400">ยังไม่มีชุดแบบทดสอบของคุณ กดแถบ "➕ สร้างชุดข้อสอบ" ด้านบนเพื่อเริ่มต้น</div>';
+      const host = $('quizzes-list');
+      if (!list.length) {
+        host.innerHTML = '<div class="md:col-span-2 text-center py-10 text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl">ยังไม่มีชุดแบบทดสอบ กดแถบ "➕ สร้างชุดข้อสอบ" ด้านบนเพื่อเริ่มต้น</div>';
         return;
       }
-      el.innerHTML = visible.map((q) => {
+
+      host.innerHTML = list.map((q) => {
         const subCount = submissions.filter((s) => s.quizId === q.id).length;
-        const ownerTag = admin
-          ? `<span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[11px] font-semibold">👤 ${escHtml(q.teacherName || '-')} (${escHtml(q.createdBy)})</span>`
+        const ownerBadge = isAdminUser()
+          ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold">👨‍🏫 ${escHtml(q.teacherName || q.createdBy)} (${escHtml(q.teacherCode || '-')})</span>`
           : '';
-        return `<div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/50 flex flex-col justify-between gap-3">
-          <div>
+        return `<div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-indigo-300 transition-colors flex flex-col justify-between gap-4">
+          <div class="space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">${escHtml(q.code)}</span>
-                ${ownerTag}
-              </div>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${q.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${q.active ? 'เปิดสอบ' : 'ปิดสอบ'}</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-extrabold">${escHtml(q.code)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${q.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${q.active ? 'เปิดสอบ' : 'ปิดรับคำตอบ'}</span>
             </div>
-            <h4 class="font-bold text-slate-900 mt-2">${escHtml(q.title)}</h4>
-            <div class="text-xs text-slate-500 mt-1">${q.questions.length} ข้อ • ${q.timeLimitMin > 0 ? q.timeLimitMin + ' นาที' : 'ไม่จำกัดเวลา'} • ผู้สอน: ${escHtml(q.teacherName || '-')} (${escHtml(q.teacherCode || '-')}) • ส่งแล้ว ${subCount} ครั้ง</div>
+            <h4 class="text-base font-bold text-slate-900">${escHtml(q.title)}</h4>
+            <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+              <span>${q.questions.length} ข้อ</span>
+              <span>•</span>
+              <span>${q.timeLimitMin > 0 ? q.timeLimitMin + ' นาที' : 'ไม่จำกัดเวลา'}</span>
+              <span>•</span>
+              <span>ส่งแล้ว ${subCount} ครั้ง</span>
+            </div>
+            ${ownerBadge ? `<div>${ownerBadge}</div>` : ''}
           </div>
-          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
-            <button type="button" onclick="openQuizEditor('${q.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">✏️ แก้ไข</button>
-            <button type="button" onclick="toggleQuizActive('${q.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100">${q.active ? 'ปิดรับคำตอบ' : 'เปิดรับคำตอบ'}</button>
-            <button type="button" onclick="deleteQuiz('${q.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 ml-auto">ลบ</button>
+          <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openQuizEditor('${escHtml(q.id)}')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">✏️ แก้ไข</button>
+              <button type="button" onclick="toggleQuizActive('${escHtml(q.id)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">${q.active ? 'ปิดรับคำตอบ' : 'เปิดรับคำตอบ'}</button>
+            </div>
+            <button type="button" onclick="deleteQuiz('${escHtml(q.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold">ลบ</button>
           </div>
         </div>`;
       }).join('');
@@ -3306,24 +3585,36 @@
 
     function toggleQuizActive(id) {
       const q = quizzes.find((x) => x.id === id);
-      if (!q) return;
-      if (!canManageQuiz(q)) { showToast('คุณไม่มีสิทธิ์แก้ไขชุดแบบทดสอบของผู้สอนท่านอื่น', 'error'); return; }
+      if (!q || !canManageQuiz(q)) { showToast('คุณไม่มีสิทธิ์แก้ไขชุดแบบทดสอบนี้', 'error'); return; }
       q.active = !q.active;
       saveState();
       renderQuizzesList();
+      showToast(q.active ? `เปิดรับคำตอบชุด ${q.code} แล้ว` : `ปิดรับคำตอบชุด ${q.code} แล้ว`, 'info');
     }
 
     function deleteQuiz(id) {
       const q = quizzes.find((x) => x.id === id);
-      if (!q) return;
-      if (!canManageQuiz(q)) { showToast('คุณไม่มีสิทธิ์ลบชุดแบบทดสอบของผู้สอนท่านอื่น', 'error'); return; }
-      openAppConfirm(`ยืนยันการลบชุดแบบทดสอบ "${q.title}" ใช่หรือไม่?`, () => {
+      if (!q || !canManageQuiz(q)) { showToast('คุณไม่มีสิทธิ์ลบชุดแบบทดสอบนี้', 'error'); return; }
+      openAppConfirm(`ยืนยันการลบชุดแบบทดสอบ "${q.title}" (${q.code}) ใช่หรือไม่?`, () => {
         quizzes = quizzes.filter((x) => x.id !== id);
         if (editingQuizId === id) editingQuizId = null;
         saveState();
         renderQuizzesList();
-        showToast('ลบชุดแบบทดสอบแล้ว', 'info');
+        showToast('ลบชุดแบบทดสอบเรียบร้อยแล้ว', 'info');
       });
+    }
+
+    /* ==================== QUIZ EDITOR ==================== */
+    function generateUniqueQuizCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let attempt = 0; attempt < 50; attempt++) {
+        let rand = '';
+        for (let i = 0; i < 5; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+        code = 'EX-' + rand;
+        if (!quizzes.some((x) => x.code.toUpperCase() === code)) return code;
+      }
+      return 'EX-' + Date.now().toString(36).slice(-5).toUpperCase();
     }
 
     function openQuizEditor(id) {
@@ -3336,28 +3627,29 @@
         }
       }
       editingQuizId = id;
-      const q = id ? quizzes.find((x) => x.id === id) : normalizeQuiz({ code: 'EX-' + Math.random().toString(36).slice(2, 6).toUpperCase(), title: '' });
+      const q = id ? quizzes.find((x) => x.id === id) : normalizeQuiz({ code: '', title: '' });
       $('editor-heading').textContent = id ? `แก้ไขชุดข้อสอบ: ${q.code}` : 'สร้างชุดแบบทดสอบใหม่';
       if (id) openOverlay($('editor-new-btn')); else closeOverlay($('editor-new-btn'));
       $('q-title').value = id ? q.title : '';
-      $('q-code').value = q.code;
+      $('q-code').value = id ? q.code : '';
       $('q-time').value = q.timeLimitMin;
       $('q-attempts').value = q.maxAttempts;
-      $('q-desc').value = q.description;
-      $('q-one-per-page').checked = q.onePerPage;
-      $('q-shuffle-q').checked = q.shuffleQuestions;
-      $('q-shuffle-opt').checked = q.shuffleOptions;
-      $('q-antileak').value = q.antiLeakMode;
-      $('q-policy').value = q.violationPolicy;
-      $('q-autosubmit-ss').checked = q.autoSubmitScreenshot;
-      $('q-blackout').checked = q.blackoutShield;
-      $('q-mobile-strict').checked = q.mobileStrictExit;
-      $('q-max-viol').value = q.maxViolations;
-      $('q-use-whitelist').checked = q.useWhitelist;
+      $('q-desc').value = q.description || '';
+      $('q-one-per-page').checked = !!q.onePerPage;
+      $('q-shuffle-q').checked = !!q.shuffleQuestions;
+      $('q-shuffle-opt').checked = !!q.shuffleOptions;
+      $('q-antileak').value = q.antiLeakMode || 'off';
+      $('q-policy').value = q.violationPolicy || 'modal';
+      $('q-autosubmit-ss').checked = q.autoSubmitScreenshot !== false;
+      $('q-block-ai-agent').checked = q.blockAiAgent !== false;
+      $('q-blackout').checked = q.blackoutShield !== false;
+      $('q-mobile-strict').checked = q.mobileStrictExit !== false;
+      $('q-max-viol').value = q.maxViolations || 3;
+      $('q-use-whitelist').checked = !!q.useWhitelist;
 
       editorPrefixes = Array.isArray(q.prefixes) && q.prefixes.length ? [...q.prefixes] : [...DEFAULT_PREFIXES];
-      editorWhitelist = Array.isArray(q.whitelist) ? q.whitelist.map((w) => ({ ...w })) : [];
-      editorQuestions = Array.isArray(q.questions) ? q.questions.map((item, idx) => normalizeQuestion(item, idx)) : [];
+      editorWhitelist = JSON.parse(JSON.stringify(q.whitelist || []));
+      editorQuestions = JSON.parse(JSON.stringify(q.questions || [])).map((item, i) => normalizeQuestion(item, i));
 
       renderPrefixTags();
       renderWhitelist();
@@ -3367,67 +3659,81 @@
 
     function saveCurrentQuiz() {
       const title = $('q-title').value.trim();
-      const code = $('q-code').value.trim().toUpperCase();
-      if (!title || !code) { showToast('กรุณากรอกชื่อและรหัสชุดแบบทดสอบ', 'warn'); return; }
+      if (!title) { showToast('กรุณากรอกชื่อชุดแบบทดสอบ', 'warn'); return; }
+      let code = $('q-code').value.trim().toUpperCase();
+      let autoGeneratedCode = false;
+      if (!code) {
+        code = generateUniqueQuizCode();
+        $('q-code').value = code;
+        autoGeneratedCode = true;
+      }
       if (quizzes.some((x) => x.code.toUpperCase() === code && x.id !== editingQuizId)) {
         showToast('รหัสชุดแบบทดสอบนี้ซ้ำกับชุดที่มีอยู่แล้ว', 'error');
         return;
       }
-      const existingQuiz = editingQuizId ? quizzes.find((x) => x.id === editingQuizId) : null;
-      if (existingQuiz && !canManageQuiz(existingQuiz)) {
-        showToast('คุณไม่มีสิทธิ์บันทึกทับชุดแบบทดสอบของผู้สอนท่านอื่น', 'error');
+
+      const existing = editingQuizId ? quizzes.find((x) => x.id === editingQuizId) : null;
+      if (existing && !canManageQuiz(existing)) {
+        showToast('คุณไม่มีสิทธิ์บันทึกชุดแบบทดสอบนี้', 'error');
         return;
       }
-      const data = normalizeQuiz({
-        id: editingQuizId || ('quiz_' + Date.now()),
-        code, title,
+
+      const ownerUsername = existing ? existing.createdBy : (currentUser?.username || 'npwadmin');
+      const ownerUser = users.find((u) => u.username === ownerUsername) || currentUser;
+
+      const payload = normalizeQuiz({
+        id: existing ? existing.id : ('quiz_' + Date.now()),
+        code,
+        title,
         description: $('q-desc').value.trim(),
         timeLimitMin: Math.max(0, Number($('q-time').value) || 0),
         maxAttempts: Math.max(1, Number($('q-attempts').value) || 1),
-        active: existingQuiz ? existingQuiz.active : true,
+        active: existing ? existing.active : true,
         onePerPage: $('q-one-per-page').checked,
         shuffleQuestions: $('q-shuffle-q').checked,
         shuffleOptions: $('q-shuffle-opt').checked,
         antiLeakMode: $('q-antileak').value,
         violationPolicy: $('q-policy').value,
         autoSubmitScreenshot: $('q-autosubmit-ss').checked,
+        blockAiAgent: $('q-block-ai-agent').checked,
         blackoutShield: $('q-blackout').checked,
         mobileStrictExit: $('q-mobile-strict').checked,
         maxViolations: Math.max(1, Number($('q-max-viol').value) || 3),
         prefixes: editorPrefixes.length ? [...editorPrefixes] : [...DEFAULT_PREFIXES],
         useWhitelist: $('q-use-whitelist').checked,
-        whitelist: editorWhitelist,
-        questions: editorQuestions.map((item, i) => normalizeQuestion(item, i)),
-        createdBy: existingQuiz?.createdBy || currentUser?.username || 'npwadmin',
-        teacherCode: existingQuiz?.teacherCode || currentUser?.teacherCode || 'ADM-001',
-        teacherName: existingQuiz?.teacherName || currentUser?.name || 'ผู้ดูแลระบบ'
+        whitelist: [...editorWhitelist],
+        questions: editorQuestions.map((q, i) => normalizeQuestion(q, i)),
+        createdBy: ownerUsername,
+        teacherCode: existing?.teacherCode || ownerUser?.teacherCode || 'ADM-001',
+        teacherName: existing?.teacherName || ownerUser?.name || 'ผู้ดูแลระบบ'
       });
 
-      if (editingQuizId) {
-        const idx = quizzes.findIndex((x) => x.id === editingQuizId);
-        if (idx >= 0) quizzes[idx] = data; else quizzes.unshift(data);
+      if (existing) {
+        const idx = quizzes.findIndex((x) => x.id === existing.id);
+        quizzes[idx] = payload;
       } else {
-        quizzes.unshift(data);
+        quizzes.unshift(payload);
       }
+
       editingQuizId = null;
       saveState();
-      showToast('บันทึกชุดแบบทดสอบเรียบร้อยแล้ว', 'success');
+      showToast(autoGeneratedCode ? `บันทึกเรียบร้อยแล้ว (สุ่มรหัสชุดสอบ: ${code})` : 'บันทึกชุดแบบทดสอบเรียบร้อยแล้ว', 'success');
       switchTeacherTab('quizzes');
     }
 
-    /* ----- Prefix Tags Editor ----- */
     function renderPrefixTags() {
-      const host = $('editor-prefix-tags');
-      if (!host) return;
-      host.innerHTML = editorPrefixes.map((p, idx) =>
-        `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-300 text-xs font-semibold text-slate-700">${escHtml(p)}<button type="button" onclick="removePrefixTag(${idx})" class="text-rose-500 hover:text-rose-700 font-bold">×</button></span>`
-      ).join('');
+      $('editor-prefix-tags').innerHTML = editorPrefixes.map((p, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-300 text-xs font-semibold text-slate-700">
+          ${escHtml(p)}
+          <button type="button" onclick="removePrefixTag(${idx})" class="text-rose-500 hover:text-rose-700 font-bold">×</button>
+        </span>`).join('');
     }
     function addPrefixTag() {
-      const val = ($('new-prefix-input')?.value || '').trim();
+      const inp = $('new-prefix-input');
+      const val = inp.value.trim();
       if (!val) return;
       if (!editorPrefixes.includes(val)) editorPrefixes.push(val);
-      $('new-prefix-input').value = '';
+      inp.value = '';
       renderPrefixTags();
     }
     function removePrefixTag(idx) {
@@ -3440,19 +3746,17 @@
       renderPrefixTags();
     }
 
-    /* ----- Whitelist Editor & Excel ----- */
     function renderWhitelist() {
       const tb = $('whitelist-tbody');
-      if (!tb) return;
       if (!editorWhitelist.length) {
-        tb.innerHTML = '<tr><td colspan="5" class="p-3 text-center text-slate-400">ยังไม่มีรายชื่อนักเรียน</td></tr>';
+        tb.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">ยังไม่มีรายชื่อนักเรียน</td></tr>';
         return;
       }
       tb.innerHTML = editorWhitelist.map((w, idx) => `<tr class="border-t border-slate-100">
         <td class="p-2 font-semibold">${escHtml(w.id)}</td>
-        <td class="p-2">${escHtml(w.prefix || '')}</td>
-        <td class="p-2">${escHtml(w.fname || '')}</td>
-        <td class="p-2">${escHtml(w.lname || '')}</td>
+        <td class="p-2 text-slate-600">${escHtml(w.prefix || '-')}</td>
+        <td class="p-2 text-slate-600">${escHtml(w.fname || '-')}</td>
+        <td class="p-2 text-slate-600">${escHtml(w.lname || '-')}</td>
         <td class="p-2 text-right"><button type="button" onclick="removeWhitelistStudent(${idx})" class="text-rose-600 font-bold">ลบ</button></td>
       </tr>`).join('');
     }
@@ -3461,7 +3765,11 @@
       const prefix = $('wl-prefix').value.trim();
       const fname = $('wl-fname').value.trim();
       const lname = $('wl-lname').value.trim();
-      if (!id || !fname) { showToast('กรุณากรอกรหัสนักเรียนและชื่ออย่างน้อย 2 ช่อง', 'warn'); return; }
+      if (!id) { showToast('กรุณากรอกรหัสนักเรียน', 'warn'); return; }
+      if (editorWhitelist.some((w) => String(w.id || '').trim() === id)) {
+        showToast('รหัสนักเรียนนี้มีอยู่ในรายชื่อแล้ว', 'warn');
+        return;
+      }
       editorWhitelist.push({ id, prefix, fname, lname });
       ['wl-id', 'wl-prefix', 'wl-fname', 'wl-lname'].forEach((k) => { $(k).value = ''; });
       renderWhitelist();
@@ -3477,7 +3785,7 @@
         : [{ รหัสนักเรียน: '66001', คำนำหน้า: 'เด็กชาย', ชื่อ: 'มานะ', นามสกุล: 'ใจดี' }];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'รายชื่อนักเรียน');
-      XLSX.writeFile(wb, `${($('q-code').value || 'whitelist').trim()}_students.xlsx`);
+      XLSX.writeFile(wb, `${($('q-code').value || 'quiz').trim()}_whitelist.xlsx`);
     }
     function importWhitelistExcel(ev) {
       const file = ev.target.files?.[0];
@@ -3487,15 +3795,18 @@
       reader.onload = (e) => {
         try {
           const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
           let added = 0;
           rows.forEach((r) => {
-            const id = String(r['รหัสนักเรียน'] || r.id || r.ID || '').trim();
-            const prefix = String(r['คำนำหน้า'] || r.prefix || '').trim();
-            const fname = String(r['ชื่อ'] || r.fname || r.firstName || '').trim();
-            const lname = String(r['นามสกุล'] || r.lname || r.lastName || '').trim();
-            if (id) { editorWhitelist.push({ id, prefix, fname, lname }); added++; }
+            const id = String(r['รหัสนักเรียน'] || r['รหัส'] || r.id || '').trim();
+            if (!id || editorWhitelist.some((w) => String(w.id || '').trim() === id)) return;
+            editorWhitelist.push({
+              id,
+              prefix: String(r['คำนำหน้า'] || r.prefix || '').trim(),
+              fname: String(r['ชื่อ'] || r.fname || '').trim(),
+              lname: String(r['นามสกุล'] || r.lname || '').trim()
+            });
+            added++;
           });
           renderWhitelist();
           showToast(`นำเข้ารายชื่อนักเรียนสำเร็จ ${added} คน`, 'success');
@@ -3506,89 +3817,90 @@
       reader.readAsArrayBuffer(file);
     }
 
-    /* ----- Question Editor & Excel ----- */
     function addEditorQuestion(type) {
-      editorQuestions.push(normalizeQuestion({ type, text: '', points: 1 }, editorQuestions.length));
+      const q = normalizeQuestion({ type, text: '', points: 1 }, editorQuestions.length);
+      editorQuestions.push(q);
       renderEditorQuestions();
-      const newIdx = editorQuestions.length - 1;
-      const newInp = $(`ed-q-inp-${newIdx}`);
-      if (newInp) {
-        newInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setTimeout(() => newInp.focus({ preventScroll: true }), 180);
+      const newEl = $('ed-q-inp-' + (editorQuestions.length - 1));
+      if (newEl) {
+        newEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        newEl.focus();
       }
-      showToast(`เพิ่มคำถามข้อที่ ${editorQuestions.length} แล้ว`, 'info');
+    }
+    function moveEditorQuestion(idx, dir) {
+      const to = idx + dir;
+      if (to < 0 || to >= editorQuestions.length) return;
+      [editorQuestions[idx], editorQuestions[to]] = [editorQuestions[to], editorQuestions[idx]];
+      renderEditorQuestions();
     }
     function removeEditorQuestion(idx) {
       editorQuestions.splice(idx, 1);
       renderEditorQuestions();
     }
-    function moveEditorQuestion(idx, delta) {
-      const target = idx + delta;
-      if (target < 0 || target >= editorQuestions.length) return;
-      [editorQuestions[idx], editorQuestions[target]] = [editorQuestions[target], editorQuestions[idx]];
-      renderEditorQuestions();
-    }
-    function updateEditorQField(idx, field, val) {
-      if (!editorQuestions[idx]) return;
-      editorQuestions[idx][field] = (field === 'points' || field === 'correctIndex' || field === 'scaleMax') ? Number(val) : val;
+    function updateEditorQField(idx, field, value) {
+      const q = editorQuestions[idx];
+      if (!q) return;
+      if (field === 'points' || field === 'scaleMax') q[field] = Math.max(1, Number(value) || 1);
+      else q[field] = value;
       if (field === 'text') {
-        const prev = $(`ed-q-prev-${idx}`);
-        if (prev) prev.innerHTML = val ? formatMathHtml(val) : '';
+        const prev = $('ed-q-prev-' + idx);
+        if (prev) prev.innerHTML = value ? formatMathHtml(value) : '';
+        updateMathKbPreview();
+      } else if (field === 'correctText') {
+        const prev = $('ed-short-prev-' + idx);
+        if (prev) prev.innerHTML = value ? formatMathHtml(value) : '';
+        updateMathKbPreview();
       }
-      if (field === 'correctText') {
-        const prev = $(`ed-short-prev-${idx}`);
-        if (prev) prev.innerHTML = val ? formatMathHtml(val) : '';
-      }
     }
-    function addEditorOption(qIdx) {
-      if (!editorQuestions[qIdx]) return;
-      editorQuestions[qIdx].options.push({ text: '', image: '' });
-      renderEditorQuestions();
+    function setEditorCorrectMc(idx, optIdx) {
+      if (editorQuestions[idx]) editorQuestions[idx].correctIndex = optIdx;
     }
-    function removeEditorOption(qIdx, oIdx) {
-      const q = editorQuestions[qIdx];
-      if (!q || q.options.length <= 2) { showToast('ต้องมีอย่างน้อย 2 ตัวเลือก', 'warn'); return; }
-      q.options.splice(oIdx, 1);
-      if (q.correctIndex >= q.options.length) q.correctIndex = 0;
-      q.correctIndices = (q.correctIndices || []).filter((i) => i !== oIdx).map((i) => (i > oIdx ? i - 1 : i));
-      renderEditorQuestions();
-    }
-    function updateEditorOptionText(qIdx, oIdx, val) {
-      if (!editorQuestions[qIdx]?.options?.[oIdx]) return;
-      editorQuestions[qIdx].options[oIdx].text = val;
-      const prev = $(`ed-opt-prev-${qIdx}-${oIdx}`);
-      if (prev) prev.innerHTML = val ? formatMathHtml(val) : '';
-    }
-    function toggleEditorCorrectCb(qIdx, oIdx) {
-      const q = editorQuestions[qIdx];
+    function toggleEditorCorrectCb(idx, optIdx, checked) {
+      const q = editorQuestions[idx];
       if (!q) return;
       const set = new Set(q.correctIndices || []);
-      if (set.has(oIdx)) set.delete(oIdx); else set.add(oIdx);
+      if (checked) set.add(optIdx); else set.delete(optIdx);
       q.correctIndices = [...set].sort((a, b) => a - b);
     }
-    function readImageFileAsDataUrl(file, cb) {
-      if (!file) return;
+    function updateEditorOptField(idx, optIdx, value) {
+      const q = editorQuestions[idx];
+      if (!q || !q.options[optIdx]) return;
+      q.options[optIdx].text = value;
+      const prev = $(`ed-opt-prev-${idx}-${optIdx}`);
+      if (prev) prev.innerHTML = value ? formatMathHtml(value) : '';
+      updateMathKbPreview();
+    }
+    function addEditorOption(idx) {
+      const q = editorQuestions[idx];
+      if (!q) return;
+      q.options.push({ text: `ตัวเลือกที่ ${q.options.length + 1}`, image: '' });
+      renderEditorQuestions();
+    }
+    function removeEditorOption(idx, optIdx) {
+      const q = editorQuestions[idx];
+      if (!q || q.options.length <= 2) { showToast('ต้องมีอย่างน้อย 2 ตัวเลือก', 'warn'); return; }
+      q.options.splice(optIdx, 1);
+      if (q.correctIndex >= q.options.length) q.correctIndex = 0;
+      q.correctIndices = (q.correctIndices || []).filter((i) => i < q.options.length);
+      renderEditorQuestions();
+    }
+
+    function compressImageToDataUrl(file, cb) {
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          try {
-            const maxDim = 1000;
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) {
-              const ratio = Math.min(maxDim / w, maxDim / h);
-              w = Math.round(w * ratio);
-              h = Math.round(h * ratio);
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            cb(canvas.toDataURL('image/jpeg', 0.82));
-          } catch (_) {
-            cb(e.target.result);
+          const maxDim = 1100;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
           }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          cb(canvas.toDataURL('image/jpeg', 0.82));
         };
-        img.onerror = () => cb(e.target.result);
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
@@ -3596,9 +3908,9 @@
     function handleQuestionImageUpload(idx, ev) {
       const file = ev.target.files?.[0];
       ev.target.value = '';
-      readImageFileAsDataUrl(file, (url) => {
-        if (!editorQuestions[idx]) return;
-        editorQuestions[idx].image = url;
+      if (!file || !editorQuestions[idx]) return;
+      compressImageToDataUrl(file, (dataUrl) => {
+        editorQuestions[idx].image = dataUrl;
         renderEditorQuestions();
       });
     }
@@ -3607,18 +3919,18 @@
       editorQuestions[idx].image = '';
       renderEditorQuestions();
     }
-    function handleOptionImageUpload(qIdx, oIdx, ev) {
+    function handleOptionImageUpload(idx, optIdx, ev) {
       const file = ev.target.files?.[0];
       ev.target.value = '';
-      readImageFileAsDataUrl(file, (url) => {
-        if (!editorQuestions[qIdx]?.options?.[oIdx]) return;
-        editorQuestions[qIdx].options[oIdx].image = url;
+      if (!file || !editorQuestions[idx]?.options[optIdx]) return;
+      compressImageToDataUrl(file, (dataUrl) => {
+        editorQuestions[idx].options[optIdx].image = dataUrl;
         renderEditorQuestions();
       });
     }
-    function removeOptionImage(qIdx, oIdx) {
-      if (!editorQuestions[qIdx]?.options?.[oIdx]) return;
-      editorQuestions[qIdx].options[oIdx].image = '';
+    function removeOptionImage(idx, optIdx) {
+      if (!editorQuestions[idx]?.options[optIdx]) return;
+      editorQuestions[idx].options[optIdx].image = '';
       renderEditorQuestions();
     }
 
@@ -3626,61 +3938,82 @@
       $('editor-q-count').textContent = String(editorQuestions.length);
       const host = $('editor-questions-list');
       if (!editorQuestions.length) {
-        host.innerHTML = '<div class="text-center py-8 text-slate-400 text-sm border-2 border-dashed border-slate-200 rounded-2xl">ยังไม่มีคำถาม กดปุ่มเพิ่มคำถามด้านบน หรือนำเข้าจาก Excel</div>';
+        host.innerHTML = '<div class="text-center py-8 text-slate-400 text-sm border-2 border-dashed border-slate-200 rounded-2xl">ยังไม่มีคำถาม กดปุ่มเพิ่มคำถามด้านล่าง หรือนำเข้าจาก Excel</div>';
         return;
       }
       const typeNames = { mc: 'ปรนัย (1 คำตอบ)', cb: 'เลือกได้หลายข้อ', short: 'คำตอบสั้น / สมการ', rating: 'เรทติ้งสเกล' };
+      const cardThemes = {
+        mc: {
+          card: 'border-2 border-indigo-300 border-l-[6px] border-l-indigo-600 bg-indigo-50/40 shadow-md shadow-indigo-100/70',
+          header: 'border-b border-indigo-200/80 pb-2.5',
+          badge: 'bg-indigo-600 text-white'
+        },
+        cb: {
+          card: 'border-2 border-violet-300 border-l-[6px] border-l-violet-600 bg-violet-50/40 shadow-md shadow-violet-100/70',
+          header: 'border-b border-violet-200/80 pb-2.5',
+          badge: 'bg-violet-600 text-white'
+        },
+        short: {
+          card: 'border-2 border-emerald-300 border-l-[6px] border-l-emerald-600 bg-emerald-50/40 shadow-md shadow-emerald-100/70',
+          header: 'border-b border-emerald-200/80 pb-2.5',
+          badge: 'bg-emerald-600 text-white'
+        },
+        rating: {
+          card: 'border-2 border-amber-300 border-l-[6px] border-l-amber-500 bg-amber-50/40 shadow-md shadow-amber-100/70',
+          header: 'border-b border-amber-200/80 pb-2.5',
+          badge: 'bg-amber-500 text-white'
+        }
+      };
+
       host.innerHTML = editorQuestions.map((q, idx) => {
+        const theme = cardThemes[q.type] || cardThemes.mc;
+        const qImgPreview = q.image
+          ? `<div class="relative inline-block"><img src="${q.image}" alt="รูปโจทย์" onclick="openLightbox(this.src, event)" class="max-h-36 rounded-xl border border-slate-200 cursor-zoom-in" /><button type="button" onclick="removeQuestionImage(${idx})" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold shadow">×</button></div>`
+          : '';
+
         let extraHtml = '';
         if (q.type === 'mc' || q.type === 'cb') {
-          extraHtml = `<div class="space-y-2 mt-3">` + q.options.map((o, oi) => {
-            const isAns = q.type === 'mc' ? q.correctIndex === oi : (q.correctIndices || []).includes(oi);
-            const inpCtrl = q.type === 'mc'
-              ? `<input type="radio" name="ed_corr_${idx}" ${isAns ? 'checked' : ''} onchange="updateEditorQField(${idx},'correctIndex',${oi})" class="w-4 h-4 accent-emerald-600 mt-2.5 shrink-0" title="เลือกเป็นเฉลย" />`
-              : `<input type="checkbox" ${isAns ? 'checked' : ''} onchange="toggleEditorCorrectCb(${idx},${oi})" class="w-4 h-4 accent-emerald-600 mt-2.5 shrink-0" title="เลือกเป็นเฉลย" />`;
-            const imgBadge = o.image
-              ? `<div class="mt-1.5 flex items-center gap-2"><img src="${escHtml(o.image)}" class="h-12 rounded-lg border cursor-pointer" onclick="openLightbox('${escHtml(o.image)}',event)" alt="ภาพตัวเลือก"/><button type="button" onclick="removeOptionImage(${idx},${oi})" class="text-xs text-rose-600 font-bold">ลบรูป</button></div>`
+          const isCb = q.type === 'cb';
+          extraHtml = `<div class="space-y-2">${q.options.map((opt, optIdx) => {
+            const checked = isCb ? (q.correctIndices || []).includes(optIdx) : q.correctIndex === optIdx;
+            const optImg = opt.image
+              ? `<div class="relative inline-block mt-1.5"><img src="${opt.image}" alt="รูปตัวเลือก" onclick="openLightbox(this.src, event)" class="max-h-24 rounded-lg border border-slate-200 cursor-zoom-in" /><button type="button" onclick="removeOptionImage(${idx},${optIdx})" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold">×</button></div>`
               : '';
-            return `<div class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-              ${inpCtrl}
-              <div class="flex-1 min-w-0">
-                <div class="flex gap-1.5">
-                  <input id="ed-opt-inp-${idx}-${oi}" type="text" value="${escHtml(o.text)}" oninput="updateEditorOptionText(${idx},${oi},this.value)" placeholder="ตัวเลือกที่ ${oi + 1}" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
-                  <button type="button" onclick="openMathKb($('ed-opt-inp-${idx}-${oi}'))" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">∑</button>
-                  <label class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer flex items-center">🖼️<input type="file" accept="image/*" onchange="handleOptionImageUpload(${idx},${oi},event)" class="hidden" /></label>
-                  <button type="button" onclick="removeEditorOption(${idx},${oi})" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-bold">✕</button>
-                </div>
-                <div id="ed-opt-prev-${idx}-${oi}" class="text-xs text-slate-600 mt-1">${o.text ? formatMathHtml(o.text) : ''}</div>
-                ${imgBadge}
+            return `<div class="rounded-xl bg-white border border-slate-200 p-2.5 space-y-1.5">
+              <div class="flex items-center gap-2">
+                <input type="${isCb ? 'checkbox' : 'radio'}" name="ed-corr-${idx}" ${checked ? 'checked' : ''} onchange="${isCb ? `toggleEditorCorrectCb(${idx},${optIdx},this.checked)` : `setEditorCorrectMc(${idx},${optIdx})`}" class="w-4 h-4 accent-emerald-600 shrink-0" />
+                <input id="ed-opt-inp-${idx}-${optIdx}" type="text" value="${escHtml(opt.text)}" oninput="updateEditorOptField(${idx},${optIdx},this.value)" placeholder="ตัวเลือกที่ ${optIdx + 1}" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+                <button type="button" onclick="openMathKb($('ed-opt-inp-${idx}-${optIdx}'))" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">∑</button>
+                <label class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold cursor-pointer">🖼️<input type="file" accept="image/*" onchange="handleOptionImageUpload(${idx},${optIdx},event)" class="hidden" /></label>
+                <button type="button" onclick="removeEditorOption(${idx},${optIdx})" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg text-xs font-bold">×</button>
               </div>
+              <div id="ed-opt-prev-${idx}-${optIdx}" class="text-xs text-slate-600 pl-6">${opt.text ? formatMathHtml(opt.text) : ''}</div>
+              ${optImg ? `<div class="pl-6">${optImg}</div>` : ''}
             </div>`;
-          }).join('') + `<button type="button" onclick="addEditorOption(${idx})" class="text-xs font-bold text-indigo-600 hover:underline">+ เพิ่มตัวเลือก</button></div>`;
+          }).join('')}
+          <button type="button" onclick="addEditorOption(${idx})" class="text-xs font-bold text-indigo-700 hover:underline pt-1">+ เพิ่มตัวเลือก</button></div>`;
         } else if (q.type === 'short') {
-          extraHtml = `<div class="mt-3 space-y-1.5">
-            <label class="block text-xs font-semibold text-slate-600">เฉลยคำตอบ (คั่นหลายคำตอบที่ยอมรับได้ด้วยเครื่องหมาย | เช่น x+1|1+x)</label>
-            <div class="flex gap-1.5">
-              <input id="ed-short-inp-${idx}" type="text" value="${escHtml(q.correctText)}" oninput="updateEditorQField(${idx},'correctText',this.value)" placeholder="ระบุเฉลย..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              <button type="button" onclick="openMathKb($('ed-short-inp-${idx}'))" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">∑ คณิต</button>
+          extraHtml = `<div class="rounded-xl bg-white border border-emerald-200 p-3 space-y-1.5">
+            <label class="block text-xs font-bold text-emerald-800">เฉลยคำตอบที่ถูกต้อง (คั่นหลายคำตอบด้วยเครื่องหมาย | เช่น x+1|1+x)</label>
+            <div class="flex gap-2">
+              <input id="ed-short-inp-${idx}" type="text" value="${escHtml(q.correctText)}" oninput="updateEditorQField(${idx},'correctText',this.value)" placeholder="กรอกคำตอบเฉลย..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <button type="button" onclick="openMathKb($('ed-short-inp-${idx}'))" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">∑ คณิต</button>
             </div>
-            <div id="ed-short-prev-${idx}" class="text-xs text-emerald-700">${q.correctText ? formatMathHtml(q.correctText) : ''}</div>
+            <div id="ed-short-prev-${idx}" class="text-xs text-slate-600">${q.correctText ? formatMathHtml(q.correctText) : ''}</div>
           </div>`;
         } else if (q.type === 'rating') {
-          extraHtml = `<div class="mt-3 grid sm:grid-cols-3 gap-2">
-            <div><label class="block text-xs text-slate-500 mb-1">ระดับสูงสุด</label><input type="number" min="3" max="10" value="${q.scaleMax}" oninput="updateEditorQField(${idx},'scaleMax',this.value)" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm bg-white" /></div>
-            <div><label class="block text-xs text-slate-500 mb-1">ป้ายค่าต่ำสุด (1)</label><input type="text" value="${escHtml(q.minLabel)}" oninput="updateEditorQField(${idx},'minLabel',this.value)" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm bg-white" /></div>
-            <div><label class="block text-xs text-slate-500 mb-1">ป้ายค่าสูงสุด</label><input type="text" value="${escHtml(q.maxLabel)}" oninput="updateEditorQField(${idx},'maxLabel',this.value)" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm bg-white" /></div>
+          extraHtml = `<div class="grid sm:grid-cols-3 gap-2 rounded-xl bg-white border border-amber-200 p-3 text-xs">
+            <label class="space-y-1"><span class="font-bold text-slate-600">ระดับสูงสุด (3–10)</span><input type="number" min="3" max="10" value="${q.scaleMax}" oninput="updateEditorQField(${idx},'scaleMax',this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" /></label>
+            <label class="space-y-1"><span class="font-bold text-slate-600">คำอธิบายค่าต่ำสุด (1)</span><input type="text" value="${escHtml(q.minLabel)}" oninput="updateEditorQField(${idx},'minLabel',this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" /></label>
+            <label class="space-y-1"><span class="font-bold text-slate-600">คำอธิบายค่าสูงสุด</span><input type="text" value="${escHtml(q.maxLabel)}" oninput="updateEditorQField(${idx},'maxLabel',this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" /></label>
           </div>`;
         }
 
-        const qImgPreview = q.image
-          ? `<div class="mt-2 flex items-center gap-2"><img src="${escHtml(q.image)}" class="h-16 rounded-xl border cursor-pointer" onclick="openLightbox('${escHtml(q.image)}',event)" alt="ภาพโจทย์"/><button type="button" onclick="removeQuestionImage(${idx})" class="text-xs text-rose-600 font-bold">ลบรูปโจทย์</button></div>`
-          : '';
-
-        return `<div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
+        return `<div class="rounded-2xl ${theme.card} p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap ${theme.header}">
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">ข้อที่ ${idx + 1}</span>
-              <span class="text-xs font-semibold text-slate-600">${typeNames[q.type] || q.type}</span>
+              <span class="px-3 py-1 rounded-xl ${theme.badge} text-xs font-extrabold shadow-sm">ข้อที่ ${idx + 1}</span>
+              <span class="text-xs font-bold text-slate-700">${typeNames[q.type] || q.type}</span>
             </div>
             <div class="flex items-center gap-1.5">
               <label class="text-xs text-slate-600 flex items-center gap-1">คะแนน: <input type="number" min="1" value="${q.points}" oninput="updateEditorQField(${idx},'points',this.value)" class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center bg-white text-xs" /></label>
@@ -3763,7 +4096,7 @@
     /* ==================== RESULTS (SEPARATED BY QUIZ SET) & USERS ==================== */
     function resolveQuizReportMeta(quizId, subsOfQuiz) {
       const q = quizzes.find((x) => x.id === quizId);
-      const firstSub = subsOfQuiz[0];
+      const firstSub = (subsOfQuiz || [])[0];
       const creatorUsername = q?.createdBy || firstSub?.teacherUsername || 'npwadmin';
       const u = users.find((x) => x.username === creatorUsername);
       return {
@@ -3773,55 +4106,103 @@
         teacherCode: q?.teacherCode || firstSub?.teacherCode || u?.teacherCode || 'ADM-001',
         teacherName: q?.teacherName || firstSub?.teacherName || u?.name || 'ผู้ดูแลระบบ',
         teacherUsername: creatorUsername,
+        questionCount: q ? q.questions.length : (firstSub?.totalQuestions || 0),
         maxAttempts: q?.maxAttempts || firstSub?.maxAttempts || 1,
-        questionCount: q?.questions?.length || firstSub?.totalQuestions || 0,
-        active: q ? q.active : false
+        active: q ? q.active !== false : false
       };
     }
 
     function populateResultsFilter() {
       const sel = $('results-filter-quiz');
-      const prev = sel.value;
+      if (!sel) return;
+      const prevVal = sel.value || 'all';
       const visQuizzes = getVisibleQuizzes();
       const visSubs = getVisibleSubmissions();
-      const quizIdsInSubs = [...new Set(visSubs.map((s) => s.quizId))];
-      const allIds = [...new Set([...visQuizzes.map((q) => q.id), ...quizIdsInSubs])];
-      sel.innerHTML = `<option value="all">แสดงแยกทุกชุดแบบทดสอบ (${allIds.length} ชุด)</option>` + allIds.map((qid) => {
-        const subsOfQuiz = visSubs.filter((s) => s.quizId === qid);
-        const meta = resolveQuizReportMeta(qid, subsOfQuiz);
-        return `<option value="${escHtml(qid)}">${escHtml(meta.quizCode)} - ${escHtml(meta.quizTitle)} (${subsOfQuiz.length} ครั้ง)</option>`;
-      }).join('');
-      if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
-      else sel.value = 'all';
+      const seen = new Map();
+      visQuizzes.forEach((q) => seen.set(q.id, `${q.code} — ${q.title}`));
+      visSubs.forEach((s) => {
+        if (!seen.has(s.quizId)) {
+          seen.set(s.quizId, `${s.quizCode || '-'} — ${s.quizTitle || 'ชุดแบบทดสอบที่ถูกลบแล้ว'}`);
+        }
+      });
+      sel.innerHTML = `<option value="all">แสดงทุกชุดแบบทดสอบ (${seen.size} ชุด)</option>` +
+        [...seen.entries()].map(([id, label]) => `<option value="${escHtml(id)}">${escHtml(label)}</option>`).join('');
+      sel.value = seen.has(prevVal) ? prevVal : 'all';
     }
 
-    function getFilteredSubmissionsByQuiz(quizIdFilter) {
+    function getFilteredSubmissionsByQuiz(qf) {
       const kw = ($('results-search')?.value || '').trim().toLowerCase();
-      const visSubs = getVisibleSubmissions();
-      let list = quizIdFilter === 'all' ? [...visSubs] : visSubs.filter((s) => s.quizId === quizIdFilter);
-      if (kw) {
-        list = list.filter((s) => {
-          const meta = resolveQuizReportMeta(s.quizId, [s]);
-          const hay = `${s.studentId} ${s.prefix} ${s.fname} ${s.lname} ${s.quizCode} ${s.quizTitle} ${meta.teacherCode} ${meta.teacherName} ${meta.teacherUsername}`.toLowerCase();
-          return hay.includes(kw);
-        });
-      }
-      return list;
+      return getVisibleSubmissions().filter((s) => {
+        if (qf && qf !== 'all' && s.quizId !== qf) return false;
+        if (!kw) return true;
+        const hay = [
+          s.studentId, s.prefix, s.fname, s.lname,
+          `${s.prefix || ''}${s.fname || ''} ${s.lname || ''}`,
+          s.quizCode, s.quizTitle, s.teacherCode, s.teacherName
+        ].join(' ').toLowerCase();
+        return hay.includes(kw);
+      });
     }
 
-    function computeStudentAttemptStats(subsList) {
-      // คำนวณจำนวนครั้งที่นักเรียนแต่ละคนทำชุดนี้ทั้งหมด และลำดับครั้งที่ทำ
-      const map = {};
-      subsList.forEach((s) => {
-        if (!map[s.studentId]) map[s.studentId] = [];
-        map[s.studentId].push(s);
+    function computeStudentAttemptStats(subsOfQuiz) {
+      const counts = {};
+      (subsOfQuiz || []).forEach((s) => {
+        const key = String(s.studentId || '').trim();
+        counts[key] = (counts[key] || 0) + 1;
       });
-      const totalByStudent = {};
-      Object.keys(map).forEach((sid) => {
-        totalByStudent[sid] = map[sid].length;
-      });
-      return totalByStudent;
+      return counts;
     }
+
+    const REPORT_CARD_THEMES = [
+      {
+        card: 'border-2 border-indigo-400 border-l-[8px] border-l-indigo-600 shadow-lg shadow-indigo-100/80',
+        header: 'bg-indigo-50/90 border-b-2 border-indigo-200',
+        badge: 'bg-indigo-600 text-white',
+        stat: 'border-indigo-200',
+        statAccent: 'text-indigo-700',
+        thead: 'bg-indigo-50/60 text-indigo-900 border-b border-indigo-200'
+      },
+      {
+        card: 'border-2 border-emerald-400 border-l-[8px] border-l-emerald-600 shadow-lg shadow-emerald-100/80',
+        header: 'bg-emerald-50/90 border-b-2 border-emerald-200',
+        badge: 'bg-emerald-600 text-white',
+        stat: 'border-emerald-200',
+        statAccent: 'text-emerald-700',
+        thead: 'bg-emerald-50/60 text-emerald-900 border-b border-emerald-200'
+      },
+      {
+        card: 'border-2 border-amber-400 border-l-[8px] border-l-amber-500 shadow-lg shadow-amber-100/80',
+        header: 'bg-amber-50/90 border-b-2 border-amber-200',
+        badge: 'bg-amber-500 text-white',
+        stat: 'border-amber-200',
+        statAccent: 'text-amber-700',
+        thead: 'bg-amber-50/60 text-amber-900 border-b border-amber-200'
+      },
+      {
+        card: 'border-2 border-rose-400 border-l-[8px] border-l-rose-600 shadow-lg shadow-rose-100/80',
+        header: 'bg-rose-50/90 border-b-2 border-rose-200',
+        badge: 'bg-rose-600 text-white',
+        stat: 'border-rose-200',
+        statAccent: 'text-rose-700',
+        thead: 'bg-rose-50/60 text-rose-900 border-b border-rose-200'
+      },
+      {
+        card: 'border-2 border-violet-400 border-l-[8px] border-l-violet-600 shadow-lg shadow-violet-100/80',
+        header: 'bg-violet-50/90 border-b-2 border-violet-200',
+        badge: 'bg-violet-600 text-white',
+        stat: 'border-violet-200',
+        statAccent: 'text-violet-700',
+        thead: 'bg-violet-50/60 text-violet-900 border-b border-violet-200'
+      },
+      {
+        card: 'border-2 border-sky-400 border-l-[8px] border-l-sky-600 shadow-lg shadow-sky-100/80',
+        header: 'bg-sky-50/90 border-b-2 border-sky-200',
+        badge: 'bg-sky-600 text-white',
+        stat: 'border-sky-200',
+        statAccent: 'text-sky-700',
+        thead: 'bg-sky-50/60 text-sky-900 border-b border-sky-200'
+      }
+    ];
 
     function renderResultsTable() {
       const qf = $('results-filter-quiz').value || 'all';
@@ -3841,11 +4222,12 @@
       }
 
       const kw = ($('results-search')?.value || '').trim();
-      const cardsHtml = groupIds.map((qid) => {
+      const cardsHtml = groupIds.map((qid, groupIdx) => {
         const allSubsOfQuiz = visSubs.filter((s) => s.quizId === qid);
         const rows = filteredSubs.filter((s) => s.quizId === qid);
         if (kw && !rows.length && qf === 'all') return '';
 
+        const rTheme = REPORT_CARD_THEMES[groupIdx % REPORT_CARD_THEMES.length];
         const meta = resolveQuizReportMeta(qid, allSubsOfQuiz);
         const uniqueStudents = new Set(allSubsOfQuiz.map((s) => s.studentId)).size;
         const forcedCount = allSubsOfQuiz.filter((s) => s.forced).length;
@@ -3861,7 +4243,7 @@
             ? `ถูก ${s.correctCount ?? s.answerDetails.filter((a) => a.isCorrect).length}/${s.totalQuestions ?? s.answerDetails.length} ข้อ`
             : '-';
           return `<tr class="hover:bg-slate-50/70">
-            <td class="p-3 text-xs font-bold text-indigo-700 whitespace-nowrap">ครั้งที่ ${attNo} <span class="text-slate-400 font-normal">(รวม ${stuTotalAtt}/${meta.maxAttempts})</span></td>
+            <td class="p-3 text-xs font-bold ${rTheme.statAccent} whitespace-nowrap">ครั้งที่ ${attNo} <span class="text-slate-400 font-normal">(รวม ${stuTotalAtt}/${meta.maxAttempts})</span></td>
             <td class="p-3 text-xs text-slate-500 whitespace-nowrap">${new Date(s.submittedAt).toLocaleString('th-TH')}</td>
             <td class="p-3 font-semibold">${escHtml(s.studentId)}</td>
             <td class="p-3">${escHtml((s.prefix || '') + (s.fname || '') + ' ' + (s.lname || ''))}</td>
@@ -3875,17 +4257,17 @@
           </tr>`;
         }).join('') : `<tr><td colspan="11" class="p-6 text-center text-slate-400 text-sm">ยังไม่มีผู้เข้าสอบส่งคำตอบในชุดแบบทดสอบนี้</td></tr>`;
 
-        return `<div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        return `<div class="bg-white rounded-3xl ${rTheme.card} overflow-hidden">
           <!-- ส่วนหัวข้อมูลชุดแบบทดสอบและข้อมูลครูผู้สอน -->
-          <div class="p-5 bg-slate-50/80 border-b border-slate-200 space-y-4">
+          <div class="p-5 ${rTheme.header} space-y-4">
             <div class="flex items-start justify-between flex-wrap gap-3">
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">${escHtml(meta.quizCode)}</span>
+                  <span class="px-3 py-0.5 rounded-lg ${rTheme.badge} text-xs font-extrabold shadow-sm">${escHtml(meta.quizCode)}</span>
                   <h4 class="text-base sm:text-lg font-bold text-slate-900">${escHtml(meta.quizTitle)}</h4>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${meta.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${meta.active ? 'เปิดสอบ' : 'ปิดสอบ'}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${meta.active ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-slate-200 text-slate-600'}">${meta.active ? 'เปิดสอบ' : 'ปิดสอบ'}</span>
                 </div>
-                <div class="text-xs sm:text-sm text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                <div class="text-xs sm:text-sm text-slate-700 flex flex-wrap gap-x-4 gap-y-1">
                   <span>👨‍🏫 <strong>ผู้สอน:</strong> ${escHtml(meta.teacherName)}</span>
                   <span>🆔 <strong>รหัสผู้สอน:</strong> ${escHtml(meta.teacherCode)}</span>
                   <span>📝 <strong>จำนวนข้อ:</strong> ${meta.questionCount} ข้อ</span>
@@ -3893,30 +4275,30 @@
                 </div>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="exportQuizReportCsv('${escHtml(qid)}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-xs font-bold">⬇ CSV ชุดนี้</button>
-                <button type="button" onclick="exportQuizReportExcel('${escHtml(qid)}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-800 text-xs font-bold">⬇ Excel คำตอบชุดนี้</button>
+                <button type="button" onclick="exportQuizReportCsv('${escHtml(qid)}')" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 text-xs font-bold shadow-sm">⬇ CSV ชุดนี้</button>
+                <button type="button" onclick="exportQuizReportExcel('${escHtml(qid)}')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-300 hover:bg-indigo-50 text-indigo-800 text-xs font-bold shadow-sm">⬇ Excel คำตอบชุดนี้</button>
               </div>
             </div>
 
             <!-- สถิติสรุปของชุดแบบทดสอบนี้ -->
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-              <div class="rounded-2xl bg-white border border-slate-200 p-2.5">
+              <div class="rounded-2xl bg-white border ${rTheme.stat} p-2.5 shadow-sm">
                 <div class="text-[11px] text-slate-500">จำนวนครั้งทำแบบทดสอบ</div>
-                <div class="text-base font-bold text-indigo-700">${allSubsOfQuiz.length} ครั้ง</div>
+                <div class="text-base font-bold ${rTheme.statAccent}">${allSubsOfQuiz.length} ครั้ง</div>
               </div>
-              <div class="rounded-2xl bg-white border border-slate-200 p-2.5">
+              <div class="rounded-2xl bg-white border ${rTheme.stat} p-2.5 shadow-sm">
                 <div class="text-[11px] text-slate-500">นักเรียนที่เข้าสอบ</div>
                 <div class="text-base font-bold text-slate-800">${uniqueStudents} คน</div>
               </div>
-              <div class="rounded-2xl bg-white border border-slate-200 p-2.5">
+              <div class="rounded-2xl bg-white border ${rTheme.stat} p-2.5 shadow-sm">
                 <div class="text-[11px] text-slate-500">คะแนนเฉลี่ย</div>
                 <div class="text-base font-bold text-emerald-700">${avgPct}%</div>
               </div>
-              <div class="rounded-2xl bg-white border border-slate-200 p-2.5">
+              <div class="rounded-2xl bg-white border ${rTheme.stat} p-2.5 shadow-sm">
                 <div class="text-[11px] text-slate-500">สูงสุด / ต่ำสุด</div>
                 <div class="text-base font-bold text-slate-800">${allSubsOfQuiz.length ? `${maxScoreGot} / ${minScoreGot}` : '-'}</div>
               </div>
-              <div class="rounded-2xl bg-white border border-slate-200 p-2.5 col-span-2 sm:col-span-1">
+              <div class="rounded-2xl bg-white border ${rTheme.stat} p-2.5 shadow-sm col-span-2 sm:col-span-1">
                 <div class="text-[11px] text-slate-500">ถูกบังคับส่ง</div>
                 <div class="text-base font-bold ${forcedCount > 0 ? 'text-rose-600' : 'text-slate-700'}">${forcedCount} ครั้ง</div>
               </div>
@@ -3926,7 +4308,7 @@
           <!-- ตารางนักเรียนของชุดสอบนี้ -->
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-              <thead class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
+              <thead class="${rTheme.thead} text-xs">
                 <tr>
                   <th class="p-3">ครั้งที่ทำ</th><th class="p-3">เวลาส่ง</th><th class="p-3">รหัสนักเรียน</th>
                   <th class="p-3">ชื่อ-นามสกุล</th><th class="p-3">คะแนน</th><th class="p-3">ผลตรวจคำตอบ</th>
@@ -3977,6 +4359,13 @@
         ? s.violations.map((v, i) => `<li class="p-2 rounded-lg bg-rose-50 border border-rose-100 text-xs"><strong>${i + 1}. [${escHtml(v.time)}]</strong> ${escHtml(v.message)}</li>`).join('')
         : '<li class="text-emerald-700 text-xs p-2 rounded-lg bg-emerald-50 border border-emerald-100">ไม่พบพฤติกรรมฝ่าฝืนระเบียบ</li>';
 
+      const guardObj = s.precheckGuard || { status: 'clean', hardFlags: [], softFlags: [] };
+      const guardLabel = guardObj.status === 'hard'
+        ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">พบความเสี่ยงสูง (Automation/AI Agent)</span>'
+        : (guardObj.status === 'warn'
+          ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">พบสัญญาณเตือน</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">ปลอดภัย (ไม่พบ AI Agent / WebDriver)</span>');
+
       $('result-detail-body').innerHTML = `
         <div class="grid sm:grid-cols-2 gap-3">
           <div class="rounded-2xl bg-indigo-50/60 border border-indigo-200 p-3.5 space-y-1 text-xs">
@@ -3995,7 +4384,15 @@
           </div>
         </div>
         <div>
-          <div class="font-bold text-slate-900 mb-2">📝 คำตอบของนักเรียนรายข้อ</div>
+          <div class="font-bold text-slate-900 mb-2 flex items-center gap-2 flex-wrap">🤖 ผลสแกน AI Agent / ระบบควบคุมก่อนเข้าสอบ ${guardLabel}</div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700">
+            ${[...(guardObj.hardFlags || []), ...(guardObj.softFlags || [])].length
+              ? `<ul class="list-disc pl-5 space-y-1">${[...(guardObj.hardFlags || []), ...(guardObj.softFlags || [])].map((f) => `<li>${escHtml(f)}</li>`).join('')}</ul>`
+              : 'ไม่พบความผิดปกติของสภาพแวดล้อมเบราว์เซอร์ก่อนเริ่มสอบ'}
+          </div>
+        </div>
+        <div>
+          <div class="font-bold text-slate-900 mb-2">📝 คำตอบรายข้อเทียบเฉลย (${s.correctCount ?? (s.answerDetails || []).filter((a) => a.isCorrect).length}/${s.totalQuestions ?? (s.answerDetails || []).length} ข้อ)</div>
           ${answersHtml}
         </div>
         <div>
