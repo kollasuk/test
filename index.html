@@ -243,9 +243,9 @@
               </select>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
-              <div class="text-xs font-bold text-slate-700">การป้องกันหน้าจอ</div>
+              <div class="text-xs font-bold text-slate-700">การป้องกันหน้าจอและโปรแกรมภายนอก</div>
               <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"><input id="quiz-blackout-shield" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />จอดำกันแคปหน้าจอ</label>
-              <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"><input id="quiz-autosubmit-screenshot" type="checkbox" class="w-4 h-4 accent-indigo-600" />แคป / หลุดเต็มจอ = ส่งทันที (ปิด=ถามก่อน)</label>
+              <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"><input id="quiz-autosubmit-screenshot" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />โปรแกรมภายนอก / แคปจอ (เช่น ShareX) = ส่งทันที</label>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
               <div class="text-xs font-bold text-slate-700">รูปแบบการแสดงข้อสอบ</div>
@@ -459,7 +459,7 @@
         <div class="font-bold text-sm">ข้อปฏิบัติระหว่างทำแบบทดสอบ</div>
         <ul class="list-disc pl-5 space-y-0.5">
           <li>เมื่อกดเริ่ม ระบบจะล็อกหน้าจอและเริ่มจับเวลาทันทีโดยนับต่อเนื่องตลอดเวลา</li>
-          <li>ห้ามสลับแท็บ ย่อหน้าจอ แคปหน้าจอ หรือออกหน้าจอโฮม</li>
+          <li>ห้ามเปิดโปรแกรมภายนอก แอปจับภาพหน้าจอ (เช่น ShareX, Snipping Tool) สลับแท็บ ย่อหน้าจอ หรือกดปุ่ม Windows</li>
           <li>กด <strong>ESC ค้าง 1.0 วินาที</strong> เพื่อส่งข้อสอบและออกทันที</li>
         </ul>
       </div>
@@ -567,6 +567,7 @@
       </div>
       <h3 class="text-lg font-bold text-slate-900">ตรวจพบการกระทำที่ไม่อนุญาตระหว่างสอบ</h3>
       <p id="cheat-modal-reason" class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-2xl p-3 font-medium">-</p>
+      <p id="cheat-modal-absence-warn" class="is-hidden text-xs font-bold text-white bg-rose-600 rounded-xl px-3 py-2 animate-pulse" hidden style="display:none;">กรุณากลับเข้าหน้าสอบภายใน 5.0 วินาที มิฉะนั้นระบบจะส่งข้อสอบอัตโนมัติ</p>
       <p class="text-xs text-slate-500">บันทึกครั้งที่ <strong id="cheat-modal-count">1</strong> • กรุณาเลือกคำตอบก่อนดำเนินการต่อ</p>
       <div class="grid grid-cols-2 gap-3">
         <button id="cheat-btn-resume" type="button" onclick="resumeFromCheatModal()" class="py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm">กลับไปทำข้อสอบต่อ</button>
@@ -640,7 +641,9 @@
   </div>
 
   <div id="virtual-cursor" class="is-hidden" hidden style="display:none;" data-exam-internal="1">
-    <svg viewBox="0 0 24 24" class="w-6 h-6" fill="#4f46e5" stroke="#fff" stroke-width="1.8"><path d="M4 3l15 9-6.5 1.8L10.5 20 4 3z"/></svg>
+    <svg viewBox="0 0 28 28" class="w-7 h-7" style="filter:drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 2px 4px rgba(0,0,0,.5));">
+      <path d="M4 3l16 9.5-6.8 2L11 22 4 3z" fill="#4f46e5" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+    </svg>
   </div>
   <div id="toast-container" class="fixed top-4 right-4 z-[9990] flex flex-col gap-2 max-w-xs w-full pointer-events-none" data-exam-internal="1"></div>
 
@@ -658,9 +661,12 @@
     const ESC_HOLD_SEC = 1.0;
     const MIN_EXAM_FONT_PT = 16;
     const MAX_EXAM_FONT_PT = 28;
-    const CURRENT_POLICY_VER = 4;
-
-    let quizzes = [], submissions = [], users = [], currentUser = null;
+    const CURRENT_POLICY_VER = 5;
+    const EXTERNAL_ABSENCE_LIMIT_MS = 5000;
+    let quizzes = [];
+    let submissions = [];
+    let users = [];
+    let currentUser = null;
     let savedPrefixes = [...DEFAULT_PREFIXES];
     let editorPrefixes = [...DEFAULT_PREFIXES];
     let studentGridRows = [];
@@ -685,7 +691,7 @@
     let isKbLocked = false, hasFs = false, hasPL = false, plBypassed = false;
     let plRequestInFlight = false, pendingAutoPL = false, sawFocusBack = false;
     let violationCount = 0, unfocusedTicks = 0, unfocusedSince = 0;
-    let lastCheatAt = 0, lastShotAt = 0;
+    let lastCheatAt = 0, lastShotAt = 0, lastBlurAt = 0;
     let confirmCb = null;
     let mathTarget = null, mathOnChange = null, mathOsMode = false, currentMathTab = 'basic';
     let lightboxZoom = 1;
@@ -949,12 +955,12 @@
       q.maxAttempts = Math.max(1, Number(q.maxAttempts) || 3);
       q.escHoldSeconds = ESC_HOLD_SEC;
       if ((Number(q.policyVersion) || 0) < CURRENT_POLICY_VER) {
-        q.homeExitPolicy = 'popup-choice';
-        q.autoSubmitOnScreenshot = false;
+        q.homeExitPolicy = q.homeExitPolicy || 'popup-choice';
+        q.autoSubmitOnScreenshot = true;
         q.policyVersion = CURRENT_POLICY_VER;
       } else {
         q.homeExitPolicy = q.homeExitPolicy || 'popup-choice';
-        q.autoSubmitOnScreenshot = Boolean(q.autoSubmitOnScreenshot);
+        q.autoSubmitOnScreenshot = q.autoSubmitOnScreenshot !== false;
       }
       q.enableBlackoutShield = q.enableBlackoutShield !== false;
       q.shuffleQuestions = Boolean(q.shuffleQuestions);
@@ -987,7 +993,7 @@
         homeExitPolicy: 'popup-choice',
         policyVersion: CURRENT_POLICY_VER,
         enableBlackoutShield: true,
-        autoSubmitOnScreenshot: false,
+        autoSubmitOnScreenshot: true,
         shuffleQuestions: false,
         oneByOneMode: false,
         questions: [
@@ -1480,7 +1486,7 @@
       if ($('quiz-max-attempts')) $('quiz-max-attempts').value = 3;
       if ($('quiz-home-policy')) $('quiz-home-policy').value = 'popup-choice';
       if ($('quiz-blackout-shield')) $('quiz-blackout-shield').checked = true;
-      if ($('quiz-autosubmit-screenshot')) $('quiz-autosubmit-screenshot').checked = false;
+      if ($('quiz-autosubmit-screenshot')) $('quiz-autosubmit-screenshot').checked = true;
       if ($('quiz-shuffle')) $('quiz-shuffle').checked = false;
       if ($('quiz-one-by-one')) $('quiz-one-by-one').checked = false;
       editorPrefixes = [...savedPrefixes];
@@ -2204,6 +2210,7 @@
       }
       const soft = [];
       if (outerWidth && screen.availWidth && outerWidth < screen.availWidth * 0.7) soft.push('หน้าต่างไม่ได้เปิดเต็มขนาด');
+      if (window.screen?.isExtended) soft.push('ตรวจพบการเชื่อมต่อมากกว่า 1 หน้าจอ (ควรปิดจอบเสริมก่อนสอบ)');
       $('precheck-soft-badge').textContent = soft.length ? 'ข้อควรระวัง' : 'ปกติ';
       $('precheck-soft-badge').className = `px-2.5 py-1 rounded-full text-xs font-bold ${soft.length ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}`;
       $('precheck-soft-desc').textContent = soft.length ? soft.join(', ') : 'ขนาดหน้าต่างเหมาะสม';
@@ -2462,12 +2469,16 @@
     function releaseWakeLock() { try { wakeLock?.release?.(); wakeLock = null; } catch {} }
     function lockKeyboard() {
       if (!navigator.keyboard?.lock) return;
-      navigator.keyboard.lock(['Escape','F11','Tab','MetaLeft','MetaRight','AltLeft','AltRight'])
+      navigator.keyboard.lock(['Escape','F11','Tab','PrintScreen','MetaLeft','MetaRight','AltLeft','AltRight'])
         .then(() => { isKbLocked = true; updateLockBadge(); })
         .catch(() => {
-          navigator.keyboard.lock(['Escape','F11','Tab'])
+          navigator.keyboard.lock(['Escape','F11','Tab','PrintScreen'])
             .then(() => { isKbLocked = true; updateLockBadge(); })
-            .catch(() => { isKbLocked = false; });
+            .catch(() => {
+              navigator.keyboard.lock(['Escape','F11','Tab'])
+                .then(() => { isKbLocked = true; updateLockBadge(); })
+                .catch(() => { isKbLocked = false; });
+            });
         });
     }
     function unlockKeyboard() { try { navigator.keyboard?.unlock?.(); } catch {} isKbLocked = false; }
@@ -2501,6 +2512,10 @@
       if (!isExamActive || isMobile() || plBypassed || isCheatOpen) return;
       isShieldOpen = true;
       hideFsExpandingOverlay();
+      if (!isPointerLocked()) {
+        document.body.classList.remove('pointer-lock-active', 'pointer-lock-pending');
+        hideEl($('virtual-cursor'));
+      }
       const canNative = Boolean(document.fullscreenEnabled && document.documentElement.requestPointerLock);
       const fb = $('pointer-lock-fallback-btn');
       if (fb) (!canNative || window.self !== window.top) ? showEl(fb, 'block') : hideEl(fb);
@@ -2540,7 +2555,14 @@
         hideFsExpandingOverlay();
         baseW = innerWidth; baseH = innerHeight; baseOuterW = outerWidth; baseOuterH = outerHeight; baseDpr = devicePixelRatio || 1;
         if (!isCheatOpen && !isHoldingEsc && !document.hidden) setBlackout(false);
-        syncCursorToActiveBox(true);
+        if (isPointerLocked()) {
+          document.body.classList.add('pointer-lock-active');
+          showEl($('virtual-cursor'), 'block');
+          syncCursorToActiveBox(true);
+        } else {
+          document.body.classList.remove('pointer-lock-active');
+          hideEl($('virtual-cursor'));
+        }
         updateLockBadge();
       }, 160);
     }
@@ -2600,6 +2622,10 @@
     function syncCursorToActiveBox(center = false) {
       const box = getActiveAllowedCursorBox();
       if (!box) return;
+      if (isExamActive && isPointerLocked() && !isFsExpanding) {
+        document.body.classList.add('pointer-lock-active');
+        showEl($('virtual-cursor'), 'block');
+      }
       const r = box.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return;
       if (center || cursorX < r.left || cursorX > r.right || cursorY < r.top || cursorY > r.bottom) {
@@ -2651,15 +2677,16 @@
       userMovedCursor = false;
       unfocusedTicks = 0;
       unfocusedSince = 0;
+      lastBlurAt = 0;
       sawFocusBack = false;
-
-      const mob = isMobile();
+      if (window.screen?.isExtended) addSoftSignal('เชื่อมต่อมากกว่า 1 หน้าจอขณะเริ่มสอบ', 15);
       document.body.classList.add('exam-locked');
       setNativeSecure(activeExam.enableBlackoutShield !== false);
       requestWakeLock();
       navigate('view-exam');
       isExamActive = true;
 
+      const mob = isMobile();
       if (!mob) beginFullscreenAndPointerLock(true);
       else { setBlackout(false); hidePointerLockShield(); }
 
@@ -2706,20 +2733,52 @@
         const now = Date.now();
         const mob = isMobile();
         const kbActive = mob && (isTypingElementActive() || isMathOpen || now < mobileKbGraceUntil);
-        if (document.hidden || (!isFsExpanding && !document.hasFocus() && !kbActive)) {
+
+        // ตรวจสอบและซ่อมแซมการแสดงผลตัวชี้เมาส์อัตโนมัติ (ป้องกันเมาส์หาย)
+        if (!mob && !isFsExpanding) {
+          const locked = isPointerLocked();
+          const vc = $('virtual-cursor');
+          if (locked) {
+            document.body.classList.add('pointer-lock-active');
+            document.body.classList.remove('pointer-lock-pending');
+            if (vc && (vc.hidden || vc.classList.contains('is-hidden'))) {
+              showEl(vc, 'block');
+              syncCursorToActiveBox(!userMovedCursor);
+            }
+          } else {
+            document.body.classList.remove('pointer-lock-active', 'pointer-lock-pending');
+            if (vc && !vc.hidden) hideEl(vc);
+          }
+        }
+
+        const lostFocus = document.hidden || (!isFsExpanding && !document.hasFocus() && !kbActive);
+        if (lostFocus) {
           unfocusedTicks++;
           if (!unfocusedSince) unfocusedSince = now;
+          const awayMs = now - unfocusedSince;
+          const externalTakeover = !mob && hasFs && !document.fullscreenElement && !isHoldingEsc;
           if (!isCheatOpen && unfocusedTicks >= 2) {
             setBlackout(true);
-            handleViolation(document.hidden ? 'สลับแท็บหรือออกจากหน้าจอสอบ' : 'หน้าต่างแบบทดสอบเสียโฟกัส', document.hidden ? 'home' : 'normal');
-          } else if (isCheatOpen && now - unfocusedSince > 15000) {
-            const pol = activeExam?.homeExitPolicy || 'popup-choice';
-            if (pol === 'strict-home' || pol === 'warn-limit') {
-              forceSubmitExam('บังคับส่งอัตโนมัติ (ออกจากหน้าสอบนานเกิน 15 วินาที)');
+            handleViolation(
+              externalTakeover
+                ? 'ตรวจพบโปรแกรมภายนอกหรือแอปจับภาพหน้าจอ (เช่น ShareX) ดึงออกจากห้องสอบ'
+                : (document.hidden ? 'สลับแท็บหรือออกจากหน้าจอสอบ' : 'หน้าต่างแบบทดสอบเสียโฟกัสจากโปรแกรมภายนอก'),
+              externalTakeover ? 'external_app' : (document.hidden ? 'home' : 'normal')
+            );
+          } else if (isCheatOpen) {
+            const remainMs = Math.max(0, EXTERNAL_ABSENCE_LIMIT_MS - awayMs);
+            const warnEl = $('cheat-modal-absence-warn');
+            if (warnEl) {
+              warnEl.textContent = `ตรวจพบว่าอยู่นอกหน้าจอสอบ — กรุณากลับมาภายใน ${(remainMs / 1000).toFixed(1)} วินาที มิฉะนั้นจะส่งอัตโนมัติ`;
+              showEl(warnEl, 'block');
+            }
+            if (awayMs >= EXTERNAL_ABSENCE_LIMIT_MS) {
+              forceSubmitExam('บังคับส่งอัตโนมัติ (เปิดใช้งานโปรแกรมภายนอกหรืออยู่นอกห้องสอบเกิน 5 วินาที)');
             }
           }
         } else {
           unfocusedTicks = 0; unfocusedSince = 0;
+          hideEl($('cheat-modal-absence-warn'));
           if (isCheatOpen) sawFocusBack = true;
         }
         if (isFsExpanding) {
@@ -2751,7 +2810,7 @@
             handleViolation('ตรวจพบการย่อขยายหน้าจอหรือแบ่งครึ่งหน้าจอ', 'resize');
           }
         }
-      }, 250);
+      }, 150);
     }
 
     function updateCheatModalLockBadge() {
@@ -2793,13 +2852,19 @@
       const now = Date.now();
       const mob = isMobile();
       const policy = activeExam?.homeExitPolicy || 'popup-choice';
-      const autoShot = Boolean(activeExam?.autoSubmitOnScreenshot);
+      const autoShot = activeExam?.autoSubmitOnScreenshot !== false;
 
-      if (severity === 'screenshot' && autoShot) return forceSubmitExam(`บังคับส่งอัตโนมัติ (${reason})`);
-      if (policy === 'strict-home' && (severity === 'home' || severity === 'fullscreen')) return forceSubmitExam(`บังคับส่งอัตโนมัติ (${reason})`);
+      if ((severity === 'screenshot' || severity === 'external_app') && autoShot) {
+        setBlackout(true);
+        return forceSubmitExam(`บังคับส่งอัตโนมัติ (${reason})`);
+      }
+      if (policy === 'strict-home' && (severity === 'home' || severity === 'fullscreen' || severity === 'external_app')) {
+        setBlackout(true);
+        return forceSubmitExam(`บังคับส่งอัตโนมัติ (${reason})`);
+      }
 
       if (isCheatOpen) {
-        if (severity === 'screenshot') $('cheat-modal-reason').textContent = reason;
+        if (severity === 'screenshot' || severity === 'external_app') $('cheat-modal-reason').textContent = reason;
         if (sawFocusBack && now - lastCheatAt > 1200) {
           violationCount++;
           addSoftSignal(reason, 20);
@@ -2815,7 +2880,7 @@
       }
 
       violationCount++;
-      addSoftSignal(reason, severity === 'screenshot' ? 30 : 20);
+      addSoftSignal(reason, (severity === 'screenshot' || severity === 'external_app') ? 30 : 20);
       updateExamBadges();
       if (policy === 'strict-home' && severity === 'normal' && violationCount >= 2) return forceSubmitExam(`บังคับส่งอัตโนมัติ (${reason})`);
       if (policy === 'warn-limit' && violationCount >= 2) return forceSubmitExam(`บังคับส่งอัตโนมัติ (เกินกำหนดครั้งที่ ${violationCount}: ${reason})`);
@@ -2834,10 +2899,18 @@
       setBlackout(true);
       $('cheat-modal-reason').textContent = reason;
       $('cheat-modal-count').textContent = violationCount;
+      hideEl($('cheat-modal-absence-warn'));
       updateCheatModalLockBadge();
       showEl($('cheat-modal'), 'flex');
-      if (isPointerLocked()) syncCursorToActiveBox(true);
-      else if (!mob) setTimeout(() => $('cheat-btn-resume')?.focus?.(), 30);
+      if (isPointerLocked()) {
+        document.body.classList.add('pointer-lock-active');
+        showEl($('virtual-cursor'), 'block');
+        syncCursorToActiveBox(true);
+      } else {
+        document.body.classList.remove('pointer-lock-active', 'pointer-lock-pending');
+        hideEl($('virtual-cursor'));
+        if (!mob) setTimeout(() => $('cheat-btn-resume')?.focus?.(), 30);
+      }
     }
     function resumeFromCheatModal() {
       if (!isExamActive) return;
@@ -2845,6 +2918,7 @@
       sawFocusBack = false;
       unfocusedTicks = 0;
       unfocusedSince = 0;
+      hideEl($('cheat-modal-absence-warn'));
       document.body.classList.remove('cheat-modal-open');
       hideEl($('cheat-modal'));
       examGraceUntil = Date.now() + 800;
@@ -3018,7 +3092,13 @@
           }
           plCooldownUntil = Date.now() + 900;
           setBlackout(true);
-          handleViolation('ตรวจพบการปลดล็อกเมาส์หรือกดปุ่ม ESC ระหว่างสอบ', 'fullscreen');
+          const externalTakeover = !document.hasFocus() || (hasFs && !document.fullscreenElement) || (Date.now() - lastBlurAt < 600);
+          handleViolation(
+            externalTakeover
+              ? 'ตรวจพบโปรแกรมภายนอกหรือแอปจับภาพหน้าจอ (เช่น ShareX) ดึงโฟกัสและปลดล็อกเมาส์'
+              : 'ตรวจพบการปลดล็อกเมาส์หรือกดปุ่ม ESC ระหว่างสอบ',
+            externalTakeover ? 'external_app' : 'fullscreen'
+          );
           updateLockBadge();
           return;
         }
@@ -3045,9 +3125,17 @@
     });
     document.addEventListener('mousemove', e => {
       if (!isExamActive || !isPointerLocked()) return;
+      const vc = $('virtual-cursor');
+      if (!isFsExpanding && vc && (vc.hidden || vc.classList.contains('is-hidden'))) {
+        document.body.classList.add('pointer-lock-active');
+        showEl(vc, 'block');
+        if (!userMovedCursor) syncCursorToActiveBox(true);
+      }
       userMovedCursor = true;
-      cursorX += e.movementX;
-      cursorY += e.movementY;
+      const dx = Math.max(-250, Math.min(250, e.movementX || 0));
+      const dy = Math.max(-250, Math.min(250, e.movementY || 0));
+      cursorX += dx;
+      cursorY += dy;
       updateVirtualCursorPos();
     });
     document.addEventListener('mousedown', e => {
@@ -3055,7 +3143,7 @@
       e.preventDefault();
       if (isFsExpanding) return;
       const el = document.elementFromPoint(cursorX, cursorY);
-      const target = el?.closest?.('button, label, input, select, textarea, a') || el;
+      const target = el?.closest?.('img.exam-img-trigger, button, input, select, textarea, a, label') || el;
       if (target) {
         if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') target.focus();
         target.click();
@@ -3102,7 +3190,13 @@
       if (hasFs && !isMobile()) {
         if (isHoldingEsc) return;
         setBlackout(true);
-        handleViolation('ตรวจพบการออกจากโหมดเต็มหน้าจอ', 'fullscreen');
+        const externalTakeover = !document.hasFocus() || (Date.now() - lastBlurAt < 700);
+        handleViolation(
+          externalTakeover
+            ? 'ตรวจพบโปรแกรมภายนอกหรือแอปจับภาพหน้าจอ (เช่น ShareX) ทำให้หลุดจากโหมดเต็มหน้าจอ'
+            : 'ตรวจพบการออกจากโหมดเต็มหน้าจอ',
+          externalTakeover ? 'external_app' : 'fullscreen'
+        );
       }
     });
     window.addEventListener('resize', () => {
@@ -3138,13 +3232,20 @@
         markInputActivity();
         return;
       }
+      lastBlurAt = Date.now();
       setBlackout(true);
       setTimeout(() => {
         if (isExamActive && !isSubmitting && !document.hasFocus()) {
           if (isMobile() && !document.hidden && Date.now() < mobileKbGraceUntil) return;
-          handleViolation('ตรวจพบการสลับหน้าต่างหรือหน้าต่างแบบทดสอบหลุดโฟกัส', 'normal');
+          const externalTakeover = !isMobile() && ((hasFs && !document.fullscreenElement) || !isPointerLocked());
+          handleViolation(
+            externalTakeover
+              ? 'ตรวจพบโปรแกรมภายนอกหรือแอปจับภาพหน้าจอ (เช่น ShareX / Snipping Tool) ดึงโฟกัสออกจากห้องสอบ'
+              : 'ตรวจพบการสลับหน้าต่างหรือหน้าต่างแบบทดสอบหลุดโฟกัส',
+            externalTakeover ? 'external_app' : 'normal'
+          );
         }
-      }, isMobile() ? 180 : 80);
+      }, isMobile() ? 180 : 50);
     });
     document.addEventListener('touchstart', e => {
       if (!isExamActive || isSubmitting || !isMobile()) return;
