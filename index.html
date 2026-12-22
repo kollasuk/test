@@ -520,8 +520,8 @@
         <ul id="rules-warning-list" class="text-xs sm:text-sm text-amber-950 list-disc pl-5 space-y-1"></ul>
       </div>
 
-      <label class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 hover:border-indigo-300 cursor-pointer">
-        <input id="rules-consent-check" type="checkbox" onchange="toggleRulesConsent()" class="mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+      <label id="rules-consent-label" for="rules-consent-check" class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 hover:border-indigo-300 cursor-pointer transition-colors">
+        <input id="rules-consent-check" type="checkbox" onchange="toggleRulesConsent()" class="mt-0.5 w-5 h-5 accent-emerald-600 shrink-0 cursor-pointer" />
         <span class="text-sm font-semibold text-slate-800 leading-relaxed">
           ข้าพเจ้าได้อ่านและเข้าใจคำชี้แจง รวมถึงระเบียบการสอบทั้งหมดแล้ว และยินยอมให้ระบบบันทึกพฤติกรรมความปลอดภัยระหว่างทำแบบทดสอบ
         </span>
@@ -1662,6 +1662,140 @@
       } catch (_) {}
     }
 
+    // อัปเดตป้ายสถานะ Fullscreen, Pointer Lock และ Keyboard Lock บนทุกหน้าจอที่เกี่ยวข้อง
+    function updateLockStatusBadge() {
+      const mobile = isMobileDevice();
+      const inFrame = isInIframe();
+      const hasFs = isFullscreenActive();
+      const hasPl = isPointerLocked();
+
+      const applyPreBadge = (el) => {
+        if (!el) return;
+        const base = 'px-3 py-1 rounded-full border text-xs font-bold ';
+        if (mobile) {
+          el.textContent = hasFs ? '🔒 เต็มจอแล้ว (มือถือ)' : '📱 โหมดมือถือ (ตรวจจับสลับแอป)';
+          el.className = base + (hasFs ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-indigo-50 text-indigo-800 border-indigo-300');
+        } else if (hasFs && hasPl) {
+          el.textContent = '🔒 เต็มจอ + ล็อกเมาส์แล้ว';
+          el.className = base + 'bg-emerald-50 text-emerald-800 border-emerald-300';
+        } else if (hasFs) {
+          el.textContent = '🔒 เต็มจอแล้ว (รอล็อกเมาส์)';
+          el.className = base + 'bg-amber-50 text-amber-800 border-amber-300';
+        } else if (hasPl) {
+          el.textContent = '🖱️ ล็อกเมาส์ทำงานอยู่ (รอเต็มจอ)';
+          el.className = base + 'bg-amber-50 text-amber-800 border-amber-300';
+        } else if (inFrame) {
+          el.textContent = '⚠️ โหมดพรีวิว/iframe';
+          el.className = base + 'bg-amber-50 text-amber-800 border-amber-300';
+        } else {
+          el.textContent = '🔒 กดเพื่อล็อกเต็มจอ + เมาส์';
+          el.className = base + 'bg-amber-50 text-amber-800 border-amber-300';
+        }
+      };
+
+      applyPreBadge($('pre-fs-badge'));
+      applyPreBadge($('rules-fs-badge'));
+
+      const examBadge = $('exam-lock-badge');
+      if (examBadge) {
+        const base = 'hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl border text-xs font-bold ';
+        if (mobile) {
+          examBadge.textContent = '📱 โหมดมือถือ (ตรวจจับสลับแอป)';
+          examBadge.className = base + 'bg-emerald-50 border-emerald-200 text-emerald-800';
+        } else if (hasFs && hasPl) {
+          examBadge.textContent = '🔒 เต็มจอ + ล็อกเมาส์';
+          examBadge.className = base + 'bg-emerald-50 border-emerald-200 text-emerald-800';
+        } else if (hasFs) {
+          examBadge.textContent = '🔓 รอล็อกเมาส์';
+          examBadge.className = base + 'bg-amber-50 border-amber-200 text-amber-800';
+        } else if (hasPl) {
+          examBadge.textContent = '🖱️ ล็อกเมาส์ทำงานอยู่';
+          examBadge.className = base + 'bg-amber-50 border-amber-200 text-amber-800';
+        } else if (inFrame) {
+          examBadge.textContent = '⚠️ โหมดพรีวิว/iframe';
+          examBadge.className = base + 'bg-amber-50 border-amber-200 text-amber-800';
+        } else {
+          examBadge.textContent = '🔓 รอล็อกเต็มจอ/เมาส์';
+          examBadge.className = base + 'bg-rose-50 border-rose-200 text-rose-700';
+        }
+        // เรียก setElVisible หลังตั้ง className เพื่อไม่ให้ลบคลาส is-hidden ตอนไม่ได้อยู่ในห้องสอบ
+        setElVisible(examBadge, !!examSession.active);
+      }
+
+      const fsPill = $('cheat-fs-pill');
+      const plPill = $('cheat-pl-pill');
+      const kbPill = $('cheat-kb-pill');
+      const statusBadge = $('cheat-lock-status');
+      const relockBanner = $('cheat-relock-banner');
+
+      if (fsPill) {
+        if (mobile) {
+          fsPill.textContent = 'Fullscreen: โหมดมือถือ';
+          fsPill.className = 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200';
+        } else if (hasFs) {
+          fsPill.textContent = 'Fullscreen: ล็อกอยู่';
+          fsPill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          fsPill.textContent = 'Fullscreen: หลุดล็อก!';
+          fsPill.className = 'px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-300';
+        }
+      }
+
+      if (plPill) {
+        if (mobile) {
+          plPill.textContent = 'Pointer Lock: มือถือ';
+          plPill.className = 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200';
+        } else if (hasPl) {
+          plPill.textContent = 'Pointer Lock: จำกัดในป๊อบอัพ';
+          plPill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          plPill.textContent = 'Pointer Lock: หลุดล็อก!';
+          plPill.className = 'px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-300';
+        }
+      }
+
+      if (kbPill) {
+        if (keyboardLockState === 'locked') {
+          kbPill.textContent = 'Windows Lock: ล็อกอยู่';
+          kbPill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else if (keyboardLockState === 'iframe-blocked') {
+          kbPill.textContent = 'Windows Lock: ปิดใน iframe';
+          kbPill.className = 'px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300';
+        } else if (keyboardLockState === 'unsupported') {
+          kbPill.textContent = 'Windows Lock: ไม่รองรับ';
+          kbPill.className = 'px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300';
+        } else {
+          kbPill.textContent = 'Windows Lock: พร้อมทำงาน';
+          kbPill.className = 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200';
+        }
+      }
+
+      const needRelock = !mobile && !inFrame && (!hasFs || !hasPl);
+      if (relockBanner) {
+        setElVisible(relockBanner, isCheatModalOpen() && needRelock);
+      }
+
+      if (statusBadge) {
+        const base = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ';
+        if (needRelock) {
+          statusBadge.textContent = '⚠️ หลุดจากโหมดล็อก — กรุณาคลิกล็อกกลับเข้าป๊อบอัพ';
+          statusBadge.className = base + 'bg-amber-50 text-amber-800 border-amber-300';
+        } else if (hasFs && hasPl) {
+          statusBadge.textContent = '🔒 Fullscreen Lock + จำกัดเมาส์ภายในป๊อบอัพนี้เท่านั้น';
+          statusBadge.className = base + 'bg-rose-50 text-rose-700 border-rose-200';
+        } else if (inFrame) {
+          statusBadge.textContent = '⚠️ โหมดพรีวิว/iframe — แนะนำเปิดแท็บเดี่ยว';
+          statusBadge.className = base + 'bg-amber-50 text-amber-800 border-amber-300';
+        } else if (mobile) {
+          statusBadge.textContent = '🛡️ โหมดมือถือ — กรุณาอยู่ในหน้าสอบ';
+          statusBadge.className = base + 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        } else {
+          statusBadge.textContent = '🔒 Fullscreen Lock + จำกัดเมาส์ภายในป๊อบอัพนี้เท่านั้น';
+          statusBadge.className = base + 'bg-rose-50 text-rose-700 border-rose-200';
+        }
+      }
+    }
+
     function setBlackout(on) {
       const shouldBlackout = !!on && (!examSession.active || examSession.quiz?.blackoutOnBlur !== false);
       document.documentElement.classList.toggle('exam-blackout', shouldBlackout);
@@ -1693,7 +1827,8 @@
       hoveredEl: null,
       draggingRange: null,
       pendingTimer: null,
-      lastVirtualClickAt: 0
+      lastVirtualClickAt: 0,
+      dispatching: false
     };
 
     function isPointerLocked() {
@@ -1901,121 +2036,42 @@
     }
 
     function dispatchVirtualClick(x, y) {
+      if (virtualCursorState.dispatching) return;
       const target = document.elementFromPoint(x, y);
       if (!target) return;
       if (isCheatModalOpen() && !$('cheat-modal-card')?.contains(target)) {
         centerCursorInElement($('cheat-modal-card'));
         return;
       }
+      virtualCursorState.dispatching = true;
       virtualCursorState.lastVirtualClickAt = Date.now();
       const clickable = target.closest('button, a, label, input, textarea, select, [role="button"], img') || target;
 
-      if (clickable.tagName === 'INPUT' && clickable.type === 'range') {
-        virtualCursorState.draggingRange = clickable;
-        setRangeValueFromCursor(clickable, x);
-        return;
-      }
-      if (clickable.tagName === 'INPUT' || clickable.tagName === 'TEXTAREA' || clickable.tagName === 'SELECT') {
-        try { clickable.focus({ preventScroll: true }); } catch (_) {}
-      }
       try {
-        clickable.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
-        clickable.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
-        if (typeof clickable.click === 'function') clickable.click();
-        else clickable.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
-      } catch (_) {}
-    }
+        if (clickable.tagName === 'INPUT' && clickable.type === 'range') {
+          virtualCursorState.draggingRange = clickable;
+          setRangeValueFromCursor(clickable, x);
+          return;
+        }
+        if (clickable.tagName === 'INPUT' || clickable.tagName === 'TEXTAREA' || clickable.tagName === 'SELECT') {
+          try { clickable.focus({ preventScroll: true }); } catch (_) {}
+        }
+        const mouseOpts = { bubbles: true, cancelable: true, view: window, button: 0, buttons: 1, clientX: x, clientY: y };
+        clickable.dispatchEvent(new MouseEvent('mousedown', mouseOpts));
+        clickable.dispatchEvent(new MouseEvent('mouseup', { ...mouseOpts, buttons: 0 }));
 
-    function updateLockStatusBadge() {
-      const mobile = isMobileDevice();
-      const iframe = isInIframe();
-      const fs = isFullscreenActive();
-      const pl = isPointerLocked();
-
-      const preBadges = [$('pre-fs-badge'), $('rules-fs-badge')];
-      preBadges.forEach((b) => {
-        if (!b) return;
-        if (mobile) {
-          b.textContent = '📱 โหมดมือถือ (ล็อกหน้าจอพร้อมสอบ)';
-          b.className = 'px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold';
-        } else if (fs && pl) {
-          b.textContent = '🔒 เต็มจอ + ล็อกเมาส์แล้ว';
-          b.className = 'px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold';
-        } else if (iframe) {
-          b.textContent = '⚠️ โหมดพรีวิว/iframe (เปิดแท็บเดี่ยวเพื่อล็อกเต็มสิทธิ์)';
-          b.className = 'px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-xs font-bold';
+        // หากคลิกที่ <label> ของเช็กบ็อกซ์/เรดิโอที่ไม่มี onclick ของตัวเอง ให้สั่งคลิกที่ตัวควบคุมโดยตรงเพื่อความแม่นยำ
+        const ctrl = clickable.tagName === 'LABEL' ? clickable.control : null;
+        if (ctrl && (ctrl.type === 'checkbox' || ctrl.type === 'radio') && !clickable.hasAttribute('onclick')) {
+          try { ctrl.focus({ preventScroll: true }); } catch (_) {}
+          ctrl.click();
+        } else if (typeof clickable.click === 'function') {
+          clickable.click();
         } else {
-          b.textContent = fs ? '🔓 เต็มจอแล้ว (รอล็อกเมาส์)' : '🔒 กดเพื่อล็อกเต็มจอ + เมาส์';
-          b.className = 'px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-xs font-bold';
+          clickable.dispatchEvent(new MouseEvent('click', { ...mouseOpts, buttons: 0 }));
         }
-      });
-
-      const examBadge = $('exam-lock-badge');
-      if (examBadge) {
-        if (mobile) {
-          setElVisible(examBadge, false);
-        } else {
-          setElVisible(examBadge, true);
-          if (fs && pl) {
-            examBadge.textContent = '🔒 เต็มจอ + ล็อกเมาส์';
-            examBadge.className = 'hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold';
-          } else if (iframe) {
-            examBadge.textContent = '⚠️ โหมดพรีวิว/iframe';
-            examBadge.className = 'hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold';
-          } else if (fs) {
-            examBadge.textContent = '🔓 รอล็อกเมาส์';
-            examBadge.className = 'hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold';
-          } else if (pl) {
-            examBadge.textContent = '🖱️ ล็อกเมาส์ทำงานอยู่';
-            examBadge.className = 'hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold';
-          } else {
-            examBadge.textContent = '🚨 หลุดโหมดล็อก';
-            examBadge.className = 'hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold';
-          }
-        }
-      }
-
-      const fsPill = $('cheat-fs-pill');
-      const plPill = $('cheat-pl-pill');
-      const kbPill = $('cheat-kb-pill');
-      const relockBanner = $('cheat-relock-banner');
-      if (fsPill) {
-        fsPill.textContent = fs ? 'Fullscreen: ล็อกอยู่' : 'Fullscreen: หลุดล็อก';
-        fsPill.className = fs
-          ? 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200'
-          : 'px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
-      }
-      if (plPill) {
-        plPill.textContent = pl ? 'Pointer Lock: จำกัดในป๊อบอัพ' : 'Pointer Lock: รอล็อกกลับ';
-        plPill.className = pl
-          ? 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200'
-          : 'px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
-      }
-      if (kbPill) {
-        if (keyboardLockState === 'locked' && fs) {
-          kbPill.textContent = 'Windows Lock: ล็อกอยู่';
-          kbPill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-        } else if (iframe) {
-          kbPill.textContent = 'Windows Lock: เปิดแท็บเดี่ยวเพื่อล็อกเต็มสิทธิ์';
-          kbPill.className = 'px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
-        } else {
-          kbPill.textContent = 'Windows Lock: รอเปิดเต็มจอ (Chrome/Edge)';
-          kbPill.className = 'px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
-        }
-      }
-      if (relockBanner) {
-        const needRelock = !mobile && (!fs || !pl) && !iframe;
-        setElVisible(relockBanner, needRelock);
-        const resumeBtn = $('cheat-resume-btn');
-        if (resumeBtn && isCheatModalOpen()) {
-          if (needRelock && isWinKeyPopupProtected()) {
-            resumeBtn.textContent = '🔒 ล็อกเต็มจอ + เมาส์ในป๊อบอัพก่อน';
-            resumeBtn.className = 'w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-sm transition-colors';
-          } else {
-            resumeBtn.textContent = 'กลับไปทำข้อสอบต่อ';
-            resumeBtn.className = 'w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition-colors';
-          }
-        }
+      } finally {
+        virtualCursorState.dispatching = false;
       }
     }
 
@@ -2345,13 +2401,28 @@
     }, true);
 
     document.addEventListener('mousedown', (e) => {
-      if (!isPointerLocked()) return;
+      // กรองเฉพาะการคลิกจริงจากผู้ใช้ (isTrusted) เพื่อกัน mousedown จำลองวนซ้ำไม่รู้จบ
+      if (!isPointerLocked() || !e.isTrusted) return;
       if (e.button !== 0) {
         e.preventDefault();
+        e.stopPropagation();
         return;
       }
       e.preventDefault();
+      e.stopPropagation();
       dispatchVirtualClick(virtualCursorState.x, virtualCursorState.y);
+    }, true);
+
+    document.addEventListener('mouseup', (e) => {
+      if (!e.isTrusted) return;
+      virtualCursorState.draggingRange = null;
+    }, true);
+
+    document.addEventListener('click', (e) => {
+      // ป้องกัน Native Click ของเบราว์เซอร์ทำงานซ้ำกับ Virtual Click (กันเช็กบ็อกซ์ถูกสลับซ้ำ 2 รอบจนกลับไปไม่ติ๊ก)
+      if (!isPointerLocked() || !e.isTrusted) return;
+      e.preventDefault();
+      e.stopPropagation();
     }, true);
 
     document.addEventListener('mouseup', () => {
@@ -2850,6 +2921,12 @@
 
     function toggleRulesConsent() {
       const ok = !!$('rules-consent-check')?.checked;
+      const lbl = $('rules-consent-label');
+      if (lbl) {
+        lbl.className = ok
+          ? 'flex items-start gap-3 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 cursor-pointer transition-colors'
+          : 'flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 hover:border-indigo-300 cursor-pointer transition-colors';
+      }
       const btn = $('rules-start-btn');
       if (!btn) return;
       btn.disabled = !ok;
